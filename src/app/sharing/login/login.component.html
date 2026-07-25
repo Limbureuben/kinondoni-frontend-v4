@@ -1,58 +1,74 @@
-<div class="login-background">
-  <div class="login-overlay">
-    <div class="login-container" @rotateFade (click)="$event.stopPropagation()">
-      <img src="assets/images/emblem.png" alt="Logo" class="login-logo">
-      <p class="country-name">United Republic of Tanzania</p>
+<main class="auth-page">
+  <button class="back-link" type="button" (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+    Back to home
+  </button>
 
-      <form [formGroup]="LoginForm" (ngSubmit)="OnSubmit()">
-        <mat-form-field appearance="outline" class="full-width custom-input">
+  <section class="auth-card" @rotateFade>
+    <aside class="visual-panel">
+      <img src="assets/images/environment.jpeg" alt="">
+      <div class="visual-overlay"></div>
+      <div class="visual-brand">
+        <span class="brand-mark"><img src="assets/images/logo.png" alt=""></span>
+        <span><strong>Kinondoni Open Space</strong><small>Municipal services, made simpler</small></span>
+      </div>
+      <div class="visual-copy">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Manage your community spaces with ease.</h1>
+        <p>Sign in to submit reports, reserve open spaces, and follow every update from one place.</p>
+        <div class="feature-row">
+          <span><mat-icon>verified_user</mat-icon> Secure</span>
+          <span><mat-icon>schedule</mat-icon> Available 24/7</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="form-panel">
+      <div class="mobile-brand">
+        <img src="assets/images/logo.png" alt="Kinondoni Municipal Council">
+        <strong>Kinondoni Open Space</strong>
+      </div>
+      <div class="form-heading">
+        <span class="section-kicker">Account access</span>
+        <h2>Sign in to continue</h2>
+        <p>Enter your account details below.</p>
+      </div>
+
+      <form [formGroup]="LoginForm" (ngSubmit)="OnSubmit()" novalidate>
+        <mat-form-field appearance="outline" floatLabel="always" class="full-width">
           <mat-label>Username</mat-label>
-          <input matInput formControlName="username" placeholder="Enter your username" type="text" required>
+          <input matInput formControlName="username" placeholder="Enter your username" autocomplete="username">
+          <mat-error *ngIf="LoginForm.get('username')?.touched && LoginForm.get('username')?.hasError('required')">
+            Username is required
+          </mat-error>
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="full-width custom-input">
+        <mat-form-field appearance="outline" floatLabel="always" class="full-width">
           <mat-label>Password</mat-label>
-          <input matInput
-                [type]="hide ? 'password' : 'text'"
-                formControlName="password"
-                placeholder="Enter your password"
-                required>
-          <button mat-icon-button
-                  matSuffix
-                  (click)="hide = !hide"
-                  [attr.aria-label]="'Toggle password visibility'"
-                  [attr.aria-pressed]="!hide">
+          <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
+            placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
+            [attr.aria-label]="hide ? 'Show password' : 'Hide password'">
             <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
+          <mat-error *ngIf="LoginForm.get('password')?.touched && LoginForm.get('password')?.hasError('required')">
+            Password is required
+          </mat-error>
         </mat-form-field>
 
-        <!-- Forgot Password Link -->
-        <div class="forgot-password">
-          <a (click)="NavigateToReset()">Forgot Password?</a>
+        <div class="form-options">
+          <span></span>
+          <button class="text-link" type="button" (click)="NavigateToReset()">Forgot password?</button>
         </div>
 
-        <div class="actions">
-          <button mat-raised-button color="primary" class="login-btn">Login</button>
-        </div>
-
-        <div class="or-separator">
-          <span>or use</span>
-        </div>
+        <button class="submit-btn" type="submit">
+          Sign in
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
       </form>
 
-      <div class="google-login" (click)="loginWithGoogle()">
-        <img src="assets/images/google.png" alt="Google" class="google-icon">
-      </div>
-
-      <div class="register-link">
-        <p>Don't have an account? <a routerLink="/register">Register</a></p>
-      </div>
+      <p class="switch-auth">New to the platform? <a routerLink="/register">Create an account</a></p>
+      <p class="secure-note"><mat-icon>lock</mat-icon> Your information is protected and private.</p>
     </div>
-  </div>
-</div>
-
-<button mat-fab color="accent" class="back-button" (click)="goBack()">
-  <mat-icon>arrow_back</mat-icon>
-</button>
-
-<app-footer></app-footer>
+  </section>
+</main>

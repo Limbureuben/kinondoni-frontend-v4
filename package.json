@@ -47,7 +47,7 @@
     "firebase": "^11.4.0",
     "flag-icons": "^7.3.2",
     "graphql": "^16.10.0",
-    "jspdf": "^3.0.1",
+    "jspdf": "2.5.1",
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.9.4",
     "leaflet-control-geocoder": "^3.1.0",

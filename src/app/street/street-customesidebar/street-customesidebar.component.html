@@ -1,6 +1,24 @@
-<mat-nav-list>
-  <a mat-list-item *ngFor="let item of MenuItems()" [routerLink]="item.route" (click)="item.label === 'Logout' && onLogout()">
-    <mat-icon matListItemIcon [ngStyle]="{ color: item.color }">{{item.icon}}</mat-icon>
-    <span matListItemTitle>{{ item.label}}</span>
-  </a>
-</mat-nav-list>
+<nav class="sidebar" aria-label="Street leader navigation">
+  <div class="sidebar-intro">
+    <span class="intro-icon"><mat-icon>signpost</mat-icon></span>
+    <span><strong>Street Workspace</strong><small>Community console</small></span>
+  </div>
+  <div class="nav-label">Workspace</div>
+  <div class="nav-links">
+    <a *ngFor="let item of MenuItems()"
+      [routerLink]="item.route ? ['/street', item.route] : null"
+      routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }"
+      [class.logout-link]="item.label === 'Logout'"
+      (click)="item.label === 'Logout' && onLogout()">
+      <span class="nav-icon"><mat-icon>{{ item.icon }}</mat-icon></span>
+      <span class="nav-copy">
+        <strong>{{ item.label }}</strong>
+        <small *ngIf="item.label === 'Dashboard'">Street overview</small>
+        <small *ngIf="item.label === 'Reports'">Review community issues</small>
+        <small *ngIf="item.label === 'Logout'">End your session</small>
+      </span>
+      <mat-icon class="nav-arrow" *ngIf="item.label !== 'Logout'">chevron_right</mat-icon>
+    </a>
+  </div>
+  <div class="sidebar-footer"><mat-icon>verified_user</mat-icon><span><strong>Secure portal</strong><small>Authorized access only</small></span></div>
+</nav>

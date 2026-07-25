@@ -1,10 +1,40 @@
+<section class="reports-page">
+  <header class="reports-heading">
+    <div>
+      <span class="eyebrow"><mat-icon>assessment</mat-icon> Issue management</span>
+      <h1>Reports</h1>
+      <p>Review citizen submissions from the web platform and USSD service.</p>
+    </div>
+    <span class="live-badge"><span></span> Live records</span>
+  </header>
 
-<mat-tab-group>
-  <mat-tab label="Ripoti za Mfumo">
-    <app-availablereport></app-availablereport>
-  </mat-tab>
+  <div class="reports-workspace">
+    <div class="report-switcher" role="tablist" aria-label="Report sources">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="selectedReportView === 'system'"
+        [attr.aria-selected]="selectedReportView === 'system'"
+        (click)="selectedReportView = 'system'"
+      >
+        <mat-icon>language</mat-icon>
+        System reports
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [class.active]="selectedReportView === 'ussd'"
+        [attr.aria-selected]="selectedReportView === 'ussd'"
+        (click)="selectedReportView = 'ussd'"
+      >
+        <mat-icon>dialpad</mat-icon>
+        USSD reports
+      </button>
+    </div>
 
-  <mat-tab label="Ripoti za USSD">
-    <app-report-ussd></app-report-ussd>
-  </mat-tab>
-</mat-tab-group>
+    <div class="report-view" role="tabpanel">
+      <app-availablereport *ngIf="selectedReportView === 'system'"></app-availablereport>
+      <app-report-ussd *ngIf="selectedReportView === 'ussd'"></app-report-ussd>
+    </div>
+  </div>
+</section>

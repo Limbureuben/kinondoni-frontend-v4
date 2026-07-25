@@ -1,17 +1,21 @@
-<mat-toolbar class="mat-elevation-z3">
-  <button mat-icon-button (click)="sidenav.toggle()">
-    <mat-icon>menu</mat-icon>
-  </button>
-</mat-toolbar>
+<div class="admin-shell">
+  <header class="admin-topbar">
+    <button type="button" class="menu-button" (click)="sidenav.toggle()" aria-label="Toggle admin navigation">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="topbar-brand">
+      <img src="assets/images/logo.png" alt="">
+      <span><strong>Kinondoni Open Space</strong><small>Administration portal</small></span>
+    </div>
+    <div class="admin-badge"><mat-icon>admin_panel_settings</mat-icon><span>Administrator</span></div>
+  </header>
 
-<mat-sidenav-container>
-  <!-- Sidebar with reference -->
-  <mat-sidenav #sidenav mode="side" opened [style.width]="'200px'">
-    <app-customer-sidebar></app-customer-sidebar>
-  </mat-sidenav>
-
-  <mat-sidenav-content class="content">
-    <router-outlet></router-outlet>
-  </mat-sidenav-content>
-</mat-sidenav-container>
-
+  <mat-sidenav-container>
+    <mat-sidenav #sidenav mode="side" opened [style.width]="'235px'">
+      <app-customer-sidebar></app-customer-sidebar>
+    </mat-sidenav>
+    <mat-sidenav-content class="content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

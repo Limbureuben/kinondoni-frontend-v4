@@ -1,18 +1,50 @@
-<!-- send-notification-dialog.component.html -->
-<h2 mat-dialog-title>Tuma Taarifa</h2>
-<mat-dialog-content>
-  <form [formGroup]="notificationForm">
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Ujumbe</mat-label>
-      <textarea matInput rows="4" formControlName="message" placeholder="Andika ujumbe wako"></textarea>
-      <mat-error *ngIf="notificationForm.get('message')?.hasError('required')">
-        Ujumbe unahitajika
-      </mat-error>
-    </mat-form-field>
-  </form>
-</mat-dialog-content>
+<div class="notification-dialog">
+  <header class="dialog-header">
+    <span class="header-icon"><mat-icon>campaign</mat-icon></span>
+    <div>
+      <span class="eyebrow">Group notification</span>
+      <h2>Notify All Executives</h2>
+      <p>Send one message to every registered ward executive.</p>
+    </div>
+    <button mat-icon-button type="button" class="close-button" (click)="close()" aria-label="Close dialog">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
 
-<mat-dialog-actions align="end">
-  <button mat-button (click)="close()">Ghairi</button>
-  <button mat-flat-button (click)="submit()" [ngStyle]="{ 'background-color': 'rgb(100, 100, 177)', 'color': '#fff' }">Tuma</button>
-</mat-dialog-actions>
+  <mat-dialog-content class="dialog-content">
+    <div class="recipient-note">
+      <mat-icon>groups</mat-icon>
+      <span><strong>All ward executives</strong><small>This message will be delivered to the complete executive list.</small></span>
+    </div>
+
+    <form id="notify-executives-form" [formGroup]="notificationForm" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline" floatLabel="always">
+        <mat-label>Notification message</mat-label>
+        <textarea
+          matInput
+          rows="5"
+          formControlName="message"
+          placeholder="Write a clear message for ward executives"
+        ></textarea>
+        <mat-hint align="end">{{ notificationForm.get('message')?.value?.length || 0 }} characters</mat-hint>
+        <mat-error *ngIf="notificationForm.get('message')?.touched && notificationForm.get('message')?.hasError('required')">
+          A message is required
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button type="button" class="cancel-button" (click)="close()">Cancel</button>
+    <button
+      mat-flat-button
+      type="submit"
+      form="notify-executives-form"
+      class="send-button"
+      [disabled]="notificationForm.invalid"
+    >
+      <mat-icon>send</mat-icon>
+      Send Notification
+    </button>
+  </mat-dialog-actions>
+</div>

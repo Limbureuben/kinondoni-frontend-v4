@@ -1,180 +1,308 @@
-
-/* ================================
-   Dialog Container
-================================ */
-.table-container {
-  padding: 0;
-  background: linear-gradient(180deg, #f8fbff, #eef4ff);
-  border-radius: 18px;
-  overflow: hidden;
-  animation: dialogFadeIn 0.4s ease;
+:host {
+  --green: #0b7a5b;
+  --green-dark: #075d46;
+  --green-soft: #e9f6f1;
+  --navy: #092c3f;
+  --muted: #667b86;
+  --line: #dce8e3;
+  display: block;
+  font-family: "Poppins", "Segoe UI", sans-serif;
 }
 
-/* ================================
-   Header Section
-================================ */
-.header-container {
+.history-dialog {
+  overflow: hidden;
+  color: var(--navy);
+  background: #f7faf9;
+}
+
+.dialog-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
-  background: linear-gradient(90deg, rgb(100, 100, 177), #47a1eb);
+  gap: 20px;
+  padding: 22px 26px;
   color: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(120deg, #0b7156, #064535);
 }
 
-.table-title {
-  font-size: 1.4rem;
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.title-icon {
+  display: grid;
+  width: 47px;
+  height: 47px;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 13px;
+  background: rgba(255,255,255,.12);
+}
+
+.eyebrow {
+  display: block;
+  color: #aee4d1;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
-.search-container {
-  flex: 1;
-  max-width: 320px;
-  margin: 0 24px;
+.dialog-header h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.dialog-header p {
+  margin: 4px 0 0;
+  color: rgba(255,255,255,.73);
+  font-size: 10px;
+}
+
+.close-button {
+  color: #fff;
+  background: rgba(255,255,255,.1);
+}
+
+mat-dialog-content {
+  max-height: min(62vh, 580px);
+  padding: 20px 22px 10px !important;
+}
+
+.search-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.search-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-copy strong {
+  font-size: 12px;
+}
+
+.search-copy span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
 }
 
 .search-field {
+  width: min(340px, 48%);
+  margin-bottom: -20px;
+}
+
+:host ::ng-deep .search-field .mat-mdc-text-field-wrapper {
+  background: #fbfdfc;
+}
+
+:host ::ng-deep .search-field .mdc-notched-outline__leading,
+:host ::ng-deep .search-field .mdc-notched-outline__notch,
+:host ::ng-deep .search-field .mdc-notched-outline__trailing {
+  border-color: #cadbd4 !important;
+}
+
+:host ::ng-deep .search-field.mat-focused .mdc-notched-outline__leading,
+:host ::ng-deep .search-field.mat-focused .mdc-notched-outline__notch,
+:host ::ng-deep .search-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--green) !important;
+}
+
+:host ::ng-deep .search-field .mat-mdc-form-field-icon-prefix {
+  padding: 0 4px 0 10px;
+  color: var(--green);
+}
+
+.table-frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.report-table {
   width: 100%;
-
-  .mat-form-field-outline {
-    border-radius: 12px;
-  }
-
-  input {
-    color: #1e293b;
-    font-weight: 500;
-  }
-
-  mat-icon {
-    color: #47a1eb;
-  }
+  min-width: 720px;
+  background: #fff;
 }
 
-/* Close Button */
-.close-btn {
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  color: #fff;
-  font-size: 1.1rem;
-  padding: 6px 10px;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.35);
-    transform: rotate(90deg);
-  }
+.report-table th {
+  height: 42px;
+  padding: 0 14px;
+  color: #5e7480;
+  background: #f2f7f5;
+  border-bottom-color: var(--line);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
 
-/* ================================
-   Table Styling
-================================ */
-.custom-table {
-  width: 100%;
-  border-spacing: 0;
-  background: transparent;
-
-  th {
-    background: #f1f5ff;
-    font-weight: 700;
-    color: #334155;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 14px;
-    border-bottom: 2px solid #e2e8f0;
-  }
-
-  td {
-    padding: 14px;
-    font-size: 0.95rem;
-    color: #1f2937;
-  }
-
-  tr.mat-row {
-    background: #ffffff;
-    border-radius: 12px;
-    margin: 6px 0;
-    transition: all 0.35s ease;
-    animation: rowSlideUp 0.4s ease both;
-
-    &:hover {
-      background: #f0f6ff;
-      transform: translateY(-3px) scale(1.01);
-      box-shadow: 0 12px 24px rgba(71, 161, 235, 0.25);
-    }
-  }
+.report-table td {
+  height: 54px;
+  padding: 8px 14px;
+  color: #344d5b;
+  border-bottom-color: #e9efec;
+  font-size: 11px;
 }
 
-/* ================================
-   Status Icon
-================================ */
-.confirmed-icon {
-  color: #16a34a;
-  font-size: 1.5rem;
-  animation: pulseSuccess 1.8s infinite;
+.report-id {
+  color: var(--green-dark);
+  font-weight: 750;
 }
 
-/* ================================
-   Paginator Styling
-================================ */
-::ng-deep .mat-paginator {
-  background: transparent;
-  padding: 12px 16px;
-
-  .mat-paginator-range-label {
-    font-weight: 600;
-    color: #475569;
-  }
-
-  button {
-    border-radius: 8px !important;
-  }
+.description {
+  display: block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ================================
-   Animations
-================================ */
-@keyframes dialogFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.status-badge {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 99px;
+  color: #087052;
+  background: var(--green-soft);
+  font-size: 9px;
+  font-weight: 750;
 }
 
-@keyframes rowSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.empty-state {
+  display: flex;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
 }
 
-@keyframes pulseSuccess {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.75;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+.empty-state > span {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--green);
+  background: var(--green-soft);
 }
 
+.empty-state strong {
+  margin-top: 10px;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+.empty-state small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+:host ::ng-deep .mat-mdc-paginator {
+  color: #5d737f;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+}
+
+:host ::ng-deep .mat-mdc-paginator-container {
+  min-height: 48px;
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 22px 18px;
+}
+
+.dialog-footer > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.dialog-footer > span mat-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--green);
+  font-size: 14px;
+}
+
+.dialog-footer button {
+  min-width: 88px;
+  min-height: 39px;
+  border-radius: 10px !important;
+  color: #fff !important;
+  background: var(--green) !important;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .dialog-header {
+    padding: 18px;
+  }
+
+  .title-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dialog-header h2 {
+    font-size: 17px;
+  }
+
+  .dialog-header p {
+    display: none;
+  }
+
+  mat-dialog-content {
+    max-height: 66vh;
+    padding: 14px 13px 8px !important;
+  }
+
+  .search-panel {
+    align-items: stretch;
+    gap: 10px;
+    flex-direction: column;
+  }
+
+  .search-field {
+    width: 100%;
+  }
+
+  .dialog-footer {
+    padding: 8px 14px 14px;
+  }
+
+  .dialog-footer > span {
+    display: none;
+  }
+
+  .dialog-footer button {
+    width: 100%;
+  }
+}

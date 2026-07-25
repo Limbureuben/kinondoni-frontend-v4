@@ -1,61 +1,37 @@
-<mat-toolbar class="heading">
-
-  <!-- Hamburger menu (SMALL screens only) -->
-  <button
-    mat-icon-button
-    class="menu-btn"
-    (click)="toggleMenu()">
-    <mat-icon>menu</mat-icon>
+<header class="map-header">
+  <button class="menu-btn" type="button" (click)="toggleMenu()" aria-label="Open navigation menu">
+    <mat-icon>{{ menuOpen ? 'close' : 'menu' }}</mat-icon>
   </button>
 
-  <!-- Title -->
-  <span class="title">Kinondoni Municipal</span>
+  <a class="brand" (click)="goBack()" aria-label="Kinondoni Open Space home">
+    <span class="brand-mark"><img src="assets/images/logo.png" alt=""></span>
+    <span class="brand-copy"><strong>Kinondoni Open Space</strong><small>Report an issue</small></span>
+  </a>
 
-  <span class="spacer"></span>
-
-  <!-- Navigation links (LARGE screens) -->
-  <nav class="nav-links">
-    <button mat-button (click)="onProfile()">Profile</button>
-    <button mat-button (click)="openReport()">My Report</button>
-    <button mat-button (click)="openNotification()">Notifications</button>
-    <button mat-button (click)="goBack()">Back</button>
-    <button mat-button (click)="OnLogout()">Logout</button>
+  <nav class="nav-links" aria-label="Report navigation">
+    <button type="button" (click)="openReport()"><mat-icon>description</mat-icon> My reports</button>
+    <button type="button" (click)="openNotification()"><mat-icon>notifications_none</mat-icon> Notifications</button>
+    <button type="button" (click)="goBack()"><mat-icon>home</mat-icon> Home</button>
   </nav>
 
-  <!-- Profile Icon -->
-  <button
-    mat-icon-button
-    [matMenuTriggerFor]="profileMenu"
-    class="profile-btn">
-    <mat-icon>account_circle</mat-icon>
+  <button class="profile-btn" type="button" [matMenuTriggerFor]="profileMenu" aria-label="Open account menu">
+    <span class="avatar"><mat-icon>person</mat-icon></span>
+    <mat-icon class="chevron">expand_more</mat-icon>
   </button>
+</header>
 
-</mat-toolbar>
+<nav class="mobile-menu" *ngIf="menuOpen" aria-label="Mobile navigation">
+  <button type="button" (click)="onProfile(); toggleMenu()"><mat-icon>person_outline</mat-icon><span>Profile</span></button>
+  <button type="button" (click)="openReport(); toggleMenu()"><mat-icon>description</mat-icon><span>My reports</span></button>
+  <button type="button" (click)="openNotification(); toggleMenu()"><mat-icon>notifications_none</mat-icon><span>Notifications</span></button>
+  <button type="button" (click)="goBack()"><mat-icon>home</mat-icon><span>Back to home</span></button>
+  <button type="button" class="logout-item" (click)="logout()"><mat-icon>logout</mat-icon><span>Sign out</span></button>
+</nav>
 
-<!-- Mobile menu (SMALL screens) -->
-<div class="mobile-menu" *ngIf="menuOpen">
-  <button mat-button (click)="onProfile()">Profile</button>
-  <button mat-button (click)="openReport()">My Report</button>
-  <button mat-button (click)="openNotification()">Notifications</button>
-  <button mat-button (click)="goBack()">Back</button>
-  <button mat-button (click)="OnLogout()">Logout</button>
-</div>
-
-<!-- Profile dropdown -->
 <mat-menu #profileMenu="matMenu">
-  <button mat-menu-item (click)="onProfile()">
-    <mat-icon>person</mat-icon> Profile
-  </button>
-  <button mat-menu-item (click)="openReport()">
-    <mat-icon>report</mat-icon> My Report
-  </button>
-  <button mat-menu-item (click)="openNotification()">
-    <mat-icon>notifications</mat-icon> Notifications
-  </button>
-  <button mat-menu-item (click)="goBack()">
-    <mat-icon>arrow_back</mat-icon> Back
-  </button>
-  <button mat-menu-item (click)="OnLogout()">
-    <mat-icon>logout</mat-icon> Logout
-  </button>
+  <button mat-menu-item (click)="onProfile()"><mat-icon>person_outline</mat-icon><span>Profile</span></button>
+  <button mat-menu-item (click)="openReport()"><mat-icon>description</mat-icon><span>My reports</span></button>
+  <button mat-menu-item (click)="openNotification()"><mat-icon>notifications_none</mat-icon><span>Notifications</span></button>
+  <button mat-menu-item (click)="goBack()"><mat-icon>home</mat-icon><span>Back to home</span></button>
+  <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon><span>Sign out</span></button>
 </mat-menu>

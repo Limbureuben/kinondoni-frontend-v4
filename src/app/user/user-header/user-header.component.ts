@@ -13,6 +13,7 @@ import { ProfileComponent } from '../profile/profile.component';
 
 @Component({
   selector: 'app-user-header',
+  standalone: false,
   templateUrl: './user-header.component.html',
   styleUrls: ['./user-header.component.scss']
 })
@@ -37,6 +38,10 @@ export class UserHeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAuthenticated = this.authService.isLoggedIn();
+    this.isDarkTheme = this.themeService.getCurrentTheme();
+    this.themeService.isDarkTheme$.subscribe(
+      isDark => this.isDarkTheme = isDark
+    );
   }
 
   /* =========================
@@ -85,8 +90,7 @@ export class UserHeaderComponent implements OnInit {
      THEME
   ========================== */
   toggleTheme(): void {
-    this.isDarkTheme = !this.isDarkTheme;
-    this.themeService.enableDarkTheme(this.isDarkTheme);
+    this.themeService.toggleTheme();
   }
 
   /* =========================

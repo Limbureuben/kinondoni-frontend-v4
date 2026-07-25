@@ -1,519 +1,133 @@
-/* Background for login area */
-.login-background {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-image: url('https://www.mof.go.tz/site/images/emblem.png');
-  background-size: 35%;
-  background-position: center;
-  height: calc(90vh - 15px);
-  /* Adjust based on header & footer height */
-  background-position: center top;
-  background-repeat: no-repeat;
-}
-
-/* Overlay */
-.login-overlay {
-  display: flex;
-  align-items: center;
-  /* Vertically center the form */
-  justify-content: center;
-  /* Horizontally center the form */
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to right, #f0f4ff, #e8f0fe);
-}
-
-:host-context(body.dark-theme) .login-overlay {
-  background: linear-gradient(to right, #1a1a1a, #2d2d2d);
-}
-
-/* Container for login form */
-.login-container {
-  background: linear-gradient(to right, #f0f4ff, #e8f0fe);
-  padding: 2rem;
-  border-radius: 8px;
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-  max-width: 350px;
-  width: 80%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  /* Ensure the form elements fill the container */
-  min-height: 150px;
-  /* Minimum height of the container */
-  z-index: 1001;
-  /* Ensure form is above the overlay */
-}
-
-:host-context(body.dark-theme) .login-container {
-  background: linear-gradient(to right, #2c2c2c, #3a3a3a);
-  box-shadow: rgba(0, 0, 0, 0.5) 0px 5px 15px;
-}
-
-/* Close button */
-.close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  border: none;
-  background: none;
-  font-size: 24px;
-  cursor: pointer;
-  color: #555;
-}
-
-:host-context(body.dark-theme) .close-btn {
-  color: #ccc;
-}
-
-.close-btn:hover {
-  color: #000;
-}
-
-:host-context(body.dark-theme) .close-btn:hover {
-  color: #fff;
-}
-
-/* Logo */
-.login-logo {
-  width: 60px;
-  margin-top: -30px;
-  margin: 0 auto 0.5rem;
-  /* Center the logo and add bottom margin */
-}
-
-/* Add styles for the country name text */
-.country-name {
-  font-size: 18px;
-  /* Set appropriate font size */
-  font-weight: bold;
-  color: #333;
-  /* Set text color */
-  margin-top: 10px;
-  margin-bottom: 20px;
-  /* Adds some space below the text */
-  text-align: center;
-  /* Center the text below the logo */
-}
-
-:host-context(body.dark-theme) .country-name {
-  color: #e0e0e0;
-}
-
-/* Input fields */
-.full-width mat-form-field {
-  width: 100%;
-}
-
-mat-form-field {
+:host {
+  --navy: #092c3f;
+  --green: #0b7a5b;
+  --green-dark: #075d46;
+  --mint: #dff5ea;
+  --ink: #102a38;
+  --muted: #617582;
+  --line: #dce6e7;
+  --surface: #fff;
   display: block;
+  font-family: "Poppins", "Segoe UI", sans-serif;
 }
 
-mat-form-field .mat-form-field-wrapper {
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  padding: 4px;
-  background: #f9f9f9;
-}
+* { box-sizing: border-box; }
+.auth-page { min-height: 100vh; padding: 58px 24px; display: grid; place-items: center; position: relative; background: linear-gradient(135deg, #eef8f4, #f8fbfa 55%, #e5f3ef); }
+.auth-page::before, .auth-page::after { content: ""; position: fixed; border-radius: 50%; pointer-events: none; }
+.auth-page::before { width: 280px; height: 280px; top: -100px; right: -70px; border: 55px solid rgba(11,122,91,.07); }
+.auth-page::after { width: 180px; height: 180px; left: -70px; bottom: -70px; background: rgba(243,182,63,.08); }
 
-:host-context(body.dark-theme) mat-form-field .mat-form-field-wrapper {
-  background: #444;
-  border-color: #666;
-}
+.back-link { position: absolute; top: 24px; left: clamp(20px, 4vw, 60px); z-index: 3; display: inline-flex; align-items: center; gap: 7px; border: 0; color: var(--navy); background: transparent; cursor: pointer; font-weight: 600; font-size: 13px; }
+.back-link mat-icon { font-size: 19px; width: 19px; height: 19px; }
 
-mat-form-field .mat-input-element {
-  font-size: 16px;
-  padding: 10px;
-}
+.auth-card { width: min(1040px, 100%); min-height: 625px; display: grid; grid-template-columns: 1.05fr .95fr; overflow: hidden; position: relative; z-index: 2; border-radius: 28px; background: var(--surface); box-shadow: 0 30px 90px rgba(9,44,63,.16); }
+.visual-panel { position: relative; min-height: 625px; padding: 42px; display: flex; flex-direction: column; justify-content: space-between; color: white; overflow: hidden; }
+.visual-panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.visual-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,38,48,.66), rgba(6,57,54,.9)); }
+.visual-brand, .visual-copy { position: relative; z-index: 2; }
+.visual-brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 51px; height: 51px; display: grid; place-items: center; border-radius: 14px; background: rgba(255,255,255,.95); }
+.brand-mark img { width: 42px; height: 42px; object-fit: contain; }
+.visual-brand > span:last-child { display: flex; flex-direction: column; }
+.visual-brand strong { font-size: 14px; }
+.visual-brand small { color: #d4e6e4; font-size: 10px; margin-top: 3px; }
+.eyebrow, .section-kicker { color: #50d09f; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+.visual-copy h1 { max-width: 440px; margin: 12px 0 16px; font-size: 38px; line-height: 1.16; letter-spacing: -1.3px; }
+.visual-copy p { max-width: 440px; color: #d0e0df; font-size: 13px; line-height: 1.7; }
+.feature-row { display: flex; gap: 20px; margin-top: 25px; font-size: 11px; }
+.feature-row span { display: inline-flex; align-items: center; gap: 6px; }
+.feature-row mat-icon { color: #50d09f; font-size: 17px; width: 17px; height: 17px; }
 
-:host-context(body.dark-theme) mat-form-field .mat-input-element {
-  color: white;
-}
-
-:host-context(body.dark-theme) .mat-form-field-label {
-  color: #bbb !important;
-}
-
-/* Actions */
-.actions {
-  display: flex;
-  justify-content: center;
-}
-
-/* Login button */
-.login-btn {
+.form-panel { padding: 57px clamp(34px, 5vw, 65px) 38px; color: var(--ink); }
+.mobile-brand { display: none; }
+.section-kicker { color: var(--green); }
+.form-heading h2 { margin: 9px 0 8px; font-size: 30px; letter-spacing: -.8px; }
+.form-heading p { margin: 0 0 28px; color: var(--muted); font-size: 13px; }
+.full-width { width: 100%; margin-bottom: 4px; }
+:host ::ng-deep .mat-mdc-form-field {
   width: 100%;
-  padding: 10px;
-  font-size: 16px;
-  border-radius: 4px;
-  background-color: rgb(100, 100, 177) !important;
-  color: white !important;
-  font-weight: bold;
+  --mdc-outlined-text-field-outline-color: #c9d9d5;
+  --mdc-outlined-text-field-hover-outline-color: #65a995;
+  --mdc-outlined-text-field-focus-outline-color: var(--green);
+  --mdc-outlined-text-field-label-text-color: #617582;
+  --mdc-outlined-text-field-hover-label-text-color: var(--green-dark);
+  --mdc-outlined-text-field-focus-label-text-color: var(--green);
+  --mdc-outlined-text-field-caret-color: var(--green);
 }
 
-.login-btn:hover {
-  background-color: rgb(100, 100, 177) !important;
+:host ::ng-deep .mat-mdc-text-field-wrapper {
+  min-height: 56px;
+  padding: 0 14px !important;
+  border-radius: 11px;
 }
 
-.register-link {
-  text-align: center;
-  margin-top: 0px;
-  font-size: 14px;
-  color: #333;
-}
-
-:host-context(body.dark-theme) .register-link {
-  color: #ccc;
-}
-
-.register-link a {
-  color: rgb(100, 100, 177);
-  text-decoration: none;
-  font-weight: bold;
-  margin-left: 5px;
-  cursor: pointer;
-}
-
-:host-context(body.dark-theme) .register-link a {
-  color: #82b1ff;
-}
-
-.register-link a:hover {
-  text-decoration: underline;
-}
-
-/* Footer styles */
-app-footer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  color: white;
-  text-align: center;
-  padding: 0px 0;
-  z-index: 999;
-  box-shadow: none;
-  /* Remove any border */
-}
-
-/* styles scoped to the login form */
-.mat-form-field.custom-input input.ng-touched.ng-valid {
-  color: green;
-}
-
-.mat-form-field.custom-input input.ng-touched.ng-invalid {
-  color: red;
-}
-
-/* Responsive styles */
-@media (max-width: 1200px) {
-  .login-container {
-    padding: 1.5rem;
-    /* Reduce padding for larger tablets */
-  }
-
-  .login-logo {
-    width: 60px;
-    /* Resize logo for larger tablets */
-  }
-
-  .country-name {
-    font-size: 16px;
-    /* Slightly smaller font size for larger tablets */
-  }
-
-  .login-btn {
-    font-size: 14px;
-    /* Slightly smaller font size for larger tablets */
-  }
-}
-
-@media (max-width: 768px) {
-  .login-container {
-    padding: 1rem;
-    /* Further reduce padding for mobile */
-  }
-
-  .login-logo {
-    width: 50px;
-    /* Resize logo for smaller screens */
-  }
-
-  .country-name {
-    font-size: 14px;
-    /* Make country name font smaller for mobile */
-  }
-
-  .login-btn {
-    font-size: 12px;
-    /* Further reduce font size for mobile */
-  }
-}
-
-@media (max-width: 480px) {
-  .login-container {
-    padding: 0.5rem;
-    /* Further reduce padding for very small screens */
-  }
-
-  .login-logo {
-    width: 40px;
-    /* Resize logo for very small screens */
-  }
-
-  .country-name {
-    font-size: 12px;
-    /* Further reduce country name font size for very small screens */
-  }
-
-  .login-btn {
-    font-size: 10px;
-    /* Further reduce font size for very small screens */
-  }
-}
-
-.google-login {
-  display: flex;
-  justify-content: center;
+:host ::ng-deep .mat-mdc-form-field-flex {
+  min-height: 56px;
   align-items: center;
-  cursor: pointer;
-  margin-top: 10px;
-  /* Adjust spacing */
 }
 
-.google-login img {
-  width: 30px;
-  /* Adjust size as needed */
-  height: 30px;
-  border-radius: 50%;
-  /* Makes it round */
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
-  /* Optional shadow */
-  transition: transform 0.2s ease-in-out;
+:host ::ng-deep .mat-mdc-form-field-infix {
+  width: auto;
+  min-width: 0;
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
 }
 
-.google-login img:hover {
-  transform: scale(1.1);
-  /* Slight zoom effect on hover */
+:host ::ng-deep .mat-mdc-input-element {
+  line-height: 22px;
 }
 
-
-.or-separator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 5px 0;
-  font-weight: 600;
-  color: #666;
-  font-size: 14px;
+:host ::ng-deep .mat-mdc-input-element::placeholder {
+  color: #8a9aa2;
+  opacity: 1;
 }
 
-:host-context(body.dark-theme) .or-separator {
-  color: #aaa;
+:host ::ng-deep .mat-mdc-floating-label {
+  max-width: calc(100% - 8px);
 }
 
-.or-separator::before,
-.or-separator::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: #ccc;
-  margin: 0 3px;
+:host ::ng-deep .mat-mdc-form-field-icon-suffix {
+  margin-left: 6px;
+  padding: 0 !important;
 }
 
-:host-context(body.dark-theme) .or-separator::before,
-:host-context(body.dark-theme) .or-separator::after {
-  background: #555;
+:host ::ng-deep .mat-mdc-form-field-icon-suffix .mat-mdc-icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
 }
 
-.back-button {
-  position: fixed;
-  bottom: 590px;
-  /* Adjust position to place the button at the bottom of the page */
-  left: 20px;
-  /* Adjust position to place it towards the left */
-  z-index: 999;
-  /* Ensure it stays above other elements */
-  background-color: transparent;
-  /* No background */
-  box-shadow: none;
-  /* No shadow */
-  border: none;
-  /* No border */
-  font-size: 34px;
-  /* Increase the font size for better visibility */
-  font-weight: bold;
-  /* Make the icon bold */
-  color: #333;
-  /* Set a color to the icon */
+:host ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  min-height: 20px;
 }
+.form-options { min-height: 30px; margin: -3px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+.text-link { border: 0; padding: 0; color: var(--green); background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; }
+.submit-btn { width: 100%; min-height: 51px; padding: 0 18px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; background: var(--green); cursor: pointer; font-weight: 650; box-shadow: 0 10px 25px rgba(11,122,91,.2); transition: background .2s, transform .2s; }
+.submit-btn:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-1px); }
+.submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+.submit-btn mat-icon { font-size: 19px; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; color: var(--muted); font-size: 10px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.google-btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: white; cursor: pointer; font-weight: 600; font-size: 13px; }
+.google-btn:hover { border-color: var(--green); background: #f8fcfa; }
+.google-btn img { width: 19px; height: 19px; object-fit: contain; }
+.switch-auth { margin: 25px 0 0; text-align: center; color: var(--muted); font-size: 12px; }
+.switch-auth a { color: var(--green); text-decoration: none; font-weight: 700; }
+.secure-note { margin: 22px 0 0; display: flex; justify-content: center; align-items: center; gap: 5px; color: #84969e; font-size: 9px; }
+.secure-note mat-icon { color: var(--green); font-size: 13px; width: 13px; height: 13px; }
 
-:host-context(body.dark-theme) .back-button {
-  color: #fff;
+:host-context(body.dark-theme) .auth-page { background: linear-gradient(135deg, #071f27, #0d3037); }
+:host-context(body.dark-theme) .auth-card, :host-context(body.dark-theme) .form-panel { background: #12343e; color: #edf7f4; }
+:host-context(body.dark-theme) .back-link { color: #edf7f4; }
+:host-context(body.dark-theme) .google-btn { color: #edf7f4; background: #173f48; border-color: #31545a; }
+:host-context(body.dark-theme) .divider::before, :host-context(body.dark-theme) .divider::after { background: #31545a; }
+
+@media (max-width: 790px) {
+  .auth-page { padding: 76px 18px 30px; align-items: start; }
+  .auth-card { grid-template-columns: 1fr; min-height: auto; border-radius: 22px; }
+  .visual-panel { display: none; }
+  .form-panel { padding: 35px 27px 30px; }
+  .mobile-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 31px; color: var(--ink); font-size: 12px; }
+  .mobile-brand img { width: 38px; height: 38px; object-fit: contain; }
+  :host-context(body.dark-theme) .mobile-brand { color: #edf7f4; }
 }
-
-
-.forgot-password {
-  text-align: right;
-  margin: 8px 0;
-}
-
-.forgot-password a {
-  font-size: 14px;
-  color: #1976d2;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-:host-context(body.dark-theme) .forgot-password a {
-  color: #82b1ff;
-}
-
-.forgot-password a:hover {
-  text-decoration: underline;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// {
-//   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-//   "version": 1,
-//   "newProjectRoot": "projects",
-//   "projects": {
-//     "test": {
-//       "projectType": "application",
-//       "schematics": {
-//         "@schematics/angular:component": {
-//           "style": "scss",
-//           "standalone": false
-//         },
-//         "@schematics/angular:directive": {
-//           "standalone": false
-//         },
-//         "@schematics/angular:pipe": {
-//           "standalone": false
-//         }
-//       },
-//       "root": "",
-//       "sourceRoot": "src",
-//       "prefix": "app",
-//       "architect": {
-//         "build": {
-//           "builder": "@angular-devkit/build-angular:application",
-//           "options": {
-//             "outputPath": "dist/test",
-//             "index": "src/index.html",
-//             "browser": "src/main.ts",
-//             "polyfills": [
-//               "zone.js"
-//             ],
-//             "tsConfig": "tsconfig.app.json",
-//             "inlineStyleLanguage": "scss",
-//             "assets": [
-//               "src/favicon.ico",
-//               "src/assets"
-//             ],
-//             "styles": [
-//               "@angular/material/prebuilt-themes/azure-blue.css",
-//               "src/styles.scss",
-//               "node_modules/ngx-toastr/toastr.css",
-//               "src/theme/custom-theme.scss",
-//               "./node_modules/leaflet/dist/leaflet.css"
-//             ],
-//             "scripts": [],
-//             "server": "src/main.server.ts",
-//             "outputMode": "server",
-//             "ssr": {
-//               "entry": "src/server.ts"
-//             }
-//           },
-//           "configurations": {
-//             "production": {
-//               "budgets": [
-//                 {
-//                   "type": "initial",
-//                   "maximumWarning": "5MB",
-//                   "maximumError": "7MB"
-//                 },
-//                 {
-//                   "type": "anyComponentStyle",
-//                   "maximumWarning": "100kB",
-//                   "maximumError": "200kB"
-//                 }
-//               ],
-//               "outputHashing": "all"
-//             },
-//             "development": {
-//               "optimization": false,
-//               "extractLicenses": false,
-//               "sourceMap": true
-//             }
-//           },
-//           "defaultConfiguration": "production"
-//         },
-//         "serve": {
-//           "builder": "@angular-devkit/build-angular:dev-server",
-//           "configurations": {
-//             "production": {
-//               "buildTarget": "test:build:production"
-//             },
-//             "development": {
-//               "buildTarget": "test:build:development"
-//             }
-//           },
-//           "defaultConfiguration": "development"
-//         },
-//         "extract-i18n": {
-//           "builder": "@angular-devkit/build-angular:extract-i18n"
-//         },
-//         "test": {
-//           "builder": "@angular-devkit/build-angular:karma",
-//           "options": {
-//             "polyfills": [
-//               "zone.js",
-//               "zone.js/testing"
-//             ],
-//             "tsConfig": "tsconfig.spec.json",
-//             "inlineStyleLanguage": "scss",
-//             "assets": [
-//               {
-//                 "glob": "**/*",
-//                 "input": "public"
-//               }
-//             ],
-//             "styles": [
-//               "@angular/material/prebuilt-themes/azure-blue.css",
-//               "src/styles.scss",
-//               "node_modules/ngx-toastr/toastr.css",
-//               "src/theme/custom-theme.scss"
-//             ],
-//             "scripts": []
-//           }
-//         }
-//       }
-//     }
-//   },
-//   "cli": {
-//     "analytics": "9978f682-56d7-48f4-8c9e-844eab5328cf"
-//   }
-// }

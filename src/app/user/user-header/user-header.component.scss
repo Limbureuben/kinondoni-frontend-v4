@@ -1,36 +1,46 @@
-mat-toolbar {
-  background-color: rgb(100, 100, 177) !important;
-  // background-color: white;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
+:host { display: block; position: relative; z-index: 100; font-family: "Poppins", "Segoe UI", sans-serif; }
+button, a { font: inherit; }
+.map-header { height: 72px; padding: 0 clamp(14px, 4vw, 52px); display: flex; align-items: center; gap: 18px; color: #102a38; background: rgba(255,255,255,.98); border-bottom: 1px solid #dce6e7; box-shadow: 0 2px 14px rgba(9,44,63,.06); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; cursor: pointer; }
+.brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 12px; background: #eef8f4; }
+.brand-mark img { width: 36px; height: 36px; object-fit: contain; }
+.brand-copy { display: flex; flex-direction: column; }
+.brand-copy strong { font-size: 12px; }
+.brand-copy small { margin-top: 2px; color: #0b7a5b; font-size: 8px; font-weight: 650; text-transform: uppercase; letter-spacing: .6px; }
+.nav-links { margin-left: auto; display: flex; align-items: center; gap: 3px; }
+.nav-links button { min-height: 39px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 9px; color: #405963; background: transparent; cursor: pointer; font-size: 10px; font-weight: 600; }
+.nav-links button:hover { color: #075d46; background: #eef8f4; }
+.nav-links mat-icon { color: #0b7a5b; font-size: 17px; width: 17px; height: 17px; }
+.profile-btn { margin-left: 7px; padding: 4px 6px 4px 4px; display: flex; align-items: center; gap: 3px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.profile-btn:hover { background: #eef8f4; }
+.avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; color: white; background: #0b7a5b; }
+.avatar mat-icon { font-size: 20px; }
+.chevron { color: #71848d; font-size: 17px; width: 17px; height: 17px; }
+.menu-btn { display: none; width: 41px; height: 41px; place-items: center; border: 0; border-radius: 10px; color: #0b7a5b; background: #eef8f4; cursor: pointer; }
+.mobile-menu { position: absolute; top: 72px; left: 10px; right: 10px; z-index: 110; padding: 8px; display: grid; border: 1px solid #dce6e7; border-radius: 14px; background: white; box-shadow: 0 18px 45px rgba(9,44,63,.18); }
+.mobile-menu button { min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 11px; border: 0; border-radius: 9px; color: #29434e; background: transparent; cursor: pointer; text-align: left; font-size: 11px; font-weight: 600; }
+.mobile-menu button:hover { background: #eef8f4; }
+.mobile-menu mat-icon { color: #0b7a5b; font-size: 19px; }
+.mobile-menu .logout-item { color: #a63d3d; border-top: 1px solid #e8efed; border-radius: 0 0 9px 9px; }
+.mobile-menu .logout-item mat-icon { color: #a63d3d; }
+
+:host-context(body.dark-theme) .map-header { color: #edf7f4; background: #0c2c35; border-color: #284b51; }
+:host-context(body.dark-theme) .nav-links button { color: #c5d7d5; }
+:host-context(body.dark-theme) .mobile-menu { background: #12343e; border-color: #284b51; }
+:host-context(body.dark-theme) .mobile-menu button { color: #edf7f4; }
+
+@media (max-width: 760px) {
+  .map-header { padding: 0 12px; gap: 10px; }
+  .menu-btn { display: grid; }
+  .nav-links { display: none; }
+  .brand { min-width: 0; flex: 1; }
+  .brand-copy { min-width: 0; }
+  .brand-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-btn { margin-left: 0; }
+  .profile-btn .chevron { display: none; }
 }
 
-.title {
-  flex: 1;
-  text-align: center;
-  font-size: 18px;
-  font-weight: bold;
+@media (max-width: 390px) {
+  .brand-mark { display: none; }
+  .brand-copy strong { font-size: 11px; }
 }
-
-.profile-icon {
-  color: white !important; /* Ensures the icon remains white */
-
-}
-
-
-.register-button {
-  background-color: #ff5722;
-  color: white;
-  border: none;
-  padding: 8px 15px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.register-button:hover {
-  background-color: #e64a19;
-}
-

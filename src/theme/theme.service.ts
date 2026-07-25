@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 export class ThemeService {
   private renderer: Renderer2;
   private darkThemeClass = 'dark-theme';
+  private storageKey = 'darkTheme';
   private isDarkThemeSubject = new BehaviorSubject<boolean>(false);
 
   // Observable for components to subscribe to theme changes
@@ -27,13 +28,22 @@ export class ThemeService {
     if (isPlatformBrowser(this.platformId)) {
       if (enable) {
         this.renderer.addClass(document.body, this.darkThemeClass);
+        this.renderer.addClass(document.documentElement, this.darkThemeClass);
       } else {
         this.renderer.removeClass(document.body, this.darkThemeClass);
+        this.renderer.removeClass(document.documentElement, this.darkThemeClass);
       }
+
+      this.renderer.setAttribute(
+        document.documentElement,
+        'data-theme',
+        enable ? 'dark' : 'light'
+      );
+      this.renderer.setStyle(document.documentElement, 'color-scheme', enable ? 'dark' : 'light');
 
       // Save theme preference to localStorage
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('darkTheme', enable.toString());
+        localStorage.setItem(this.storageKey, enable.toString());
       }
     }
 
@@ -47,10 +57,13 @@ export class ThemeService {
   private loadThemeFromStorage(): void {
     // Only access localStorage in browser environment
     if (isPlatformBrowser(this.platformId) && typeof localStorage !== 'undefined') {
-      const savedTheme = localStorage.getItem('darkTheme');
+      const savedTheme = localStorage.getItem(this.storageKey);
       if (savedTheme !== null) {
         const isDark = savedTheme === 'true';
         this.enableDarkTheme(isDark);
+      } else {
+        const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+        this.enableDarkTheme(prefersDark);
       }
     }
   }

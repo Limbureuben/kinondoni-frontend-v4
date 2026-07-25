@@ -1,74 +1,27 @@
-<div class="table-container">
-  <div class="header-container">
-    <h2 class="table-title">REPORTS FROM YOUR STREET</h2>
-
-    <!-- Search Input -->
-    <div class="search-container">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search report</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Filter by street">
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
+<section class="reports-page">
+  <header class="page-header">
+    <div><span class="eyebrow">Street reporting</span><h1>Community Reports</h1><p>Review issues from your street and forward verified reports for ward-level action.</p></div>
+    <div class="header-stat"><span><mat-icon>assignment</mat-icon></span><div><strong>{{ dataSource.data.length }}</strong><small>Total street reports</small></div></div>
+  </header>
+  <div class="controls-card">
+    <div class="controls-copy"><span class="controls-icon"><mat-icon>manage_search</mat-icon></span><div><strong>Find a report</strong><small>Search by open space, district, street, or date.</small></div></div>
+    <mat-form-field appearance="outline" class="search-field"><mat-label>Search reports</mat-label><mat-icon matPrefix>search</mat-icon><input matInput (keyup)="applyFilter($event)" placeholder="Type a space, district or street"></mat-form-field>
+  </div>
+  <section class="reports-card">
+    <div class="card-header"><div><span class="section-kicker">Report directory</span><h2>Reports from Your Street</h2><p>Select a row to inspect the full report.</p></div><span class="record-count">{{ dataSource.filteredData.length }} records</span></div>
+    <div *ngIf="isLoading" class="loading-state"><mat-spinner diameter="38"></mat-spinner><strong>Loading reports</strong><p>Please wait while street reports are retrieved.</p></div>
+    <div class="table-wrapper" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort class="reports-table" @tableEnterAnimation>
+        <ng-container matColumnDef="space_name"><th mat-header-cell *matHeaderCellDef>Open Space</th><td mat-cell *matCellDef="let row"><span class="primary-value">{{row.report?.space_name || row.space_name}}</span></td></ng-container>
+        <ng-container matColumnDef="district"><th mat-header-cell *matHeaderCellDef>District</th><td mat-cell *matCellDef="let row">{{row.report?.district || row.district}}</td></ng-container>
+        <ng-container matColumnDef="street"><th mat-header-cell *matHeaderCellDef>Street</th><td mat-cell *matCellDef="let row"><span class="street-value"><mat-icon>location_on</mat-icon>{{row.report?.street || row.street}}</span></td></ng-container>
+        <ng-container matColumnDef="created_at"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let row">{{row.report?.created_at || row.created_at}}</td></ng-container>
+        <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef class="actions-heading">Action</th><td mat-cell *matCellDef="let row" class="actions-cell"><button mat-flat-button type="button" class="forward-button" (click)="forwardReport(row);$event.stopPropagation()" [disabled]="row.forwarded_to_admin" [title]="row.forwarded_to_admin ? 'Already forwarded to admin' : 'Forward to admin'"><mat-icon>{{row.forwarded_to_admin ? 'done' : 'forward_to_inbox'}}</mat-icon>{{row.forwarded_to_admin ? 'Forwarded' : 'Forward'}}</button></td></ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row;columns:displayedColumns" class="report-row" (click)="viewReportDetails(row)" @rowAnimation></tr>
+        <tr class="mat-row" *matNoDataRow><td class="mat-cell" colspan="5"><div class="empty-state"><span><mat-icon>assignment_turned_in</mat-icon></span><h3>No reports found</h3><p>New reports or matching search results will appear here.</p></div></td></tr>
+      </table>
     </div>
-  </div>
-
-  <!-- Loading Indicator -->
-  <div *ngIf="isLoading" class="loading-spinner">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p style="margin-left: 15px;">Loading reports...</p>
-  </div>
-
-  <!-- Table Wrapper -->
-  <div class="table-wrapper" *ngIf="!isLoading">
-    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 custom-table" @tableEnterAnimation>
-
-      <!-- Space Column -->
-      <ng-container matColumnDef="space_name">
-        <th mat-header-cell *matHeaderCellDef>OPENSPACE</th>
-        <td mat-cell *matCellDef="let row">{{ row.report?.space_name || row.space_name }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="district">
-        <th mat-header-cell *matHeaderCellDef>DISTRICT</th>
-        <td mat-cell *matCellDef="let row">{{ row.report?.district || row.district }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="street">
-        <th mat-header-cell *matHeaderCellDef>STREET</th>
-        <td mat-cell *matCellDef="let row">{{ row.report?.street || row.street }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="created_at">
-        <th mat-header-cell *matHeaderCellDef>DATE</th>
-        <td mat-cell *matCellDef="let row">{{ row.report?.created_at || row.created_at }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
-        <td mat-cell *matCellDef="let row">
-          <button
-            mat-raised-button
-            color="primary"
-            (click)="forwardReport(row); $event.stopPropagation()"
-            [disabled]="row.forwarded_to_admin"
-            [title]="row.forwarded_to_admin ? 'Already forwarded to admin' : 'Forward to admin'">
-            <mat-icon>forward</mat-icon>
-            {{ row.forwarded_to_admin ? 'Forwarded' : 'Forward' }}
-          </button>
-        </td>
-      </ng-container>
-
-      <!-- Table Rows -->
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row
-          *matRowDef="let row; columns: displayedColumns;"
-          (click)="viewReportDetails(row)"
-          class="clickable-row"
-          @rowAnimation>
-      </tr>
-    </table>
-  </div>
-
-  <!-- Paginator -->
-  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
-</div>
+    <mat-paginator #paginator [pageSizeOptions]="[5,10,20]" showFirstLastButtons aria-label="Select street reports page"></mat-paginator>
+  </section>
+</section>

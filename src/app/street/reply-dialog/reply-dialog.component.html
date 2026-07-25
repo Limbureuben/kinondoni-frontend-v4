@@ -1,28 +1,9 @@
-<div class="p-4 max-w-md mx-auto">
-
-  <mat-dialog-content class="mt-4">
+<article class="reply-dialog">
+  <header><span><mat-icon>reply</mat-icon></span><div><small>Community response</small><h2>Reply to Report</h2><p>Send a clear update to the person who submitted this issue.</p></div></header>
+  <mat-dialog-content>
     <form [formGroup]="replyForm">
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Message</mat-label>
-        <textarea
-          matInput
-          formControlName="message"
-          rows="4"
-          placeholder="Write your reply to the reporter here..."
-          class="resize-none">
-        </textarea>
-      </mat-form-field>
+      <mat-form-field appearance="outline" class="message-field"><mat-label>Your message</mat-label><mat-icon matPrefix>chat_bubble_outline</mat-icon><textarea matInput formControlName="message" rows="6" placeholder="Write your reply to the reporter..."></textarea><mat-hint>Keep the message concise and helpful.</mat-hint><mat-error *ngIf="replyForm.get('message')?.hasError('required')">A message is required.</mat-error></mat-form-field>
     </form>
   </mat-dialog-content>
-
-  <mat-dialog-actions align="end" class="mt-4">
-    <button mat-stroked-button color="warn" (click)="dialogRef.close()">Cancel</button>
-    <button mat-raised-button
-            color="primary"
-            (click)="submitReply()"
-            [disabled]="replyForm.invalid"
-            [ngStyle]="{ 'background-color': 'rgb(100, 100, 177)', 'color': '#fff' }">
-      Send
-    </button>
-  </mat-dialog-actions>
-</div>
+  <mat-dialog-actions align="end"><button mat-stroked-button type="button" class="cancel-button" (click)="dialogRef.close()">Cancel</button><button mat-flat-button type="button" class="send-button" (click)="submitReply()" [disabled]="replyForm.invalid"><mat-icon>send</mat-icon>Send reply</button></mat-dialog-actions>
+</article>

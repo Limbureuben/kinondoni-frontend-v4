@@ -1,212 +1,52 @@
-<div class="dashboard-container" @cardStagger>
-  <!-- Statistics Cards -->
+<section class="dashboard-page" @cardStagger>
+  <header class="page-header">
+    <div><span class="eyebrow">Street management</span><h1>Street Dashboard</h1><p>Monitor open spaces and stay on top of reports from your community.</p></div>
+    <div class="header-badge"><span class="live-dot"></span><span><strong>Workspace active</strong><small>Street reporting overview</small></span></div>
+  </header>
+
   <div class="stats-grid">
+    <button type="button" class="stat-card dashboard-card" (click)="OpenAvailableSpaces()">
+      <span class="stat-icon"><mat-icon>landscape</mat-icon></span>
+      <span class="stat-content"><span class="stat-heading">Open Spaces</span><strong>{{ totalOpenspaces }}</strong><span class="stat-caption">Registered municipal spaces</span></span>
+      <mat-icon class="card-arrow">arrow_forward</mat-icon>
+    </button>
+    <button type="button" class="stat-card pending-card dashboard-card" (click)="OpenPendingIssues()">
+      <span class="stat-icon"><mat-icon>pending_actions</mat-icon></span>
+      <span class="stat-content"><span class="stat-heading">Pending Reports</span><strong>{{ totalPendingReports || totalReport }}</strong><span class="stat-caption">Reports awaiting attention</span><span class="attention-label">Needs review</span></span>
+      <mat-icon class="card-arrow">arrow_forward</mat-icon>
+    </button>
+    <button type="button" class="stat-card forwarded-card dashboard-card" (click)="OpenSolvedIssues()">
+      <span class="stat-icon"><mat-icon>forward_to_inbox</mat-icon></span>
+      <span class="stat-content"><span class="stat-heading">Report History</span><strong>{{ totalForwardedReports || totalHistorys }}</strong><span class="stat-caption">Previously handled reports</span><span class="complete-label">Recorded</span></span>
+      <mat-icon class="card-arrow">arrow_forward</mat-icon>
+    </button>
+  </div>
 
-    <!-- Open Spaces Card -->
-    <mat-card class="stat-card openspace-card" (click)="OpenAvailableSpaces()">
-      <div class="card-background">
-        <div class="card-icon-wrapper">
-          <mat-icon class="card-icon">landscape</mat-icon>
-        </div>
-        <div class="card-content">
-          <div class="card-header">
-            <h3 class="card-title">Open Spaces</h3>
-            <mat-icon class="card-arrow">arrow_forward</mat-icon>
-          </div>
-
-          <!-- Main stats -->
-          <div class="card-stats">
-            <span class="stat-number">{{ totalOpenspaces }}</span>
-            <span class="stat-label">Total Spaces</span>
-          </div>
-
-          <!-- Available/Unavailable breakdown -->
-          <div class="card-substats">
-            <span class="substat available">Available: {{ availableOpenspaces }}</span>
-            <span class="substat unavailable">Unavailable: {{ unavailableOpenspaces }}</span>
-          </div>
-
-          <div class="card-trend">
-            <mat-icon class="trend-icon positive">trending_up</mat-icon>
-            <span class="trend-text">Active</span>
-          </div>
-        </div>
+  <div class="dashboard-grid">
+    <section class="reports-panel">
+      <div class="panel-header">
+        <div><span class="panel-kicker">Latest activity</span><h2>Recent Street Reports</h2><p>The newest community issues assigned to your street.</p></div>
+        <a mat-stroked-button class="view-all-button" routerLink="/street/reports">View all <mat-icon>arrow_forward</mat-icon></a>
       </div>
-    </mat-card>
-
-    <!-- Pending Reports Card -->
-    <mat-card class="stat-card pending-card" (click)="OpenPendingIssues()">
-      <div class="card-background">
-        <div class="card-icon-wrapper">
-          <mat-icon class="card-icon">hourglass_empty</mat-icon>
-        </div>
-        <div class="card-content">
-          <div class="card-header">
-            <h3 class="card-title">Pending Reports</h3>
-            <mat-icon class="card-arrow">arrow_forward</mat-icon>
-          </div>
-          <div class="card-stats">
-            <span class="stat-number">{{ totalPendingReports }}</span>
-            <span class="stat-label">Awaiting Action</span>
-          </div>
-          <div class="card-trend">
-            <mat-icon class="trend-icon warning">schedule</mat-icon>
-            <span class="trend-text">Needs attention</span>
-          </div>
-        </div>
-      </div>
-    </mat-card>
-
-    <!-- Forwarded Reports Card -->
-    <mat-card class="stat-card solved-card" (click)="OpenSolvedIssues()">
-      <div class="card-background">
-        <div class="card-icon-wrapper">
-          <mat-icon class="card-icon">check_circle</mat-icon>
-        </div>
-        <div class="card-content">
-          <div class="card-header">
-            <h3 class="card-title">Forwarded Reports</h3>
-            <mat-icon class="card-arrow">arrow_forward</mat-icon>
-          </div>
-          <div class="card-stats">
-            <span class="stat-number">{{ totalForwardedReports }}</span>
-            <span class="stat-label">Sent to Admin</span>
-          </div>
-          <div class="card-trend">
-            <mat-icon class="trend-icon positive">trending_up</mat-icon>
-            <span class="trend-text">Completed</span>
-          </div>
-        </div>
-      </div>
-    </mat-card>
-
-</div>
-
-
-
-  <!-- Recent Reports Section -->
-  <div class="reports-section">
-    <mat-card class="reports-card">
-      <div class="section-header">
-        <div class="header-left">
-          <h2 class="section-title">Recent Reports</h2>
-          <p class="section-subtitle">Latest activity from your system</p>
-        </div>
-        <div class="header-right">
-          <button mat-button class="view-all-btn">
-            View All
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <table mat-table [dataSource]="recentReports" class="modern-table">
-          <ng-container matColumnDef="space_name">
-            <th mat-header-cell *matHeaderCellDef>
-              <div class="header-cell">
-                <mat-icon>location_on</mat-icon>
-                <span>Open Space</span>
-              </div>
-            </th>
-            <td mat-cell *matCellDef="let report">
-              <div class="cell-content">
-                <div class="primary-text">{{report.space_name}}</div>
-                <div class="secondary-text">Location details</div>
-              </div>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>
-              <div class="header-cell">
-                <mat-icon>info</mat-icon>
-                <span>Status</span>
-              </div>
-            </th>
-            <td mat-cell *matCellDef="let report">
-              <div class="status-badge pending">
-                <mat-icon>schedule</mat-icon>
-                <span>Pending</span>
-              </div>
-            </td>
-          </ng-container>
-
-         <ng-container matColumnDef="street">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <mat-icon>map</mat-icon>
-              <span>Street</span>
-            </div>
-          </th>
-          <td mat-cell *matCellDef="let report">
-            <div class="cell-content">
-              <div class="primary-text">{{ report.street?.name || report.street }}</div>
-              <div class="secondary-text">District: {{ report.district?.name || report.district }}</div>
-            </div>
-          </td>
-        </ng-container>
-
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>
-              <div class="header-cell">
-                <span>Actions</span>
-              </div>
-            </th>
-            <td mat-cell *matCellDef="let report">
-              <div class="action-buttons">
-                <button mat-icon-button class="action-btn view-btn" title="View Details">
-                  <mat-icon>visibility</mat-icon>
-                </button>
-                <button mat-icon-button class="action-btn edit-btn" title="Edit">
-                  <mat-icon>edit</mat-icon>
-                </button>
-              </div>
-            </td>
-          </ng-container>
-
+      <div class="table-scroll" *ngIf="recentReports.length">
+        <table mat-table [dataSource]="recentReports" class="reports-table">
+          <ng-container matColumnDef="space_name"><th mat-header-cell *matHeaderCellDef>Open Space</th><td mat-cell *matCellDef="let report"><span class="primary-value">{{report.space_name}}</span><span class="secondary-value">Community report</span></td></ng-container>
+          <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let report"><span class="status-badge">Pending</span></td></ng-container>
+          <ng-container matColumnDef="street"><th mat-header-cell *matHeaderCellDef>Location</th><td mat-cell *matCellDef="let report"><span class="primary-value">{{report.street?.name || report.street}}</span><span class="secondary-value">{{report.district?.name || report.district}}</span></td></ng-container>
+          <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef class="actions-heading">View</th><td mat-cell *matCellDef="let report" class="actions-cell"><button mat-icon-button type="button" class="row-action" aria-label="View report"><mat-icon>visibility</mat-icon></button></td></ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumnsWithActions"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumnsWithActions;"
-              class="table-row"
-              (click)="viewReportDetails(row)"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumnsWithActions" class="report-row" (click)="viewReportDetails(row)"></tr>
         </table>
-
-        <!-- Empty State -->
-        <div *ngIf="recentReports.length === 0" class="empty-state">
-          <mat-icon class="empty-icon">inbox</mat-icon>
-          <h3>No Recent Reports</h3>
-          <p>When reports are submitted, they'll appear here.</p>
-        </div>
       </div>
-    </mat-card>
+      <div *ngIf="!recentReports.length" class="empty-state"><span><mat-icon>inbox</mat-icon></span><h3>No recent reports</h3><p>New community reports will appear here.</p></div>
+    </section>
+    <aside class="quick-panel">
+      <div class="panel-header"><div><span class="panel-kicker">Shortcuts</span><h2>Quick Actions</h2><p>Move directly to your daily tasks.</p></div></div>
+      <div class="action-list">
+        <a routerLink="/street/reports"><span class="action-icon green"><mat-icon>assignment</mat-icon></span><span><strong>Review reports</strong><small>Open all street reports</small></span><mat-icon class="action-arrow">chevron_right</mat-icon></a>
+        <button type="button" (click)="OpenPendingIssues()"><span class="action-icon amber"><mat-icon>pending_actions</mat-icon></span><span><strong>Pending issues</strong><small>Review items needing action</small></span><mat-icon class="action-arrow">chevron_right</mat-icon></button>
+      </div>
+      <div class="help-card"><mat-icon>tips_and_updates</mat-icon><div><strong>Keep your street updated</strong><p>Review and forward verified reports promptly for faster municipal response.</p></div></div>
+    </aside>
   </div>
-
-  <!-- Quick Actions Section -->
-  <div class="quick-actions">
-    <mat-card class="actions-card">
-      <div class="section-header">
-        <h3 class="section-title">Quick Actions</h3>
-        <p class="section-subtitle">Common administrative tasks</p>
-      </div>
-      <div class="actions-grid">
-        <button mat-raised-button class="quick-action-btn" (click)="OpenAvailableSpaces()">
-          <mat-icon>add_location</mat-icon>
-          <span>Add Space</span>
-        </button>
-        <button mat-raised-button class="quick-action-btn">
-          <mat-icon>person_add</mat-icon>
-          <span>Add User</span>
-        </button>
-        <button mat-raised-button class="quick-action-btn">
-          <mat-icon>assessment</mat-icon>
-          <span>Generate Report</span>
-        </button>
-        <button mat-raised-button class="quick-action-btn">
-          <mat-icon>settings</mat-icon>
-          <span>Settings</span>
-        </button>
-      </div>
-    </mat-card>
-  </div>
-</div>
+</section>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Injector, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, LoginData } from '../../service/auth.service';
@@ -37,7 +37,7 @@ export class LoginComponent implements OnInit{
     private authservice: AuthService,
     private toastr: ToastrService,
     private languageService: LanguageService,
-    private auth: Auth,
+    private injector: Injector,
   ) {}
 
   ngOnInit(): void {
@@ -54,8 +54,9 @@ export class LoginComponent implements OnInit{
 
   async loginWithGoogle() {
     try {
+      const auth = this.injector.get(Auth);
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(this.auth, provider);
+      const result = await signInWithPopup(auth, provider);
     } catch (error) {
       console.error('Google Sign-In Error:', error);
     }

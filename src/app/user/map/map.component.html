@@ -1,110 +1,133 @@
 <div class="map-wrap">
-
-  <div class="map-style-toggle">
-    <select #styleSelect (change)="changeMapStyle(styleSelect.value)">
-      <option value="streets">Street</option>
-      <option value="hybrid">Satellite</option>
-      <option value="topo">Topographic</option>
-      <option value="basic">Basic</option>
-    </select>
-
-  </div>
-  <!-- Search Box -->
-  <div class="search-box">
-    <input #searchInput type="text" placeholder="Search location..." [(ngModel)]="searchQuery" (input)="fetchSuggestions()">
-    <button (click)="searchLocation()">🔍</button>
-    <ul class="suggestions-list" *ngIf="suggestions.length">
-      <li *ngFor="let suggestion of suggestions" (click)="selectSuggestion(suggestion)">
-        {{ suggestion.name }}
-      </li>
-    </ul>
-  </div>
   <div class="map" #map></div>
 
-  <!-- report-form.component.html -->
-  <div class="report-background" id="detailsForm">
-    <div id="closeFormBtn" (click)="closeForm()">
-      <div class="report-container" (click)="$event.stopPropagation()">
-        <button class="close-btn" (click)="closeForm()">×</button>
-        <div *ngIf="emailWarning" class="email-warning">
-          ⚠️ To receive your report ID, please enter your email.
-        </div>
-        <form [formGroup]="reportForm" (ngSubmit)="submitReport()">
-          <p><strong>Open Space:</strong> <span id="location-name"></span></p>
+  <section class="map-tools" aria-label="Map controls">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input #searchInput type="search" placeholder="Search a location..."
+        aria-label="Search a location" [(ngModel)]="searchQuery" (input)="fetchSuggestions()"
+        (keyup.enter)="searchLocation()">
+      <button type="button" (click)="searchLocation()" aria-label="Search">
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
 
-          <!-- Issue Description -->
-          <mat-form-field appearance="outline" class="full-width custom-input">
-            <mat-label>Issue Description</mat-label>
-            <textarea matInput formControlName="description" placeholder="Describe the issue here" required></textarea>
+      <ul class="suggestions-list" *ngIf="suggestions.length">
+        <li *ngFor="let suggestion of suggestions" (click)="selectSuggestion(suggestion)">
+          <mat-icon>location_on</mat-icon>
+          <span>{{ suggestion.name }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <label class="map-style-toggle">
+      <mat-icon>layers</mat-icon>
+      <span>Map view</span>
+      <select #styleSelect (change)="changeMapStyle(styleSelect.value)" aria-label="Choose map style">
+        <option value="streets">Street</option>
+        <option value="hybrid">Satellite</option>
+        <option value="topo">Topographic</option>
+        <option value="basic">Basic</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="map-guide">
+    <span class="guide-icon"><mat-icon>touch_app</mat-icon></span>
+    <span><strong>Select an open space</strong><small>Tap a highlighted location to report an issue</small></span>
+  </div>
+
+  <div class="report-background" id="detailsForm">
+    <div class="report-sheet-shell" id="closeFormBtn" (click)="closeForm()">
+      <section class="report-container" role="dialog" aria-modal="true"
+        aria-labelledby="report-title" (click)="$event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <button class="close-btn" type="button" (click)="closeForm()" aria-label="Close report form">
+          <mat-icon>close</mat-icon>
+        </button>
+
+        <div class="report-heading">
+          <span class="report-icon"><mat-icon>campaign</mat-icon></span>
+          <div>
+            <span class="section-kicker">Community report</span>
+            <h2 id="report-title">Report an open space issue</h2>
+            <p>Share clear details to help the municipality respond quickly.</p>
+          </div>
+        </div>
+
+        <div class="selected-location">
+          <mat-icon>location_on</mat-icon>
+          <span><small>Selected open space</small><strong id="location-name"></strong></span>
+        </div>
+
+        <div *ngIf="emailWarning" class="email-warning">
+          <mat-icon>info_outline</mat-icon>
+          <span>Add your email if you would like to receive the report ID.</span>
+        </div>
+
+        <form [formGroup]="reportForm" (ngSubmit)="submitReport()">
+          <mat-form-field appearance="outline" floatLabel="always" class="full-width">
+            <mat-label>Issue description</mat-label>
+            <textarea matInput formControlName="description"
+              placeholder="Describe what happened, where, and when..." required></textarea>
+            <mat-hint>Minimum 20 characters</mat-hint>
             <mat-error *ngIf="reportForm.get('description')?.invalid && reportForm.get('description')?.touched">
-              Description is required
+              Please provide at least 20 characters
             </mat-error>
           </mat-form-field>
 
-          <!-- Contact Email (Optional) -->
-          <mat-form-field appearance="outline" class="full-width custom-input">
-            <mat-label>Your Email (Optional)</mat-label>
-            <input matInput formControlName="email" placeholder="Enter your email (optional)" type="email" />
+          <mat-form-field appearance="outline" floatLabel="always" class="full-width">
+            <mat-label>Email address (optional)</mat-label>
+            <input matInput formControlName="email" placeholder="you@example.com"
+              type="email" autocomplete="email">
             <mat-error *ngIf="reportForm.get('email')?.invalid && reportForm.get('email')?.touched">
               Please enter a valid email
             </mat-error>
           </mat-form-field>
 
-          <!-- File Upload -->
           <div class="file-upload-container">
-            <label class="file-upload-label">Upload File (Optional)</label>
-            <div class="file-input-wrapper">
-              <input type="file" id="file-upload" (change)="onFileSelected($event)" />
-              <span class="file-name">{{ selectedFileName || 'No file chosen' }}</span>
-            </div>
+            <label class="file-upload-label" for="file-upload">Supporting photo or file <span>Optional</span></label>
+            <label class="file-input-wrapper" for="file-upload">
+              <span class="upload-icon"><mat-icon>upload_file</mat-icon></span>
+              <span class="file-copy">
+                <strong>{{ selectedFileName || 'Choose a file' }}</strong>
+                <small>{{ selectedFileName ? 'File ready to upload' : 'Tap to browse your device' }}</small>
+              </span>
+              <mat-icon>chevron_right</mat-icon>
+              <input type="file" id="file-upload" (change)="onFileSelected($event)">
+            </label>
           </div>
 
-          <!-- Submit Button -->
           <div class="actions">
-            <button mat-raised-button color="primary" type="submit" [disabled]="submitting">
-              {{ submitting ? 'Submitting...' : 'Submit Report' }}
+            <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+            <button type="submit" class="submit-btn" [disabled]="submitting">
+              <mat-icon>{{ submitting ? 'hourglass_top' : 'send' }}</mat-icon>
+              {{ submitting ? 'Submitting...' : 'Submit report' }}
             </button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
   </div>
 
+  <div *ngIf="showConfirmationModal" class="confirmation-modal">
+    <section class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <span class="confirm-icon"><mat-icon>fact_check</mat-icon></span>
+      <span class="section-kicker">Final check</span>
+      <h2 id="confirm-title">Confirm your report</h2>
+      <p>Please verify these details before sending.</p>
 
-
-  <div *ngIf="showConfirmationModal" class="confirmation-modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-  <div class="modal-content bg-white rounded-xl shadow-lg p-6 w-full max-w-md animate-slide-in">
-    <h3 class="text-2xl font-bold mb-4 text-indigo-600 text-center">Confirm Your Report</h3>
-
-    <div class="mb-4 space-y-2">
-      <p><span class="font-semibold text-gray-700">Description:</span> {{ reportForm.value.description }}</p>
-      <p><span class="font-semibold text-gray-700">Email:</span> {{ reportForm.value.email || 'Not Provided' }}</p>
-      <p><span class="font-semibold text-gray-700">File:</span> {{ selectedFileName || 'No file selected' }}</p>
-    </div>
-
-    <div class="modal-actions flex justify-center gap-4 mt-6">
-      <button mat-raised-button color="primary" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg shadow-md transition duration-200" (click)="confirmSubmission()">
-        Confirm
-      </button>
-      <button mat-raised-button color="warn" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg shadow-md transition duration-200" (click)="cancelSubmission()">
-        Cancel
-      </button>
-    </div>
-  </div>
-</div>
-
-
-  <!-- Confirmation Modal -->
-  <!-- <div *ngIf="showConfirmationModal" class="confirmation-modal">
-    <div class="modal-content">
-      <h3>Confirm Your Report</h3>
-      <p><strong>Description:</strong> {{ reportForm.value.description }}</p>
-      <p><strong>Email:</strong> {{ reportForm.value.email || 'Not Provided' }}</p>
-      <p><strong>File:</strong> {{ selectedFileName || 'No file selected' }}</p>
+      <dl class="report-summary">
+        <div><dt>Description</dt><dd>{{ reportForm.value.description }}</dd></div>
+        <div><dt>Email</dt><dd>{{ reportForm.value.email || 'Not provided' }}</dd></div>
+        <div><dt>File</dt><dd>{{ selectedFileName || 'No file selected' }}</dd></div>
+      </dl>
 
       <div class="modal-actions">
-        <button mat-raised-button color="primary" (click)="confirmSubmission()">Confirm</button>
-        <button mat-raised-button color="warn" (click)="cancelSubmission()">Cancel</button>
+        <button type="button" class="cancel-btn" (click)="cancelSubmission()">Go back</button>
+        <button type="button" class="submit-btn" (click)="confirmSubmission()">
+          <mat-icon>check</mat-icon> Confirm & send
+        </button>
       </div>
-    </div>
-  </div> -->
+    </section>
+  </div>
+</div>

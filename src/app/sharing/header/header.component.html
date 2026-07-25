@@ -1,38 +1,57 @@
-<mat-toolbar class="heading">
+<header class="user-header">
+  <a class="brand" routerLink="/homepage" aria-label="Kinondoni Open Space homepage">
+    <span class="brand-mark"><img src="assets/images/logo.png" alt="Kinondoni Municipal Council"></span>
+    <span class="brand-copy">
+      <strong>Kinondoni Open Space</strong>
+      <small>Citizen service portal</small>
+    </span>
+  </a>
 
-  <!-- Left Side: Profile Icon -->
-  <button mat-icon-button [matMenuTriggerFor]="profileMenu">
-    <mat-icon class="profile-icon">account_circle</mat-icon>
-  </button>
-
-  <mat-menu #profileMenu="matMenu">
-    <button mat-menu-item (click)="OnProfile()">
-      <mat-icon>person</mat-icon> Profile
+  <nav class="header-actions" aria-label="User navigation">
+    <button mat-button [matMenuTriggerFor]="langMenu" class="language-btn" aria-label="Change language">
+      <mat-icon>language</mat-icon>
+      <span>Language</span>
+      <mat-icon class="chevron">expand_more</mat-icon>
     </button>
-    <button mat-menu-item (click)="OnLogout()">
-      <mat-icon>logout</mat-icon> Logout
-    </button>
-  </mat-menu>
 
-  <!-- Center: Title -->
-  <span class="title">KINONDONI MUNICIPAL</span>
-
-  <!-- Right Side: Language Switcher & Emblem -->
-  <div class="right-actions">
-    <button mat-icon-button [matMenuTriggerFor]="langMenu" aria-label="Change Language">
-      <mat-icon class="profile-icon">language</mat-icon>
-    </button>
-    
-    <mat-menu #langMenu="matMenu">
-      <button mat-menu-item (click)="switchLanguage('en')">
-        <span>English</span>
+    <mat-menu #langMenu="matMenu" class="homepage-language-menu" xPosition="before">
+      <div class="language-menu-heading" (click)="$event.stopPropagation()">
+        <span class="language-menu-icon"><mat-icon>translate</mat-icon></span>
+        <span>
+          <strong>Choose language</strong>
+          <small>Select your preferred language</small>
+        </span>
+      </div>
+      <div class="language-menu-separator"></div>
+      <button mat-menu-item class="language-option" (click)="switchLanguage('en')">
+        <span class="language-code">EN</span>
+        <span class="language-name"><strong>English</strong><small>English</small></span>
+        <mat-icon class="language-arrow">chevron_right</mat-icon>
       </button>
-      <button mat-menu-item (click)="switchLanguage('sw')">
-        <span>Swahili</span>
+      <button mat-menu-item class="language-option" (click)="switchLanguage('sw')">
+        <span class="language-code">SW</span>
+        <span class="language-name"><strong>Kiswahili</strong><small>Swahili</small></span>
+        <mat-icon class="language-arrow">chevron_right</mat-icon>
       </button>
     </mat-menu>
 
-    <mat-icon class="profile-icon emblem-icon">verified</mat-icon>
-  </div>
+    <span class="header-divider"></span>
 
-</mat-toolbar>
+    <button class="profile-btn" type="button" [matMenuTriggerFor]="profileMenu" aria-label="Open profile menu">
+      <span class="avatar"><mat-icon>person</mat-icon></span>
+      <span class="profile-copy"><strong>My account</strong><small>Citizen</small></span>
+      <mat-icon class="chevron">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #profileMenu="matMenu">
+      <button mat-menu-item (click)="OnProfile()">
+        <mat-icon>person_outline</mat-icon>
+        <span>View profile</span>
+      </button>
+      <button mat-menu-item (click)="OnLogout()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  </nav>
+</header>

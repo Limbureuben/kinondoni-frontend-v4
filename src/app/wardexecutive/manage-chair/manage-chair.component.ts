@@ -50,7 +50,8 @@ displayedColumns: string[] = ['username','street','actions'];
 
   openRegisterForm() {
     const dialogRef = this.dialog.open(RegisterChairComponent, {
-      width: '600px'
+      width: '680px',
+      maxWidth: '95vw'
     });
 
     dialogRef.afterClosed().subscribe(result => {
@@ -91,13 +92,15 @@ displayedColumns: string[] = ['username','street','actions'];
 
   sendNotificationToAllAdmins() {
     const dialogRef = this.dialog.open(NotifyAllComponent, {
-    width: '400px',
+    width: '460px',
+    maxWidth: '94vw',
   });
   }
 
   sendNotificationToUser(user: any) {
   this.dialog.open(NotifySingleComponent, {
-    width: '400px',
+    width: '460px',
+    maxWidth: '94vw',
     data: { email: user.email } // Pass the email to the notification component
   });
 }

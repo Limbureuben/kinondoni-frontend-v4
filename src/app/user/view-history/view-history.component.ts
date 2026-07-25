@@ -1,5 +1,5 @@
 import { animate, style, transition, trigger } from '@angular/animations';
-import { Component, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Optional, Output, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -34,6 +34,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
   ]
 })
 export class ViewHistoryComponent {
+  @Output() closed = new EventEmitter<void>();
   showReportHistory = true;
 
 
@@ -43,7 +44,7 @@ export class ViewHistoryComponent {
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
-    public dialogRef: MatDialogRef<ViewHistoryComponent>,
+    @Optional() public dialogRef: MatDialogRef<ViewHistoryComponent>,
     private openSpaceService: OpenspaceService,
     private toastr: ToastrService,
     private dialog: MatDialog
@@ -72,7 +73,8 @@ export class ViewHistoryComponent {
   }
 
   closeReportHistoryDialog() {
-    this.dialogRef.close();
+    this.closed.emit();
+    this.dialogRef?.close();
   }
 
   closeTable() {

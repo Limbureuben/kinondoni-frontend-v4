@@ -1,50 +1,85 @@
-<mat-dialog-content class="table-container" @popupAnimation>
-  <div class="header-container">
-    <h2 class="table-title">Report History</h2>
-    <div class="search-container">
+<section class="history-dialog" @popupAnimation>
+  <header class="dialog-header">
+    <div class="title-group">
+      <span class="title-icon"><mat-icon>manage_search</mat-icon></span>
+      <div>
+        <span class="eyebrow">Report tracking</span>
+        <h2>Check Report Status</h2>
+        <p>Search for your report and review its latest progress.</p>
+      </div>
+    </div>
+
+    <button mat-icon-button type="button" class="close-button"
+      aria-label="Close report status dialog" (click)="closeReportHistoryDialog()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content>
+    <div class="search-panel">
+      <div class="search-copy">
+        <strong>Find your report</strong>
+        <span>Enter the report ID shown after submission.</span>
+      </div>
       <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search Report by ID</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search Using your ReportID">
-        <mat-icon matSuffix>search</mat-icon>
+        <mat-label>Report ID</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Search by report ID">
+        <mat-icon matPrefix>search</mat-icon>
       </mat-form-field>
     </div>
-    <button class="close-btn" (click)="closeReportHistoryDialog()">✖</button>
-  </div>
 
-  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 custom-table">
-    <thead>
-      <tr mat-header-row *matHeaderRowDef="['reportId','description', 'createdAt', 'status']"></tr>
-    </thead>
-    <tbody>
-      <ng-container matColumnDef="reportId">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> ReportID</th>
-        <td mat-cell *matCellDef="let report"> {{ report.reportId }} </td>
-      </ng-container>
+    <div class="table-frame">
+      <div class="table-scroll">
+        <table mat-table [dataSource]="dataSource" matSort class="report-table">
+          <ng-container matColumnDef="reportId">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Report ID</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="report-id">#{{ report.reportId }}</span>
+            </td>
+          </ng-container>
 
-      <!-- Report Description Column -->
-      <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Report Description</th>
-        <td mat-cell *matCellDef="let report"> {{ report.description }} </td>
-      </ng-container>
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="description">{{ report.description }}</span>
+            </td>
+          </ng-container>
 
-      <!-- Confirmed Time Column -->
-      <ng-container matColumnDef="createdAt">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Confirmed Time</th>
-        <td mat-cell *matCellDef="let report"> {{ report.createdAt }} </td>
-      </ng-container>
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Submitted</th>
+            <td mat-cell *matCellDef="let report">{{ report.createdAt }}</td>
+          </ng-container>
 
-      <!-- Status Column -->
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef> Status </th>
-        <td mat-cell *matCellDef="let report">
-          <mat-icon class="confirmed-icon">check_circle</mat-icon>
-        </td>
-      </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="status-badge">Confirmed</span>
+            </td>
+          </ng-container>
 
-      <tr mat-row *matRowDef="let row; columns: ['reportId','description', 'createdAt', 'status'];" @rowAnimation></tr>
-    </tbody>
-  </table>
+          <tr mat-header-row *matHeaderRowDef="['reportId','description', 'createdAt', 'status']; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['reportId','description', 'createdAt', 'status'];"
+            @rowAnimation></tr>
 
-  <!-- Paginator -->
-  <mat-paginator #paginator [pageSizeOptions]="[4, 8, 16]" showFirstLastButtons></mat-paginator>
-</mat-dialog-content>
+          <tr class="mat-row empty-row" *matNoDataRow>
+            <td class="mat-cell" colspan="4">
+              <div class="empty-state">
+                <span><mat-icon>search_off</mat-icon></span>
+                <strong>No matching report found</strong>
+                <small>Check the report ID and try again.</small>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator #paginator [pageSizeOptions]="[4, 8, 16]" showFirstLastButtons
+        aria-label="Select report history page"></mat-paginator>
+    </div>
+  </mat-dialog-content>
+
+  <footer class="dialog-footer">
+    <span><mat-icon>lock</mat-icon> Your report information is secure.</span>
+    <button mat-flat-button type="button" (click)="closeReportHistoryDialog()">Done</button>
+  </footer>
+</section>

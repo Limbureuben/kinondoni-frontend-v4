@@ -2,6 +2,7 @@ import { Component, PLATFORM_ID, Inject, OnInit, AfterViewInit } from '@angular/
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { isPlatformBrowser } from '@angular/common';
+import { ThemeService } from '../theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -17,11 +18,14 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   constructor(
     private router: Router,
+    private themeService: ThemeService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      // Ensure the saved global theme is initialized before routed pages render.
+      this.themeService.enableDarkTheme(this.themeService.getCurrentTheme());
       // Save last visited route
       this.router.events
         .pipe(filter(event => event instanceof NavigationEnd))
@@ -32,10 +36,11 @@ export class AppComponent implements OnInit, AfterViewInit {
       // Restore last route if token exists
       const token = localStorage.getItem('token');
       const lastRoute = localStorage.getItem('lastRoute');
+      const isRootPage = window.location.pathname === '/';
 
-      if (token && lastRoute) {
+      if (token && lastRoute && isRootPage) {
         this.router.navigateByUrl(lastRoute);
-      } else {
+      } else if (isRootPage) {
         this.router.navigate(['/user-home']);
       }
 

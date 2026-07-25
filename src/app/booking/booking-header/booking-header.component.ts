@@ -64,6 +64,10 @@ export class BookingHeaderComponent implements OnInit {
     this.router.navigate(['/calender']);
   }
 
+  NavigateToContact() {
+    this.router.navigate(['/homepage'], { fragment: 'contact' });
+  }
+
   openReportHistoryDialog() {
     this.dialog.open(BookingHistoryComponent, {
       width: '1200px',

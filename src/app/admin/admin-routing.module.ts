@@ -24,7 +24,7 @@ const routes: Routes = [
       { path: 'dash', component: DashComponent },
       { path: 'map-common', component: MapCommonComponent },
       { path: 'openspace', component: AvailablespaceComponent },
-      { path: 'reports', component: AvailablereportComponent },
+      { path: 'reports', component: AllReportsComponent },
       { path: 'history', component: ReportHistoryComponent },
       { path: 'report-ussd', component: ReportUssdComponent },
       { path: 'manage-wardexecutive', component: ManagewardexecutiveComponent },

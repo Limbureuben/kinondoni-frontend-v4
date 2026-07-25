@@ -1,53 +1,88 @@
-<mat-dialog-content @rotateFade class="custom-form-container" >
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <h2 class="form-title">Register Account</h2>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Username</mat-label>
-        <input matInput formControlName="username" required />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email" required />
-      </mat-form-field>
+<div class="dialog-shell" @rotateFade>
+  <header class="dialog-header">
+    <span class="header-icon"><mat-icon>person_add</mat-icon></span>
+    <div>
+      <span class="eyebrow">Executive account</span>
+      <h2>Register Ward Executive</h2>
+      <p>Create an account and assign it to a municipal ward.</p>
     </div>
+    <button mat-icon-button type="button" class="close-button" (click)="onCancel()" aria-label="Close dialog">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
 
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Password</mat-label>
-        <input matInput type="password" formControlName="password" required />
-      </mat-form-field>
+  <mat-dialog-content class="dialog-content">
+    <form id="ward-executive-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <section class="form-section">
+        <div class="section-heading">
+          <span>01</span>
+          <div><strong>Account details</strong><small>Login and contact information</small></div>
+        </div>
 
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Confirm Password</mat-label>
-        <input matInput type="password" formControlName="passwordConfirm" required />
-      </mat-form-field>
-    </div>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="Enter username" autocomplete="username" required />
+            <mat-error *ngIf="form.get('username')?.touched && form.get('username')?.hasError('required')">
+              Username is required
+            </mat-error>
+          </mat-form-field>
 
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Select Role</mat-label>
-        <mat-select formControlName="role">
-          <mat-option value="user">Normal User</mat-option>
-          <mat-option value="staff">Staff</mat-option>
-          <mat-option value="ward_executive">Ward Executive</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Ward</mat-label>
-        <mat-select formControlName="ward">
-          <mat-option *ngFor="let ward of wardOptions" [value]="ward.id">{{ ward.name }}</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-  </form>
-</mat-dialog-content>
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Email address</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="name@example.com" autocomplete="email" />
+          </mat-form-field>
 
-<mat-dialog-actions align="end" class="dialog-actions">
-  <button mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
-  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="form.invalid">
-    Register
-  </button>
-</mat-dialog-actions>
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" formControlName="password" placeholder="Create a strong password" autocomplete="new-password" required />
+            <mat-error *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
+              Use 8+ characters with uppercase, lowercase, number and symbol
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Confirm password</mat-label>
+            <input matInput type="password" formControlName="passwordConfirm" placeholder="Repeat the password" autocomplete="new-password" required />
+            <mat-error *ngIf="form.get('passwordConfirm')?.touched && form.get('passwordConfirm')?.hasError('required')">
+              Please confirm the password
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-section assignment-section">
+        <div class="section-heading">
+          <span>02</span>
+          <div><strong>Role assignment</strong><small>Choose access level and ward</small></div>
+        </div>
+
+        <div class="form-grid">
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role" placeholder="Select account role">
+              <mat-option value="user">Normal User</mat-option>
+              <mat-option value="staff">Staff</mat-option>
+              <mat-option value="ward_executive">Ward Executive</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" floatLabel="always">
+            <mat-label>Ward</mat-label>
+            <mat-select formControlName="ward" placeholder="Select assigned ward">
+              <mat-option *ngFor="let ward of wardOptions" [value]="ward.id">{{ ward.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </section>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button type="button" class="cancel-button" (click)="onCancel()">Cancel</button>
+    <button mat-flat-button type="submit" form="ward-executive-form" class="submit-button" [disabled]="form.invalid">
+      <mat-icon>person_add</mat-icon>
+      Register Executive
+    </button>
+  </mat-dialog-actions>
+</div>

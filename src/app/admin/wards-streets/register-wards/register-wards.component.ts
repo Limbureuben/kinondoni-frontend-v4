@@ -90,7 +90,11 @@ export class RegisterWardsComponent implements OnInit {
 
   /** Open dialog to register a new ward */
   openWardDialog() {
-    const dialogRef = this.dialog.open(WardsRegisterComponent, { width: '400px' });
+    const dialogRef = this.dialog.open(WardsRegisterComponent, {
+      width: '460px',
+      maxWidth: '94vw',
+      panelClass: 'ward-registration-dialog'
+    });
 
     dialogRef.afterClosed().subscribe(result => {
       const newWardName = result?.name?.trim();

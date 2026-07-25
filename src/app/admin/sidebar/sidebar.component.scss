@@ -1,15 +1,39 @@
-/* Add styles to the .content class */
-// .content {
-//   padding: 287.5px;
-// }
-
-mat-toolbar {
-  position: relative;
-  z-index: 5;
-  color: rgb(100, 100, 177);
-  background-color: rgb(100, 100, 177);
+:host {
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+}
+.admin-shell { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #f4f8f6; }
+.admin-topbar { height: 64px; padding: 0 24px; display: flex; align-items: center; gap: 14px; position: relative; z-index: 5; color: #102a38; background: white; border-bottom: 1px solid #dce6e7; }
+.menu-button { width: 39px; height: 39px; display: grid; place-items: center; border: 0; border-radius: 10px; color: #0b7a5b; background: #eef8f4; cursor: pointer; }
+.topbar-brand { display: flex; align-items: center; gap: 9px; }
+.topbar-brand img { width: 36px; height: 36px; object-fit: contain; }
+.topbar-brand span { display: flex; flex-direction: column; }
+.topbar-brand strong { font-size: 11px; }
+.topbar-brand small { margin-top: 2px; color: #0b7a5b; font-size: 8px; text-transform: uppercase; letter-spacing: .6px; }
+.admin-badge { margin-left: auto; padding: 7px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; color: #075d46; background: #eef8f4; font-size: 9px; font-weight: 650; }
+.admin-badge mat-icon { font-size: 17px; width: 17px; height: 17px; }
+mat-sidenav-container { flex: 1; min-height: 0; background: #f4f8f6; }
+mat-sidenav {
+  border-right: 1px solid #dce6e7;
+  background: #092c3f;
+  overflow: hidden !important;
 }
 
-mat-sidenav-container {
-  height: calc(100hv - 64px);
+:host ::ng-deep .mat-drawer-inner-container {
+  overflow: hidden !important;
+}
+
+.content {
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+@media (max-width: 650px) {
+  .admin-topbar { padding-inline: 12px; }
+  .topbar-brand small, .admin-badge span { display: none; }
+  mat-sidenav { width: min(235px, 82vw) !important; }
+  .content { overflow: auto; }
 }

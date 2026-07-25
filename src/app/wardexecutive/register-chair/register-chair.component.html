@@ -1,55 +1,24 @@
-<mat-dialog-content @rotateFade class="custom-form-container" >
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
-    <h2 class="form-title">Register Account</h2>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Username</mat-label>
-        <input matInput formControlName="username" required />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email" required />
-      </mat-form-field>
-    </div>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Password</mat-label>
-        <input matInput type="password" formControlName="password" required />
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Confirm Password</mat-label>
-        <input matInput type="password" formControlName="passwordConfirm" required />
-      </mat-form-field>
-    </div>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Select Role</mat-label>
-        <mat-select formControlName="role">
-          <mat-option value="user">Normal User</mat-option>
-          <mat-option value="village_chairman">Street Leader</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="form-field">
-        <mat-label>Street</mat-label>
-        <mat-select formControlName="street">
-          <mat-option *ngFor="let street of streetOptions" [value]="street.id">
-            {{ street.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-  </form>
-</mat-dialog-content>
-
-<mat-dialog-actions align="end" class="dialog-actions">
-  <button mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
-  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="form.invalid">
-    Register
-  </button>
-</mat-dialog-actions>
+<section class="leader-dialog" @rotateFade>
+  <header class="dialog-header">
+    <span class="header-icon"><mat-icon>person_add</mat-icon></span>
+    <div><span class="eyebrow">Street leadership</span><h2>Register Street Leader</h2><p>Create an account and assign it to a street.</p></div>
+    <button mat-icon-button type="button" class="close-button" aria-label="Close" (click)="onCancel()"><mat-icon>close</mat-icon></button>
+  </header>
+  <mat-dialog-content>
+    <form id="leader-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="section-title"><mat-icon>person_outline</mat-icon><span><strong>Account details</strong><small>Basic login information</small></span></div>
+      <div class="form-grid">
+        <mat-form-field appearance="outline"><mat-label>Username</mat-label><input matInput formControlName="username" placeholder="Enter full name" required><mat-icon matSuffix>person</mat-icon></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Email address</mat-label><input matInput type="email" formControlName="email" placeholder="name@example.com" required><mat-icon matSuffix>mail_outline</mat-icon></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" formControlName="password" placeholder="Create password" required><mat-icon matSuffix>lock_outline</mat-icon></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Confirm password</mat-label><input matInput type="password" formControlName="passwordConfirm" placeholder="Repeat password" required><mat-icon matSuffix>verified_user</mat-icon></mat-form-field>
+      </div>
+      <div class="section-title assignment"><mat-icon>location_on</mat-icon><span><strong>Role assignment</strong><small>Choose the role and assigned street</small></span></div>
+      <div class="form-grid">
+        <mat-form-field appearance="outline"><mat-label>Role</mat-label><mat-select formControlName="role"><mat-option value="user">Normal User</mat-option><mat-option value="village_chairman">Street Leader</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Street</mat-label><mat-select formControlName="street"><mat-option *ngFor="let street of streetOptions" [value]="street.id">{{ street.name }}</mat-option></mat-select></mat-form-field>
+      </div>
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions><button mat-stroked-button type="button" class="cancel-button" (click)="onCancel()">Cancel</button><button mat-flat-button type="submit" form="leader-form" class="submit-button" [disabled]="form.invalid"><mat-icon>person_add</mat-icon>Register Leader</button></mat-dialog-actions>
+</section>

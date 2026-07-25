@@ -30,6 +30,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ViewHistoryComponent } from './view-history/view-history.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
+import { MatSortModule } from '@angular/material/sort';
 import { ProfileComponent } from './profile/profile.component';
 import { ReviewreportComponent } from './reviewreport/reviewreport.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
@@ -82,6 +83,7 @@ import { NotificationComponent } from './notification/notification.component';
     SharingModule,
     MatPaginatorModule,
     MatTableModule,
+    MatSortModule,
   ],
   exports: [
     MapDisplayComponent,

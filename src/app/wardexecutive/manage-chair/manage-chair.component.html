@@ -1,59 +1,88 @@
-<div class="table-container">
-  <div class="header-container">
-    <h2 class="table-title">REGISTRED STREET LEADERS</h2>
+<section class="leaders-page">
+  <header class="page-header">
     <div>
-      <!-- Tuma Arifa Kwa Wasimamizi Wote -->
-      <button mat-icon-button color="accent" (click)="sendNotificationToAllAdmins()" matTooltip="Tuma Arifa Kwa Wasimamizi Wote">
-        <mat-icon>notifications_active</mat-icon>
+      <span class="eyebrow">Ward administration</span>
+      <h1>Street Leaders</h1>
+      <p>Register and manage the leaders responsible for streets in your ward.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button type="button" class="notify-all-button" (click)="sendNotificationToAllAdmins()">
+        <mat-icon>campaign</mat-icon> Notify all
       </button>
+      <button mat-flat-button type="button" class="register-button" (click)="openRegisterForm()">
+        <mat-icon>person_add</mat-icon> Register Street Leader
+      </button>
+    </div>
+  </header>
 
-      <!-- Sajili Afisa Mpya wa Kata -->
-      <button mat-icon-button color="primary" (click)="openRegisterForm()" matTooltip="Ongeza Afisa wa Kata">
-        <mat-icon>add</mat-icon>
-      </button>
+  <div class="summary-row">
+    <article>
+      <span class="summary-icon"><mat-icon>groups</mat-icon></span>
+      <div><strong>{{ dataSource.data.length }}</strong><small>Registered street leaders</small></div>
+    </article>
+    <div class="search-wrap">
+      <mat-form-field appearance="outline">
+        <mat-label>Search street leaders</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Search by name or street">
+      </mat-form-field>
     </div>
   </div>
 
-  <div class="table-wrapper">
-    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 custom-table" @tableEnterAnimation>
-      <tbody>
+  <section class="table-card">
+    <div class="table-heading">
+      <div><h2>Leader Directory</h2><p>All registered street leaders in this ward.</p></div>
+      <span class="record-count">{{ dataSource.filteredData.length }} records</span>
+    </div>
 
-        <!-- Kata -->
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="dataSource" matSort class="leaders-table" @tableEnterAnimation>
         <ng-container matColumnDef="username">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>NAME</th>
-          <td mat-cell *matCellDef="let user">{{ user.username }}</td>
-        </ng-container>
-
-        <!-- Barua Pepe -->
-        <ng-container matColumnDef="street">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>STREET NAME</th>
-          <td mat-cell *matCellDef="let user">{{ user.street?.name || 'N/A' }}</td>
-        </ng-container>
-
-        <!-- Vitendo -->
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>ACTION</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Leader name</th>
           <td mat-cell *matCellDef="let user">
+            <span class="leader-name">{{ user.username }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="street">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Assigned street</th>
+          <td mat-cell *matCellDef="let user">
+            <span class="street-name">{{ user.street?.name || 'N/A' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-heading">Actions</th>
+          <td mat-cell *matCellDef="let user" class="actions-cell">
             <div class="action-buttons">
-
-              <!-- Badilisha Hali (Anzisha/Kuzima) -->
-              <button mat-button class="status-btn" [ngStyle]="{'color': user.isActive ? 'red' : 'green'}" (click)="toggleStatus(user)">
-                {{ user.isActive ? 'Activate' : 'active' }}
+              <button mat-stroked-button type="button" class="status-button"
+                [class.inactive-state]="user.isActive" (click)="toggleStatus(user)">
+                {{ user.isActive ? 'Activate' : 'Active' }}
               </button>
-
-              <!-- Tuma Arifa Kwa Afisa wa Kata Mmoja -->
-              <button mat-icon-button color="primary" (click)="sendNotificationToUser(user)" matTooltip="Send Notification">
-                <mat-icon>notifications</mat-icon>
+              <button mat-icon-button type="button" class="notify-button"
+                (click)="sendNotificationToUser(user)" matTooltip="Send notification">
+                <mat-icon>notifications_none</mat-icon>
               </button>
             </div>
           </td>
         </ng-container>
-        <tr mat-header-row *matHeaderRowDef="['username', 'street', 'actions']"></tr>
-        <tr mat-row *matRowDef="let row; columns: ['username','street', 'actions'];" @rowAnimation></tr>
-      </tbody>
-    </table>
-  </div>
 
-  <!-- Kipanga Kurasa -->
-  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
-</div>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" @rowAnimation></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="3">
+            <div class="empty-state">
+              <span><mat-icon>person_search</mat-icon></span>
+              <h3>No street leaders found</h3>
+              <p>Try another search or register a new street leader.</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator #paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
+      aria-label="Select street leaders page"></mat-paginator>
+  </section>
+</section>

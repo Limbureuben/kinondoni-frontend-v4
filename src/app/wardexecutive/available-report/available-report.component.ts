@@ -151,7 +151,7 @@ loadForwardedReport() {
     `,
     icon: 'question',
     showCancelButton: true,
-    confirmButtonColor: '#3085d6',
+    confirmButtonColor: '#0b7a5b',
     cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, Forward it!',
     cancelButtonText: 'Cancel'

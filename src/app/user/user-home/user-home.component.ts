@@ -57,8 +57,15 @@ export class UserHomeComponent implements OnInit, OnDestroy {
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
   openPopup(): void { this.showPopup = true; }
   closePopup(): void { this.showPopup = false; }
-  navigateToCreateAccount(): void { this.router.navigate(['/register']); }
-  navigateToLogin(): void { this.router.navigate(['/login']); }
+  navigateToCreateAccount(): void {
+    this.closePopup();
+    this.router.navigate(['/register']);
+  }
+
+  navigateToLogin(): void {
+    this.closePopup();
+    this.router.navigate(['/login']);
+  }
 
   continueAsAnonymous(): void {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -69,7 +76,11 @@ export class UserHomeComponent implements OnInit, OnDestroy {
   }
 
   openReportHistoryDialog(): void {
-    this.dialog.open(ViewHistoryComponent, { width: '1200px', height: '500px' });
+    this.showHistoryPopup = true;
+  }
+
+  closeReportHistoryPopup(): void {
+    this.showHistoryPopup = false;
   }
 
   openChat(): void {

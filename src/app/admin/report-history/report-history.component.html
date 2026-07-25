@@ -1,266 +1,192 @@
-
-<div class="modern-container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-content">
-      <div class="title-section">
-        <h1 class="page-title">
-          <mat-icon class="title-icon">history</mat-icon>
-          Report History
-        </h1>
-        <p class="page-subtitle">View and track all processed reports and their completion status</p>
-      </div>
-      <div class="header-stats">
-        <div class="stat-item">
-          <span class="stat-number">{{ dataSource.data.length }}</span>
-          <span class="stat-label">Total Records</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{{ getCompletedReportsCount() }}</span>
-          <span class="stat-label">Completed</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{{ getRecentHistoryCount() }}</span>
-          <span class="stat-label">This Month</span>
-        </div>
-      </div>
+<section class="history-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow"><mat-icon>history</mat-icon> Activity archive</span>
+      <h1>Report History</h1>
+      <p>Review completed reports and track previous municipal activity.</p>
     </div>
+    <button mat-stroked-button type="button" class="refresh-button" (click)="refreshData()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </header>
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span class="summary-icon"><mat-icon>inventory_2</mat-icon></span>
+      <div><strong>{{ originalData.length }}</strong><span>Total records</span></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon"><mat-icon>task_alt</mat-icon></span>
+      <div><strong>{{ getCompletedReportsCount() }}</strong><span>Completed</span></div>
+    </article>
+    <article class="summary-card recent-card">
+      <span class="summary-icon"><mat-icon>calendar_month</mat-icon></span>
+      <div><strong>{{ getRecentHistoryCount() }}</strong><span>This month</span></div>
+    </article>
   </div>
 
-  <!-- Controls Section -->
-  <mat-card class="controls-card">
-    <div class="controls-header">
-      <div class="controls-left">
-        <h3 class="controls-title">Search & Filter History</h3>
-        <p class="controls-subtitle">Find specific reports by description or date range</p>
+  <div class="history-panel">
+    <div class="panel-toolbar">
+      <div class="panel-title">
+        <h2>History archive</h2>
+        <span>{{ dataSource.filteredData.length }} records shown</span>
       </div>
-      <div class="controls-right">
-        <button mat-raised-button color="accent" class="export-btn">
-          <mat-icon>file_download</mat-icon>
-          Export History
-        </button>
-      </div>
-    </div>
 
-    <div class="search-controls">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search report history</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search by report ID, description, or date...">
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
+      <div class="filter-controls">
+        <mat-form-field appearance="outline" floatLabel="always" class="search-field">
+          <mat-label>Search history</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput type="search" placeholder="ID or description" (keyup)="applyFilter($event)" />
+        </mat-form-field>
 
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by Date Range</mat-label>
-        <mat-select (selectionChange)="filterByDateRange($event.value)">
-          <mat-option value="all">All Time</mat-option>
-          <mat-option value="today">Today</mat-option>
-          <mat-option value="week">This Week</mat-option>
-          <mat-option value="month">This Month</mat-option>
-          <mat-option value="quarter">This Quarter</mat-option>
-        </mat-select>
-        <mat-icon matSuffix>date_range</mat-icon>
-      </mat-form-field>
+        <mat-form-field appearance="outline" floatLabel="always" class="filter-field">
+          <mat-label>Date range</mat-label>
+          <mat-select value="all" (selectionChange)="filterByDateRange($event.value)">
+            <mat-option value="all">All time</mat-option>
+            <mat-option value="today">Today</mat-option>
+            <mat-option value="week">This week</mat-option>
+            <mat-option value="month">This month</mat-option>
+            <mat-option value="quarter">This quarter</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Sort by</mat-label>
-        <mat-select (selectionChange)="sortBy($event.value)">
-          <mat-option value="newest">Newest First</mat-option>
-          <mat-option value="oldest">Oldest First</mat-option>
-          <mat-option value="reportId">Report ID</mat-option>
-        </mat-select>
-        <mat-icon matSuffix>sort</mat-icon>
-      </mat-form-field>
-    </div>
-  </mat-card>
-
-  <!-- Data Table -->
-  <mat-card class="table-card">
-    <div class="table-header">
-      <div class="table-info">
-        <h3 class="table-title">Report History Archive</h3>
-        <p class="table-subtitle">{{ dataSource.data.length }} historical records found</p>
-      </div>
-      <div class="table-actions">
-        <button mat-icon-button class="refresh-btn" (click)="refreshData()" title="Refresh History">
-          <mat-icon>refresh</mat-icon>
-        </button>
-        <button mat-icon-button class="archive-btn" title="Archive Settings">
-          <mat-icon>archive</mat-icon>
-        </button>
-        <button mat-icon-button class="print-btn" title="Print History">
-          <mat-icon>print</mat-icon>
-        </button>
+        <mat-form-field appearance="outline" floatLabel="always" class="filter-field">
+          <mat-label>Sort by</mat-label>
+          <mat-select value="newest" (selectionChange)="sortBy($event.value)">
+            <mat-option value="newest">Newest first</mat-option>
+            <mat-option value="oldest">Oldest first</mat-option>
+            <mat-option value="reportId">Report ID</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
 
-    <div class="table-container">
-      <table mat-table [dataSource]="dataSource" matSort class="modern-table" @tableEnterAnimation>
-
-        <!-- Report ID Column -->
+    <div class="table-region">
+      <table mat-table [dataSource]="dataSource" matSort class="history-table" @tableEnterAnimation>
         <ng-container matColumnDef="reportId">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            <div class="header-cell">
-              <mat-icon>tag</mat-icon>
-              <span>Report ID</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Report</th>
           <td mat-cell *matCellDef="let report">
-            <div class="cell-content">
-              <div class="primary-text">#{{ report.reportId }}</div>
-              <div class="secondary-text">Historical Record</div>
-            </div>
+            <span class="report-id"><mat-icon>description</mat-icon>#{{ report.reportId }}</span>
           </td>
         </ng-container>
 
-        <!-- Description Column -->
         <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            <div class="header-cell">
-              <mat-icon>description</mat-icon>
-              <span>Report Description</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
           <td mat-cell *matCellDef="let report">
             <div class="description-cell">
-              <div class="description-text" [title]="report.description">
-                {{ getShortDescription(report.description) }}
-              </div>
-              <button *ngIf="report.description && report.description.length > 60"
-                      mat-icon-button
-                      class="expand-btn"
-                      (click)="showFullDescription(report)"
-                      title="View full description">
-                <mat-icon>expand_more</mat-icon>
+              <span [title]="report.description">{{ getShortDescription(report.description) }}</span>
+              <button
+                *ngIf="report.description && report.description.length > 60"
+                mat-icon-button
+                type="button"
+                class="expand-button"
+                (click)="showFullDescription(report); $event.stopPropagation()"
+                aria-label="View full description"
+              >
+                <mat-icon>open_in_full</mat-icon>
               </button>
             </div>
           </td>
         </ng-container>
 
-        <!-- Created At Column -->
         <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            <div class="header-cell">
-              <mat-icon>schedule</mat-icon>
-              <span>Completion Date</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Completion date</th>
           <td mat-cell *matCellDef="let report">
             <div class="date-cell">
-              <div class="date-info">
-                <div class="primary-text">{{ formatDate(report.createdAt) }}</div>
-                <div class="secondary-text">{{ getTimeAgo(report.createdAt) }}</div>
-              </div>
-              <div class="date-icon">
-                <mat-icon>event</mat-icon>
-              </div>
+              <strong>{{ formatDate(report.createdAt) }}</strong>
+              <small>{{ getTimeAgo(report.createdAt) }}</small>
             </div>
           </td>
         </ng-container>
 
-        <!-- Status Column -->
         <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <mat-icon>verified</mat-icon>
-              <span>Status</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let report">
-            <div class="status-badge completed">
-              <mat-icon>check_circle</mat-icon>
-              <span>Completed</span>
-            </div>
+            <span class="status-chip"><span></span>Completed</span>
           </td>
         </ng-container>
 
-        <!-- Actions Column -->
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <span>Actions</span>
-            </div>
-          </th>
-          <td mat-cell *matCellDef="let report">
-            <div class="action-buttons">
-              <button mat-icon-button
-                      class="action-btn view-btn"
-                      (click)="viewReportDetails(report); $event.stopPropagation()"
-                      title="View Details">
-                <mat-icon>visibility</mat-icon>
-              </button>
+          <th mat-header-cell *matHeaderCellDef class="actions-heading">Actions</th>
+          <td mat-cell *matCellDef="let report" class="actions-cell">
+            <button
+              mat-icon-button
+              type="button"
+              class="action-button view-action"
+              (click)="viewReportDetails(report); $event.stopPropagation()"
+              aria-label="View report details"
+              title="View details"
+            >
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="action-button download-action"
+              (click)="downloadReport(report); $event.stopPropagation()"
+              aria-label="Download report"
+              title="Download report"
+            >
+              <mat-icon>download</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="action-button more-action"
+              [matMenuTriggerFor]="historyMenu"
+              (click)="$event.stopPropagation()"
+              aria-label="More report actions"
+            >
+              <mat-icon>more_horiz</mat-icon>
+            </button>
 
-              <button mat-icon-button
-                      class="action-btn download-btn"
-                      (click)="downloadReport(report); $event.stopPropagation()"
-                      title="Download Report">
-                <mat-icon>download</mat-icon>
+            <mat-menu #historyMenu="matMenu">
+              <button mat-menu-item (click)="viewTimeline(report)">
+                <mat-icon>timeline</mat-icon><span>View timeline</span>
               </button>
-
-              <button mat-icon-button
-                      class="action-btn share-btn"
-                      title="Share Report">
-                <mat-icon>share</mat-icon>
+              <button mat-menu-item (click)="duplicateReport(report)">
+                <mat-icon>content_copy</mat-icon><span>Duplicate report</span>
               </button>
-
-              <button mat-icon-button
-                      class="action-btn more-btn"
-                      [matMenuTriggerFor]="historyMenu"
-                      title="More Options">
-                <mat-icon>more_vert</mat-icon>
+              <button mat-menu-item (click)="exportToPDF(report)">
+                <mat-icon>picture_as_pdf</mat-icon><span>Export to PDF</span>
               </button>
-
-              <!-- History Menu -->
-              <mat-menu #historyMenu="matMenu">
-                <button mat-menu-item (click)="viewTimeline(report)">
-                  <mat-icon>timeline</mat-icon>
-                  <span>View Timeline</span>
-                </button>
-                <button mat-menu-item (click)="duplicateReport(report)">
-                  <mat-icon>content_copy</mat-icon>
-                  <span>Duplicate Report</span>
-                </button>
-                <button mat-menu-item (click)="exportToPDF(report)">
-                  <mat-icon>picture_as_pdf</mat-icon>
-                  <span>Export to PDF</span>
-                </button>
-                <mat-divider></mat-divider>
-                <button mat-menu-item (click)="archiveReport(report)" class="archive-action">
-                  <mat-icon>archive</mat-icon>
-                  <span>Archive Report</span>
-                </button>
-              </mat-menu>
-            </div>
+              <button mat-menu-item (click)="archiveReport(report)">
+                <mat-icon>archive</mat-icon><span>Archive report</span>
+              </button>
+            </mat-menu>
           </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-            class="table-row clickable-row"
-            (click)="viewReportDetails(row)"
-            @rowAnimation
-            title="Click to view report details"></tr>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="history-row"
+          (click)="viewReportDetails(row)"
+          @rowAnimation
+        ></tr>
+
+        <tr class="empty-row" *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <span><mat-icon>history_toggle_off</mat-icon></span>
+              <h3>No history found</h3>
+              <p>Try changing the search term or selected date range.</p>
+              <button mat-stroked-button type="button" (click)="refreshData()">
+                <mat-icon>refresh</mat-icon>Refresh history
+              </button>
+            </div>
+          </td>
+        </tr>
       </table>
-
-      <!-- Empty State -->
-      <div *ngIf="dataSource.data.length === 0" class="empty-state">
-        <mat-icon class="empty-icon">history</mat-icon>
-        <h3>No Report History Found</h3>
-        <p>No historical reports match your current search criteria.</p>
-        <button mat-raised-button color="primary" class="refresh-empty-btn" (click)="refreshData()">
-          <mat-icon>refresh</mat-icon>
-          Refresh History
-        </button>
-      </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="pagination-container">
-      <mat-paginator #paginator
-                     [pageSizeOptions]="[5, 10, 20, 50]"
-                     [pageSize]="10"
-                     showFirstLastButtons
-                     class="modern-paginator">
-      </mat-paginator>
-    </div>
-  </mat-card>
-</div>
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 20]"
+      [pageSize]="5"
+      showFirstLastButtons
+      aria-label="Select history page"
+    ></mat-paginator>
+  </div>
+</section>

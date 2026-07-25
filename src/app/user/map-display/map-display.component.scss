@@ -1,21 +1,4 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
-
-.App {
-  text-align: center;
-}
-
-.user-header {
-  position: fixed;
-}
+:host { display: block; min-height: 100vh; background: #edf5f2; }
+.map-page { min-height: 100vh; display: flex; flex-direction: column; }
+.map-content { flex: 1; min-height: 0; position: relative; }
+app-map { display: block; height: 100%; }

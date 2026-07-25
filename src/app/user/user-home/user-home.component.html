@@ -1,79 +1,190 @@
-<header class="header">
-  <div class="header-left">
-    <div class="logo">
-      <img src="assets/images/logo.png" alt="Logo">
-    </div>
-    <div class="title">
-      SYSTEM FOR MANAGEMENT OF OPEN SPACES IN KINONDONI MUNICIPALITY
-    </div>
-  </div>
+<div class="landing-shell">
+  <header class="site-header">
+    <a class="brand" routerLink="/user-home" aria-label="Kinondoni Open Space home">
+      <span class="brand-mark">
+        <img src="assets/images/logo.png" alt="Kinondoni Municipal Council emblem">
+      </span>
+      <span class="brand-copy">
+        <strong>Kinondoni Open Space</strong>
+        <small>Municipal services, made simpler</small>
+      </span>
+    </a>
 
-  <div class="header-right">
-    <button mat-icon-button [matMenuTriggerFor]="langMenu" aria-label="Change Language" class="lang-btn">
-      <mat-icon>language</mat-icon>
-    </button>
-
-    <mat-menu #langMenu="matMenu">
-      <button mat-menu-item (click)="changeLanguage('en')">
-        <span>English</span>
+    <nav class="header-actions" aria-label="Page controls">
+      <button mat-button [matMenuTriggerFor]="langMenu" class="control-btn" aria-label="Change language">
+        <mat-icon>language</mat-icon>
+        <span>{{ currentLanguage === 'sw' ? 'Kiswahili' : 'English' }}</span>
+        <mat-icon class="chevron">expand_more</mat-icon>
       </button>
-      <button mat-menu-item (click)="changeLanguage('sw')">
-        <span>Swahili</span>
+
+      <mat-menu #langMenu="matMenu">
+        <button mat-menu-item (click)="changeLanguage('en')">English</button>
+        <button mat-menu-item (click)="changeLanguage('sw')">Kiswahili</button>
+      </mat-menu>
+
+      <button class="icon-btn" type="button" (click)="toggleTheme()"
+        [attr.aria-label]="isDarkTheme ? 'Use light theme' : 'Use dark theme'">
+        <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
-    </mat-menu>
 
+      <button class="login-btn" type="button" (click)="navigateToLogin()">
+        <mat-icon>login</mat-icon>
+        <span>Sign in</span>
+      </button>
+    </nav>
+  </header>
 
-    <button class="theme-toggle" (click)="toggleTheme()">
-      <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
-  </div>
-</header>
+  <main>
+    <section class="hero">
+      <div class="hero-glow hero-glow-one"></div>
+      <div class="hero-glow hero-glow-two"></div>
 
-<div class="container">
-  <h2>Services</h2>
-  <p class="description">
-    Select a service below to continue: Choose Open Spaces to report unusual environmental activities,
-    or choose Reserve Open Space to book an area for activities based on its cost within Kinondoni Municipality. Thank
-    you.
-  </p>
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          Official Kinondoni Municipal platform
+        </div>
+        <h1>Our open spaces.<br><span>Better managed together.</span></h1>
+        <p class="hero-text">
+          Discover public spaces, submit community reports, and reserve suitable
+          locations for your next activity—all from one trusted platform.
+        </p>
+        <div class="hero-actions">
+          <button class="primary-cta" type="button" (click)="openPopup()">
+            Explore open spaces
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+          <button class="secondary-cta" type="button" (click)="openReportHistoryDialog()">
+            <mat-icon>history</mat-icon>
+            Track a report
+          </button>
+        </div>
+        <div class="trust-row">
+          <span><mat-icon>verified_user</mat-icon> Secure service</span>
+          <span><mat-icon>schedule</mat-icon> Available 24/7</span>
+          <span><mat-icon>devices</mat-icon> Mobile friendly</span>
+        </div>
+      </div>
 
-  <div class="cards-wrapper">
-    <mat-card class="card" (click)="openPopup()">
-      <img src="assets/images/location.png" alt="Open Space" class="icon">
-      <mat-card-content>
-        <p>Report & Reserve Open Space</p>
-      </mat-card-content>
-    </mat-card>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="image-frame">
+          <img src="assets/images/environment.jpeg" alt="">
+          <div class="floating-card location-card">
+            <span class="floating-icon"><mat-icon>location_on</mat-icon></span>
+            <span><small>Explore nearby</small><strong>Open spaces</strong></span>
+          </div>
+          <div class="floating-card community-card">
+            <span class="avatars">KM</span>
+            <span><strong>Community powered</strong><small>Your voice improves Kinondoni</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <mat-card class="card" (click)="openReportHistoryDialog()">
-      <img src="assets/images/seo-report.png" alt="Report History" class="icon">
-      <mat-card-title>Report History</mat-card-title>
-    </mat-card>
-  </div>
+    <section class="services" aria-labelledby="services-title">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">What would you like to do?</span>
+          <h2 id="services-title">Municipal services at your fingertips</h2>
+        </div>
+        <p>Choose a service and get started in just a few simple steps.</p>
+      </div>
+
+      <div class="service-grid">
+        <button class="service-card featured" type="button" (click)="openPopup()">
+          <span class="card-icon"><mat-icon>map</mat-icon></span>
+          <span class="card-copy">
+            <span class="card-label">Most popular</span>
+            <strong>Discover & reserve</strong>
+            <small>Find an open space and reserve it for an event or community activity.</small>
+          </span>
+          <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
+        </button>
+
+        <button class="service-card" type="button" (click)="openPopup()">
+          <span class="card-icon report"><mat-icon>campaign</mat-icon></span>
+          <span class="card-copy">
+            <strong>Report an issue</strong>
+            <small>Help protect public spaces by reporting damage or unusual activity.</small>
+          </span>
+          <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
+        </button>
+
+        <button class="service-card" type="button" (click)="openReportHistoryDialog()">
+          <span class="card-icon history"><mat-icon>manage_search</mat-icon></span>
+          <span class="card-copy">
+            <strong>Check report status</strong>
+            <small>View updates and follow the progress of a report you submitted.</small>
+          </span>
+          <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="process" aria-labelledby="process-title">
+      <div class="process-intro">
+        <span class="section-kicker">Simple by design</span>
+        <h2 id="process-title">Get it done in three steps</h2>
+        <p>No paperwork or long queues. Access the service you need from wherever you are.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-number">01</span>
+          <div><strong>Choose a service</strong><p>Select whether you want to explore, report, or track.</p></div>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <div><strong>Share the details</strong><p>Tell us what you need using the guided online form.</p></div>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <div><strong>Stay informed</strong><p>Receive updates as your request moves forward.</p></div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="assets/images/logo.png" alt="">
+      <span><strong>Kinondoni Municipal Council</strong><small>Open Space Management System</small></span>
+    </div>
+    <p>&copy; 2026 Kinondoni Municipal Council. All rights reserved.</p>
+  </footer>
 </div>
 
-<div class="popup-overlay" *ngIf="showPopup">
-  <div class="popup-card">
-    <button class="close-btn" (click)="closePopup()">×</button>
-    <h3>Select Option</h3>
-    <p>Continue by creating an account or proceed as a guest user.</p>
+<div class="popup-overlay" *ngIf="showPopup" (click)="closePopup()">
+  <section class="popup-card" role="dialog" aria-modal="true" aria-labelledby="access-title"
+    (click)="$event.stopPropagation()">
+    <button class="close-btn" type="button" (click)="closePopup()" aria-label="Close dialog">
+      <mat-icon>close</mat-icon>
+    </button>
+    <span class="modal-icon"><mat-icon>explore</mat-icon></span>
+    <span class="section-kicker">Choose how to continue</span>
+    <h2 id="access-title">Welcome to Kinondoni Open Space</h2>
+    <p>Sign in to save and track your activity, or continue quickly as a guest.</p>
     <div class="popup-buttons">
-      <button class="popup-btn create-account" (click)="navigateToLogin()">Login</button>
-      <button class="popup-btn anonymous" (click)="continueAsAnonymous()">Guest User</button>
+      <button class="popup-btn primary" type="button" (click)="navigateToLogin()">
+        <mat-icon>login</mat-icon>
+        Sign in to your account
+      </button>
+      <button class="popup-btn secondary" type="button" (click)="continueAsAnonymous()">
+        <mat-icon>person_outline</mat-icon>
+        Continue as Guest User
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
     </div>
+    <small class="privacy-note"><mat-icon>lock</mat-icon> Your information is kept secure and private.</small>
+  </section>
+</div>
+
+<div class="history-popup-overlay" *ngIf="showHistoryPopup" (click)="closeReportHistoryPopup()">
+  <div class="history-popup-shell" role="dialog" aria-modal="true" aria-label="Check report status"
+    (click)="$event.stopPropagation()">
+    <app-view-history (closed)="closeReportHistoryPopup()"></app-view-history>
   </div>
 </div>
 
-<div #chatbotContainer class="elfsight-app-dfc68b9e-bb1a-4060-a57a-bf22802f801e" data-elfsight-app-lazy
-  style="display: none;"></div>
-
-
+<div #chatbotContainer class="elfsight-app-dfc68b9e-bb1a-4060-a57a-bf22802f801e"
+  data-elfsight-app-lazy style="display: none;"></div>
 <div id="google_translate_element" style="display:none;"></div>
-
-
-
-
-
-
-
-

@@ -1,212 +1,171 @@
-<div class="modern-container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-content">
-      <div class="title-section">
-        <h1 class="page-title">
-          <mat-icon class="title-icon">landscape</mat-icon>
-          Open Spaces Management
-        </h1>
-        <p class="page-subtitle">Manage and monitor all open spaces in the system</p>
-      </div>
-      <div class="header-stats">
-        <div class="stat-item">
-          <span class="stat-number">{{ dataSource.data.length }}</span>
-          <span class="stat-label">Total Spaces</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{{ getActiveSpacesCount() }}</span>
-          <span class="stat-label">Active</span>
-        </div>
-      </div>
+<section class="spaces-page">
+  <header class="page-header">
+    <div class="heading">
+      <span class="eyebrow">
+        <mat-icon>nature_people</mat-icon>
+        Space management
+      </span>
+      <h1>Open Spaces</h1>
+      <p>Review and manage every registered public open space in Kinondoni.</p>
     </div>
+
+    <button mat-stroked-button class="refresh-button" type="button" (click)="refreshData()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </header>
+
+  <div class="summary-grid">
+    <article class="summary-card total-card">
+      <span class="summary-icon"><mat-icon>park</mat-icon></span>
+      <div>
+        <strong>{{ originalData.length }}</strong>
+        <span>Total spaces</span>
+      </div>
+    </article>
+
+    <article class="summary-card active-card">
+      <span class="summary-icon"><mat-icon>verified</mat-icon></span>
+      <div>
+        <strong>{{ getActiveSpacesCount() }}</strong>
+        <span>Active spaces</span>
+      </div>
+    </article>
+
+    <article class="summary-card inactive-card">
+      <span class="summary-icon"><mat-icon>pause_circle</mat-icon></span>
+      <div>
+        <strong>{{ originalData.length - getActiveSpacesCount() }}</strong>
+        <span>Inactive spaces</span>
+      </div>
+    </article>
   </div>
 
-  <!-- Controls Section -->
-  <mat-card class="controls-card">
-    <div class="controls-header">
-      <div class="controls-left">
-        <h3 class="controls-title">Filter & Search</h3>
-        <p class="controls-subtitle">Find specific open spaces</p>
+  <div class="spaces-panel">
+    <div class="panel-toolbar">
+      <div class="panel-title">
+        <h2>Space directory</h2>
+        <span>{{ dataSource.filteredData.length }} records shown</span>
       </div>
-      <div class="controls-right">
-        <button mat-raised-button color="primary" class="add-btn">
-          <mat-icon>add</mat-icon>
-          Add New Space
-        </button>
-      </div>
-    </div>
 
-    <div class="search-controls">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search open spaces</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search by name or district...">
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
+      <div class="filter-controls">
+        <mat-form-field appearance="outline" floatLabel="always" class="search-field">
+          <mat-label>Search spaces</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            placeholder="Name, district or coordinates"
+            (keyup)="applyFilter($event)"
+          />
+        </mat-form-field>
 
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by Status</mat-label>
-        <mat-select (selectionChange)="filterByStatus($event.value)">
-          <mat-option value="all">All Spaces</mat-option>
-          <mat-option value="active">Active Only</mat-option>
-          <mat-option value="inactive">Inactive Only</mat-option>
-        </mat-select>
-        <mat-icon matSuffix>filter_list</mat-icon>
-      </mat-form-field>
-    </div>
-  </mat-card>
-
-  <!-- Data Table -->
-  <mat-card class="table-card">
-    <div class="table-header">
-      <div class="table-info">
-        <h3 class="table-title">Open Spaces Directory</h3>
-        <p class="table-subtitle">{{ dataSource.data.length }} spaces found</p>
-      </div>
-      <div class="table-actions">
-        <button mat-icon-button class="refresh-btn" (click)="refreshData()" title="Refresh Data">
-          <mat-icon>refresh</mat-icon>
-        </button>
-        <button mat-icon-button class="export-btn" title="Export Data">
-          <mat-icon>download</mat-icon>
-        </button>
+        <mat-form-field appearance="outline" floatLabel="always" class="status-field">
+          <mat-label>Status</mat-label>
+          <mat-select value="all" (selectionChange)="filterByStatus($event.value)">
+            <mat-option value="all">All spaces</mat-option>
+            <mat-option value="active">Active only</mat-option>
+            <mat-option value="inactive">Inactive only</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
 
-    <div class="table-container">
-      <table mat-table [dataSource]="dataSource" matSort class="modern-table" @tableEnterAnimation>
-
-        <!-- Name Column -->
+    <div class="table-region">
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        class="spaces-table"
+        @tableEnterAnimation
+      >
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            <div class="header-cell">
-              <mat-icon>location_on</mat-icon>
-              <span>Open Space</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef>Open space</th>
           <td mat-cell *matCellDef="let space">
-            <div class="cell-content">
-              <div class="primary-text">{{ space.name }}</div>
-              <div class="secondary-text">ID: {{ space.id }}</div>
+            <div class="space-name">
+              <span class="space-avatar"><mat-icon>park</mat-icon></span>
+              <div>
+                <strong>{{ space.name }}</strong>
+                <small>{{ space.district || 'District not specified' }}</small>
+              </div>
             </div>
           </td>
         </ng-container>
 
-        <!-- District Column -->
         <ng-container matColumnDef="district">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
-            <div class="header-cell">
-              <mat-icon>place</mat-icon>
-              <span>District</span>
-            </div>
-          </th>
-          <td mat-cell *matCellDef="let space">
-            <div class="cell-content">
-              <div class="primary-text">{{ space.district }}</div>
-              <div class="secondary-text">Region</div>
-            </div>
-          </td>
+          <th mat-header-cell *matHeaderCellDef>District</th>
+          <td mat-cell *matCellDef="let space">{{ space.district || 'Not specified' }}</td>
         </ng-container>
 
-        <!-- Coordinates Column -->
         <ng-container matColumnDef="coordinates">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <mat-icon>my_location</mat-icon>
-              <span>Coordinates</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef>Coordinates</th>
           <td mat-cell *matCellDef="let space">
-            <div class="coordinates-cell">
-              <div class="coordinate-item">
-                <span class="coord-label">Lat:</span>
-                <span class="coord-value">{{ space.latitude | number:'1.6-6' }}</span>
-              </div>
-              <div class="coordinate-item">
-                <span class="coord-label">Lng:</span>
-                <span class="coord-value">{{ space.longitude | number:'1.6-6' }}</span>
-              </div>
-            </div>
+            <span class="coordinate-value">
+              <mat-icon>location_on</mat-icon>
+              {{ space.latitude | number:'1.4-4' }}, {{ space.longitude | number:'1.4-4' }}
+            </span>
           </td>
         </ng-container>
 
-        <!-- Status Column -->
         <ng-container matColumnDef="isActive">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <mat-icon>info</mat-icon>
-              <span>Status</span>
-            </div>
-          </th>
+          <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let space">
-            <div class="status-badge" [ngClass]="space.isActive ? 'active' : 'inactive'">
-              <mat-icon>{{ space.isActive ? 'check_circle' : 'cancel' }}</mat-icon>
-              <span>{{ space.isActive ? 'Active' : 'Inactive' }}</span>
-            </div>
+            <span class="status-chip" [class.inactive]="!space.isActive">
+              <span class="status-dot"></span>
+              {{ space.isActive ? 'Active' : 'Inactive' }}
+            </span>
           </td>
         </ng-container>
 
-        <!-- Actions Column -->
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>
-            <div class="header-cell">
-              <span>Actions</span>
-            </div>
-          </th>
-          <td mat-cell *matCellDef="let space">
-            <div class="action-buttons">
-              <button mat-icon-button class="action-btn view-btn" title="View Details">
-                <mat-icon>visibility</mat-icon>
-              </button>
-              <button mat-icon-button class="action-btn edit-btn" title="Edit Space">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button class="action-btn location-btn" title="View on Map">
-                <mat-icon>map</mat-icon>
-              </button>
-              <button mat-icon-button
-                      class="action-btn toggle-btn"
-                      [ngClass]="space.isActive ? 'deactivate' : 'activate'"
-                      (click)="toggleStatus(space)"
-                      [title]="space.isActive ? 'Deactivate' : 'Activate'">
-                <mat-icon>{{ space.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-              </button>
-              <button mat-icon-button
-                      class="action-btn delete-btn"
-                      (click)="deleteOpenSpaceWithConfirmation(space.id)"
-                      title="Delete Space">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
+          <th mat-header-cell *matHeaderCellDef class="actions-heading">Actions</th>
+          <td mat-cell *matCellDef="let space" class="actions-cell">
+            <button
+              mat-icon-button
+              type="button"
+              class="action-button status-action"
+              [attr.aria-label]="space.isActive ? 'Set as inactive' : 'Set as active'"
+              [attr.title]="space.isActive ? 'Set as inactive' : 'Set as active'"
+              (click)="toggleStatus(space)"
+            >
+              <mat-icon>{{ space.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="action-button delete-action"
+              aria-label="Delete open space"
+              title="Delete open space"
+              (click)="deleteOpenSpaceWithConfirmation(space.id)"
+            >
+              <mat-icon>delete_outline</mat-icon>
+            </button>
           </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-            class="table-row"
-            @rowAnimation></tr>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          @rowAnimation
+        ></tr>
+
+        <tr class="empty-row" *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <span><mat-icon>travel_explore</mat-icon></span>
+              <h3>No open spaces found</h3>
+              <p>Try changing your search term or status filter.</p>
+            </div>
+          </td>
+        </tr>
       </table>
-
-      <!-- Empty State -->
-      <div *ngIf="dataSource.data.length === 0" class="empty-state">
-        <mat-icon class="empty-icon">landscape</mat-icon>
-        <h3>No Open Spaces Found</h3>
-        <p>No open spaces match your current search criteria.</p>
-        <button mat-raised-button color="primary" class="add-first-btn">
-          <mat-icon>add</mat-icon>
-          Add First Space
-        </button>
-      </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="pagination-container">
-      <mat-paginator #paginator
-                     [pageSizeOptions]="[5, 10, 20, 50]"
-                     [pageSize]="10"
-                     showFirstLastButtons
-                     class="modern-paginator">
-      </mat-paginator>
-    </div>
-  </mat-card>
-</div>
+    <mat-paginator
+      [pageSizeOptions]="[5, 10, 20]"
+      [pageSize]="5"
+      showFirstLastButtons
+      aria-label="Select open spaces page"
+    ></mat-paginator>
+  </div>
+</section>

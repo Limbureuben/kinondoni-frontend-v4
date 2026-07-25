@@ -1,10 +1,1 @@
-mat-toolbar {
-  position: relative;
-  z-index: 5;
-  color: #3f51b5;
-  background-color: #3f51b5;
-}
-
-mat-sidenav-container {
-  height: calc(100hv - 64px);
-}
+:host{display:block;height:100vh;font-family:"Poppins","Segoe UI",sans-serif}.street-shell{height:100vh;overflow:hidden;background:#f4f8f6}.topbar{height:70px;padding:0 22px 0 12px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10;color:#102f43;background:rgba(255,255,255,.98);border-bottom:1px solid #dce8e3;box-shadow:0 4px 16px rgba(16,47,67,.055)}.topbar-left,.topbar-right,.brand,.account{display:flex;align-items:center}.topbar-left{gap:6px}.menu-button{color:#0b7a5b}.brand{gap:10px;color:inherit;text-decoration:none}.brand-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:11px;background:#edf8f4}.brand-mark img{width:35px;height:35px;object-fit:contain}.brand-copy,.account>span:last-child{display:flex;flex-direction:column}.brand-copy strong{font-size:15px}.brand-copy small,.account small{margin-top:1px;color:#72858d;font-size:11px}.topbar-right{gap:13px}.portal-status{padding:6px 9px;display:inline-flex;align-items:center;gap:6px;border-radius:99px;color:#087052;background:#e9f6f1;font-size:11px;font-weight:700}.portal-status i{width:6px;height:6px;border-radius:50%;background:#18a97a;box-shadow:0 0 0 3px rgba(24,169,122,.12)}.topbar-divider{width:1px;height:29px;background:#dce8e3}.account{gap:8px}.account-avatar{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;color:#fff;background:#0b7a5b}.account-avatar mat-icon{width:20px;height:20px;font-size:20px}.account strong{font-size:12px}mat-sidenav-container{height:calc(100vh - 70px);background:#f4f8f6}mat-sidenav{width:232px;border:0;background:#092f3c;box-shadow:5px 0 18px rgba(8,39,50,.08)}.content{height:100%;overflow:auto;background:#f4f8f6}@media(max-width:700px){.topbar{height:64px;padding-right:12px}mat-sidenav-container{height:calc(100vh - 64px)}mat-sidenav{width:218px}.brand-copy small,.portal-status,.topbar-divider,.account>span:last-child{display:none}.brand-copy strong{font-size:12px}}@media(max-width:430px){.brand-copy{display:none}}

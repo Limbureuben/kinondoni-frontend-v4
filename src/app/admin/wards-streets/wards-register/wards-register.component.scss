@@ -1,12 +1,147 @@
+:host {
+  --green: #0b7a5b;
+  --green-soft: #e8f6f1;
+  --navy: #17324d;
+  display: block;
+}
+
+.ward-dialog {
+  overflow: hidden;
+  color: var(--navy);
+  background: #fff;
+}
+
+.dialog-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 24px;
+  color: #fff;
+  background: linear-gradient(120deg, #0b7156, #07513f);
+}
+
+.header-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 12px;
+  background: rgba(255,255,255,.13);
+}
+
+.eyebrow {
+  color: #bce9d9;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.dialog-header h2 {
+  margin: 2px 0 0;
+  padding: 0;
+  color: #fff;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.dialog-header p {
+  margin: 4px 35px 0 0;
+  color: rgba(255,255,255,.75);
+  font-size: 10px;
+}
+
+.close-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: #fff;
+}
+
+mat-dialog-content {
+  padding: 24px 24px 10px !important;
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 7px 2px;
+  color: #3d566a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .full-width {
   width: 100%;
 }
 
-mat-dialog-content {
-  padding-top: 8px;
-  padding-bottom: 16px;
+:host ::ng-deep .mat-mdc-text-field-wrapper {
+  background: #fbfdfc;
+}
+
+:host ::ng-deep .mdc-notched-outline__leading,
+:host ::ng-deep .mdc-notched-outline__notch,
+:host ::ng-deep .mdc-notched-outline__trailing {
+  border-color: #cadbd4 !important;
+}
+
+:host ::ng-deep .mat-focused .mdc-notched-outline__leading,
+:host ::ng-deep .mat-focused .mdc-notched-outline__notch,
+:host ::ng-deep .mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--green) !important;
+}
+
+:host ::ng-deep .mat-mdc-form-field-icon-suffix {
+  color: var(--green);
 }
 
 mat-dialog-actions {
-  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 10px 24px 22px !important;
+}
+
+.cancel-button,
+.register-button {
+  min-height: 40px;
+  border-radius: 10px !important;
+}
+
+.cancel-button {
+  color: #536777 !important;
+  border-color: #cad8d3 !important;
+}
+
+.register-button {
+  padding: 0 17px !important;
+  color: #fff !important;
+  background: var(--green) !important;
+  font-weight: 700;
+}
+
+.register-button:disabled {
+  color: #899a94 !important;
+  background: #e5ece9 !important;
+}
+
+@media (max-width: 480px) {
+  .dialog-header {
+    padding: 19px;
+  }
+
+  mat-dialog-content {
+    padding: 21px 18px 8px !important;
+  }
+
+  mat-dialog-actions {
+    padding: 9px 18px 18px !important;
+    flex-direction: column-reverse;
+  }
+
+  mat-dialog-actions button {
+    width: 100%;
+  }
 }

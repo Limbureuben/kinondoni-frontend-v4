@@ -1,145 +1,115 @@
-<div class="dashboard-container">
-  <!-- Dashboard Header -->
-  <div class="dashboard-header">
-    <div class="header-content">
-      <div class="title-section">
-        <h1 class="dashboard-title">
-          <mat-icon class="title-icon">location_city</mat-icon>
-          Ward & Street Registration
-        </h1>
-        <p class="dashboard-subtitle">Register new wards and streets for administrative management</p>
-      </div>
-
-      <div class="header-stats">
-        <div class="stat-card">
-          <div class="stat-icon ward-icon">
-            <mat-icon>location_city</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-number">{{ totalWards }}</span>
-            <span class="stat-label">Total Wards</span>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon street-icon">
-            <mat-icon>road</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-number">{{ totalStreets }}</span>
-            <span class="stat-label">Total Streets</span>
-          </div>
-        </div>
-      </div>
+<section class="wards-page">
+  <header class="page-header">
+    <div class="header-copy">
+      <span class="eyebrow">Location management</span>
+      <h1>Wards & Streets</h1>
+      <p>Organize the wards and streets available across Kinondoni Municipality.</p>
     </div>
+
+    <button mat-flat-button type="button" class="add-ward-button" (click)="openWardDialog()">
+      <mat-icon>add</mat-icon>
+      Add New Ward
+    </button>
+  </header>
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span class="summary-icon"><mat-icon>location_city</mat-icon></span>
+      <div>
+        <strong>{{ totalWards }}</strong>
+        <span>Registered wards</span>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-icon street"><mat-icon>signpost</mat-icon></span>
+      <div>
+        <strong>{{ totalStreets }}</strong>
+        <span>Available streets</span>
+      </div>
+    </article>
   </div>
 
-  <!-- Registration Form -->
-  <div class="form-container">
+  <div class="content-grid">
     <mat-card class="registration-card">
-      <mat-card-header class="form-header">
-        <div class="form-title-section">
-          <mat-card-title class="form-title">
-            <mat-icon>add_location</mat-icon>
-            Ward & Street Registration
-          </mat-card-title>
-          <mat-card-subtitle>Select ward and street for registration</mat-card-subtitle>
+      <div class="card-heading">
+        <span class="heading-icon"><mat-icon>add_location_alt</mat-icon></span>
+        <div>
+          <h2>Register streets</h2>
+          <p>Choose a ward and assign one or more streets to it.</p>
         </div>
-        <div class="form-icon">
-          <mat-icon>location_on</mat-icon>
-        </div>
-      </mat-card-header>
+      </div>
 
-      <mat-card-content class="form-content">
-        <!-- ADD WARD BUTTON -->
-        <div class="add-ward-btn-container" style="margin-bottom: 16px;">
-          <button mat-raised-button color="primary" (click)="openWardDialog()">
-            <mat-icon>add</mat-icon>
-            Add Ward
-          </button>
-        </div>
-
-        <form [formGroup]="registrationForm" (ngSubmit)="onSubmitRegistration()" class="registration-form">
-          <!-- Ward Selection -->
-          <mat-form-field appearance="outline" class="form-field">
-            <mat-label>Select Ward</mat-label>
+      <form [formGroup]="registrationForm" (ngSubmit)="onSubmitRegistration()" class="registration-form">
+        <div class="field-group">
+          <label>Ward</label>
+          <mat-form-field appearance="outline">
+            <mat-label>Select a ward</mat-label>
             <mat-select formControlName="wardId" required>
-              <mat-option *ngFor="let ward of availableWards" [value]="ward">
-                <mat-icon>location_city</mat-icon>
-                {{ ward }}
-              </mat-option>
+              <mat-option *ngFor="let ward of availableWards" [value]="ward">{{ ward }}</mat-option>
             </mat-select>
             <mat-icon matSuffix>location_city</mat-icon>
             <mat-error *ngIf="registrationForm.get('wardId')?.hasError('required')">
               Ward selection is required
             </mat-error>
           </mat-form-field>
+        </div>
 
-          <!-- Street Selection -->
-          <mat-form-field appearance="outline" class="form-field">
-            <mat-label>Select Street(s)</mat-label>
+        <div class="field-group">
+          <label>Streets</label>
+          <mat-form-field appearance="outline">
+            <mat-label>Select one or more streets</mat-label>
             <mat-select formControlName="streets" multiple required>
-              <mat-option *ngFor="let street of allStreets" [value]="street">
-                <mat-icon>road</mat-icon>
-                {{ street }}
-              </mat-option>
+              <mat-option *ngFor="let street of allStreets" [value]="street">{{ street }}</mat-option>
             </mat-select>
-            <mat-icon matSuffix>road</mat-icon>
+            <mat-icon matSuffix>signpost</mat-icon>
+            <mat-hint>You can select multiple streets</mat-hint>
             <mat-error *ngIf="registrationForm.get('streets')?.hasError('required')">
               Street selection is required
             </mat-error>
           </mat-form-field>
-
-          <!-- Form Actions -->
-          <div class="form-actions">
-            <button mat-button type="button" class="cancel-btn" (click)="resetForm()">
-              <mat-icon>refresh</mat-icon>
-              Reset
-            </button>
-            <button mat-raised-button
-                    type="submit"
-                    color="primary"
-                    class="submit-btn"
-                    [disabled]="!registrationForm.valid || isSubmitting">
-              <mat-icon>save</mat-icon>
-              <span *ngIf="!isSubmitting">Register Location</span>
-              <span *ngIf="isSubmitting">Registering...</span>
-            </button>
-          </div>
-        </form>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- Recent Registrations -->
-  <div class="recent-registrations">
-    <mat-card class="recent-card">
-      <mat-card-header>
-        <mat-card-title>
-          <mat-icon>history</mat-icon>
-          Recent Registrations
-        </mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="recent-list">
-          <div *ngFor="let registration of recentRegistrations" class="recent-item">
-            <div class="recent-icon">
-              <mat-icon>location_on</mat-icon>
-            </div>
-            <div class="recent-info">
-              <span class="recent-name">{{ registration.streetName }}</span>
-              <span class="recent-details">{{ registration.wardName }} Ward</span>
-            </div>
-            <div class="recent-date">
-              {{ registration.createdAt | date:'short' }}
-            </div>
-          </div>
-          <div *ngIf="recentRegistrations.length === 0" class="no-data">
-            <mat-icon>info</mat-icon>
-            <span>No recent registrations</span>
-          </div>
         </div>
-      </mat-card-content>
+
+        <div class="form-actions">
+          <button mat-stroked-button type="button" class="reset-button" (click)="resetForm()">
+            Reset
+          </button>
+          <button mat-flat-button type="submit" class="submit-button"
+            [disabled]="!registrationForm.valid || isSubmitting">
+            <mat-icon>{{ isSubmitting ? 'hourglass_top' : 'save' }}</mat-icon>
+            {{ isSubmitting ? 'Registering...' : 'Register Location' }}
+          </button>
+        </div>
+      </form>
+    </mat-card>
+
+    <mat-card class="recent-card">
+      <div class="card-heading">
+        <span class="heading-icon soft"><mat-icon>history</mat-icon></span>
+        <div>
+          <h2>Recent registrations</h2>
+          <p>Latest streets assigned to municipal wards.</p>
+        </div>
+      </div>
+
+      <div class="recent-list" *ngIf="recentRegistrations.length > 0; else emptyRegistrations">
+        <div *ngFor="let registration of recentRegistrations" class="recent-item">
+          <span class="location-marker"><mat-icon>location_on</mat-icon></span>
+          <div class="recent-info">
+            <strong>{{ registration.streetName }}</strong>
+            <span>{{ registration.wardName }} Ward</span>
+          </div>
+          <time>{{ registration.createdAt | date:'short' }}</time>
+        </div>
+      </div>
+
+      <ng-template #emptyRegistrations>
+        <div class="empty-state">
+          <span class="empty-icon"><mat-icon>map</mat-icon></span>
+          <h3>No recent registrations</h3>
+          <p>Newly registered locations will appear here.</p>
+        </div>
+      </ng-template>
     </mat-card>
   </div>
-</div>
+</section>

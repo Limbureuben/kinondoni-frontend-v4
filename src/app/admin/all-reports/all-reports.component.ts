@@ -7,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './all-reports.component.scss'
 })
 export class AllReportsComponent {
-
+  selectedReportView: 'system' | 'ussd' = 'system';
 }

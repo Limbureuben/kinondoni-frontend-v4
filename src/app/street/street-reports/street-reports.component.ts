@@ -178,7 +178,9 @@ viewReportDetails(report: any) {
    const normalized = report.report ? report.report : report;
 
     this.dialog.open(ReportDialogComponent, {
-      width: '500px',
+      width: '680px',
+      maxWidth: '94vw',
+      maxHeight: '92vh',
       data: normalized
     });
   }
@@ -187,7 +189,8 @@ viewReportDetails(report: any) {
 
   replyReport(report: any): void {
   const dialogRef = this.dialog.open(ReplyDialogComponent, {
-    width: '400px',
+    width: '520px',
+    maxWidth: '94vw',
     data: { report }
   });
 

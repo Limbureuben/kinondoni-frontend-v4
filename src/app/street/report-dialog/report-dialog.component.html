@@ -1,94 +1,29 @@
-
-
-<div class="report-background" @fadeInOut>
-  <div class="report-overlay" (click)="closeForm()">
-    <div class="report-container" (click)="$event.stopPropagation()" @fadeScale>
-      <button class="close-btn" (click)="closeForm()">×</button>
-
-      <h2 class="report-title">Report Data</h2>
-
-      <div class="report-content">
-        <!-- Report ID -->
-        <div class="report-detail">
-          <strong>Report ID:</strong>
-          <span>{{ data.report_id }}</span>
-        </div>
-
-        <!-- Openspace Name -->
-        <div class="report-detail">
-          <strong>Openspace Name:</strong>
-          <span>{{ data.space_name }}</span>
-        </div>
-
-
-
-        <!-- Description -->
-        <div class="report-detail">
-          <strong>Report Description:</strong>
-          <p class="description-box">{{ data.description }}</p>
-        </div>
-
-        <!-- Email -->
-        <div class="report-detail">
-          <strong>Email:</strong>
-          <span>{{ data.email || 'Not provided' }}</span>
-        </div>
-
-        <!-- Location -->
-        <div class="report-detail" *ngIf="data.latitude && data.longitude">
-          <strong>Location:</strong>
-          <span>
-            Lat: {{ data.latitude }}, Lng: {{ data.longitude }}
-            <mat-icon
-              style="cursor: pointer; color: #1976d2; margin-left: 5px;"
-              (click)="openMapDirections(data.latitude, data.longitude)">
-              location_on
-            </mat-icon>
-          </span>
-        </div>
-        <div class="report-detail" *ngIf="!data.latitude || !data.longitude">
-          <strong>Location:</strong> <span>Not provided</span>
-        </div>
-
-
-        <!-- Uploaded File -->
-        <div class="report-detail" *ngIf="data.file">
-          <strong>File Uploaded:</strong>
-          <ng-container *ngIf="isVideoFile(getFileUrl()); else imageTemplate">
-            <video width="200" controls (click)="openMediaModal(getFileUrl())">
-              <source [src]="getFileUrl()" type="video/mp4">
-              Your browser does not support this video.
-            </video>
-          </ng-container>
-
-          <ng-template #imageTemplate>
-            <img [src]="getFileUrl()" (click)="openMediaModal(getFileUrl())" class="thumbnail" alt="Uploaded File">
-          </ng-template>
-        </div>
-      </div>
-
-      <!-- Media Modal -->
-      <div class="media-modal" *ngIf="isMediaModalOpen" (click)="closeMediaModal()" @fadeInOut>
-        <div class="media-container" (click)="$event.stopPropagation()">
-          <button class="close-btn" (click)="closeMediaModal()">×</button>
-
-          <ng-container *ngIf="isVideo; else imageView">
-            <video controls class="full-video">
-              <source [src]="selectedMedia" type="video/mp4">
-              Your browser does not support this video.
-            </video>
-          </ng-container>
-
-          <ng-template #imageView>
-            <img [src]="selectedMedia" class="full-image" alt="Full View">
-          </ng-template>
-        </div>
-      </div>
-
-      <!-- Close Button -->
-      <div class="actions">
-        <button mat-raised-button style="background-color: #3F51B5; color: white;" (click)="closeForm()">Close</button>
-      </div>
+<article class="report-dialog">
+  <header class="dialog-header">
+    <span class="header-icon"><mat-icon>description</mat-icon></span>
+    <div><span class="eyebrow">Community submission</span><h2>Report Details</h2><p>Review the complete information provided by the reporter.</p></div>
+    <button mat-icon-button type="button" class="close-button" (click)="closeForm()" aria-label="Close report"><mat-icon>close</mat-icon></button>
+  </header>
+  <mat-dialog-content class="dialog-content">
+    <div class="summary-grid">
+      <div class="detail-card"><span class="detail-icon"><mat-icon>tag</mat-icon></span><div><small>Report ID</small><strong>#{{data.report_id || 'Not available'}}</strong></div></div>
+      <div class="detail-card"><span class="detail-icon"><mat-icon>landscape</mat-icon></span><div><small>Open Space</small><strong>{{data.space_name || 'Not provided'}}</strong></div></div>
+      <div class="detail-card wide"><span class="detail-icon"><mat-icon>mail</mat-icon></span><div><small>Reporter email</small><strong>{{data.email || 'Not provided'}}</strong></div></div>
     </div>
-  </div>
+    <section class="description-section"><span class="section-label">Report description</span><p>{{data.description || 'No description was provided.'}}</p></section>
+    <section class="location-section">
+      <div><span class="section-label">Reported location</span><p *ngIf="data.latitude && data.longitude">{{data.latitude}}, {{data.longitude}}</p><p *ngIf="!data.latitude || !data.longitude">Location was not provided.</p></div>
+      <button *ngIf="data.latitude && data.longitude" mat-stroked-button type="button" class="map-button" (click)="openMapDirections(data.latitude,data.longitude)"><mat-icon>map</mat-icon>Open map</button>
+    </section>
+    <section class="attachment-section" *ngIf="data.file">
+      <span class="section-label">Attached evidence</span>
+      <ng-container *ngIf="isVideoFile(getFileUrl());else imageTemplate"><video controls (click)="openMediaModal(getFileUrl())"><source [src]="getFileUrl()" type="video/mp4">Your browser does not support this video.</video></ng-container>
+      <ng-template #imageTemplate><img [src]="getFileUrl()" (click)="openMediaModal(getFileUrl())" class="thumbnail" alt="Report attachment"></ng-template>
+      <small>Click the attachment to open a larger preview.</small>
+    </section>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="dialog-actions"><button mat-flat-button type="button" class="done-button" (click)="closeForm()">Done</button></mat-dialog-actions>
+</article>
+<div class="media-modal" *ngIf="isMediaModalOpen" (click)="closeMediaModal()" @fadeInOut>
+  <div class="media-container" (click)="$event.stopPropagation()"><button mat-icon-button type="button" class="media-close" (click)="closeMediaModal()"><mat-icon>close</mat-icon></button><ng-container *ngIf="isVideo;else imageView"><video controls class="full-video"><source [src]="selectedMedia" type="video/mp4"></video></ng-container><ng-template #imageView><img [src]="selectedMedia" class="full-image" alt="Full attachment view"></ng-template></div>
 </div>

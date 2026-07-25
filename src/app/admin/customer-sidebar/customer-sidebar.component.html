@@ -1,6 +1,13 @@
-<mat-nav-list>
-  <a mat-list-item *ngFor="let item of MenuItems()" [routerLink]="item.route" (click)="item.label === 'Logout' && onLogout()">
-    <mat-icon matListItemIcon [ngStyle]="{ color: item.color }">{{item.icon}}</mat-icon>
-    <span matListItemTitle>{{ item.label}}</span>
+<nav class="sidebar-nav" aria-label="Admin navigation">
+  <div class="nav-heading">Workspace</div>
+  <a *ngFor="let item of MenuItems()"
+    [routerLink]="item.route ? ['/admin', item.route] : null"
+    routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}"
+    (click)="item.label === 'Logout' && onLogout()">
+    <span class="nav-icon">
+      <mat-icon>{{ item.icon }}</mat-icon>
+    </span>
+    <span>{{ item.label }}</span>
+    <mat-icon class="nav-arrow" *ngIf="item.label !== 'Logout'">chevron_right</mat-icon>
   </a>
-</mat-nav-list>
+</nav>

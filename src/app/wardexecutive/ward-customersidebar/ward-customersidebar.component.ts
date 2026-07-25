@@ -18,7 +18,7 @@ export type MenuItem = {
 export class WardCustomersidebarComponent {
   MenuItems = signal<MenuItem[]>([
     { icon: 'dashboard', label: 'Dashboard', route: 'ward-dashboard', color: 'rgb(100, 100, 177)' },
-    { icon: 'supervisor_account', label: 'ChairPerson', route: 'manage-chair', color: 'rgb(100, 100, 177)' },
+    { icon: 'groups', label: 'Street Leaders', route: 'manage-chair', color: 'rgb(100, 100, 177)' },
     { icon: 'report', label: 'Reports', route: 'available-report', color: 'rgb(100, 100, 177)' },
     { icon: 'logout', label: 'Logout', color: 'rgb(100, 100, 177)' }
   ])

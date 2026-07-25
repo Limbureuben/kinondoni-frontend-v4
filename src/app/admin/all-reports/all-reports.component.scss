@@ -1,0 +1,580 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.reports-page {
+  --green: #0b7a5b;
+  --green-soft: #e9f6f1;
+  --navy: #102a43;
+  --muted: #64748b;
+  --line: #dfe9e5;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(14px, 1.7vw, 24px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--navy);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(11, 122, 91, .08), transparent 32%),
+    #f5f8f7;
+}
+
+.reports-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.eyebrow mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+h1 {
+  margin: 3px 0 1px;
+  font-size: clamp(23px, 2.2vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.reports-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(11px, 1vw, 13px);
+}
+
+.live-badge {
+  padding: 7px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #cce8dd;
+  border-radius: 99px;
+  color: #087052;
+  background: var(--green-soft);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.live-badge span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a579;
+  box-shadow: 0 0 0 4px rgba(22, 165, 121, .13);
+}
+
+.reports-workspace {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 49px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(16, 42, 67, .07);
+}
+
+.report-switcher {
+  padding: 0 14px;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfdfc;
+}
+
+.report-switcher button {
+  position: relative;
+  min-width: 145px;
+  height: 49px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  color: #607286;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.report-switcher button::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+}
+
+.report-switcher mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.report-switcher button.active {
+  color: var(--green);
+  background: #f2faf7;
+}
+
+.report-switcher button.active::after {
+  background: var(--green);
+}
+
+.report-view {
+  min-height: 0;
+  overflow: hidden;
+}
+
+:host ::ng-deep app-availablereport,
+:host ::ng-deep app-report-ussd {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Compact both existing report views while preserving their bindings and actions. */
+:host ::ng-deep app-availablereport .modern-container,
+:host ::ng-deep app-report-ussd .modern-container {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 12px;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #f7faf9;
+}
+
+:host ::ng-deep app-availablereport .page-header,
+:host ::ng-deep app-report-ussd .page-header,
+:host ::ng-deep app-availablereport .controls-card,
+:host ::ng-deep app-report-ussd .controls-card {
+  margin: 0;
+}
+
+:host ::ng-deep app-availablereport .header-content,
+:host ::ng-deep app-report-ussd .header-content {
+  min-height: 62px;
+  padding: 10px 15px;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: none;
+}
+
+:host ::ng-deep app-availablereport .page-title,
+:host ::ng-deep app-report-ussd .page-title {
+  margin-bottom: 2px;
+  color: var(--navy);
+  font-size: 17px;
+}
+
+:host ::ng-deep app-availablereport .title-icon,
+:host ::ng-deep app-report-ussd .title-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--green);
+  font-size: 22px !important;
+}
+
+:host ::ng-deep app-availablereport .page-subtitle,
+:host ::ng-deep app-report-ussd .page-subtitle {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+:host ::ng-deep app-availablereport .header-stats,
+:host ::ng-deep app-report-ussd .header-stats {
+  gap: 7px;
+}
+
+:host ::ng-deep app-availablereport .stat-item,
+:host ::ng-deep app-report-ussd .stat-item {
+  min-width: 64px;
+  padding: 7px 10px;
+  color: var(--green);
+  border: 0;
+  border-radius: 10px;
+  background: var(--green-soft);
+}
+
+:host ::ng-deep app-availablereport .stat-number,
+:host ::ng-deep app-report-ussd .stat-number {
+  font-size: 17px;
+}
+
+:host ::ng-deep app-availablereport .stat-label,
+:host ::ng-deep app-report-ussd .stat-label {
+  margin-top: 3px;
+  color: #557266;
+  font-size: 8px;
+}
+
+:host ::ng-deep app-availablereport .controls-card,
+:host ::ng-deep app-report-ussd .controls-card,
+:host ::ng-deep app-availablereport .table-card,
+:host ::ng-deep app-report-ussd .table-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: none;
+}
+
+:host ::ng-deep app-availablereport .controls-header,
+:host ::ng-deep app-report-ussd .controls-header {
+  display: none;
+}
+
+:host ::ng-deep app-availablereport .search-controls,
+:host ::ng-deep app-report-ussd .search-controls {
+  padding: 7px 10px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+:host ::ng-deep app-availablereport .search-field,
+:host ::ng-deep app-report-ussd .search-field {
+  min-width: 180px;
+}
+
+:host ::ng-deep app-availablereport .filter-field,
+:host ::ng-deep app-report-ussd .filter-field {
+  min-width: 125px;
+}
+
+:host ::ng-deep app-availablereport .search-controls mat-form-field,
+:host ::ng-deep app-report-ussd .search-controls mat-form-field {
+  margin-bottom: -20px;
+  font-size: 10px;
+}
+
+:host ::ng-deep app-availablereport .mat-mdc-text-field-wrapper,
+:host ::ng-deep app-report-ussd .mat-mdc-text-field-wrapper {
+  height: 40px;
+  border-radius: 9px;
+}
+
+:host ::ng-deep app-availablereport .mat-mdc-form-field-flex,
+:host ::ng-deep app-report-ussd .mat-mdc-form-field-flex {
+  height: 40px;
+  align-items: center;
+}
+
+:host ::ng-deep app-availablereport .mdc-notched-outline__leading,
+:host ::ng-deep app-availablereport .mdc-notched-outline__notch,
+:host ::ng-deep app-availablereport .mdc-notched-outline__trailing,
+:host ::ng-deep app-report-ussd .mdc-notched-outline__leading,
+:host ::ng-deep app-report-ussd .mdc-notched-outline__notch,
+:host ::ng-deep app-report-ussd .mdc-notched-outline__trailing {
+  border-color: #cadbd5 !important;
+}
+
+:host ::ng-deep app-availablereport .table-card,
+:host ::ng-deep app-report-ussd .table-card {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+:host ::ng-deep app-availablereport .table-header,
+:host ::ng-deep app-report-ussd .table-header {
+  min-height: 48px;
+  padding: 7px 12px;
+  background: #fbfdfc;
+  border-color: var(--line);
+}
+
+:host ::ng-deep app-availablereport .table-title,
+:host ::ng-deep app-report-ussd .table-title {
+  margin-bottom: 1px;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+:host ::ng-deep app-availablereport .table-subtitle,
+:host ::ng-deep app-report-ussd .table-subtitle {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+:host ::ng-deep app-availablereport .refresh-btn,
+:host ::ng-deep app-availablereport .view-mode-btn,
+:host ::ng-deep app-report-ussd .refresh-btn,
+:host ::ng-deep app-report-ussd .export-btn {
+  width: 32px;
+  height: 32px;
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+:host ::ng-deep app-availablereport .table-container,
+:host ::ng-deep app-report-ussd .table-container {
+  min-height: 0;
+  overflow: auto;
+}
+
+:host ::ng-deep app-availablereport .modern-table,
+:host ::ng-deep app-report-ussd .modern-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+:host ::ng-deep app-availablereport .modern-table th,
+:host ::ng-deep app-report-ussd .modern-table th {
+  height: 38px;
+  padding: 0 8px;
+  color: #52677a;
+  background: #f7faf9;
+  font-size: 9px;
+}
+
+:host ::ng-deep app-availablereport .modern-table td,
+:host ::ng-deep app-report-ussd .modern-table td {
+  height: 50px;
+  padding: 4px 8px;
+  border-color: #edf2f0;
+  font-size: 10px;
+}
+
+:host ::ng-deep app-availablereport .header-cell mat-icon,
+:host ::ng-deep app-report-ussd .header-cell mat-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--green);
+  font-size: 14px;
+}
+
+:host ::ng-deep app-availablereport .primary-text,
+:host ::ng-deep app-report-ussd .primary-text {
+  overflow: hidden;
+  color: var(--navy);
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+:host ::ng-deep app-availablereport .secondary-text,
+:host ::ng-deep app-report-ussd .secondary-text {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+:host ::ng-deep app-availablereport .status-badge,
+:host ::ng-deep app-report-ussd .status-badge {
+  padding: 5px 7px;
+  gap: 4px;
+  border: 0;
+  font-size: 8px;
+}
+
+:host ::ng-deep app-availablereport .status-badge.pending,
+:host ::ng-deep app-report-ussd .status-badge.pending {
+  color: #966019;
+  background: #fff3e3;
+}
+
+:host ::ng-deep app-report-ussd .status-badge.processed {
+  color: #087052;
+  background: var(--green-soft);
+}
+
+:host ::ng-deep app-availablereport .action-btn,
+:host ::ng-deep app-report-ussd .action-btn {
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+:host ::ng-deep app-availablereport .view-btn,
+:host ::ng-deep app-report-ussd .confirm-btn {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+:host ::ng-deep app-availablereport .pagination-container,
+:host ::ng-deep app-report-ussd .pagination-container {
+  padding: 0 8px;
+  background: #fff;
+  border-color: var(--line);
+}
+
+:host ::ng-deep app-availablereport mat-paginator,
+:host ::ng-deep app-report-ussd mat-paginator,
+:host ::ng-deep app-availablereport .mat-mdc-paginator-container,
+:host ::ng-deep app-report-ussd .mat-mdc-paginator-container {
+  min-height: 46px;
+}
+
+@media (max-width: 760px) {
+  :host {
+    height: auto;
+  }
+
+  .reports-page {
+    height: auto;
+    min-height: 100%;
+    padding: 14px 12px 24px;
+    display: block;
+    overflow: visible;
+  }
+
+  .reports-heading {
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .reports-heading p {
+    max-width: 270px;
+  }
+
+  .live-badge {
+    padding: 6px 8px;
+    font-size: 0;
+  }
+
+  .reports-workspace {
+    display: block;
+    overflow: visible;
+  }
+
+  .report-switcher {
+    padding-inline: 5px;
+  }
+
+  .report-switcher button {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .report-view {
+    height: auto;
+    overflow: visible;
+  }
+
+  :host ::ng-deep app-availablereport,
+  :host ::ng-deep app-report-ussd {
+    height: auto;
+  }
+
+  :host ::ng-deep app-availablereport .modern-container,
+  :host ::ng-deep app-report-ussd .modern-container {
+    height: auto;
+    padding: 9px;
+    display: block;
+    overflow: visible;
+  }
+
+  :host ::ng-deep app-availablereport .header-content,
+  :host ::ng-deep app-report-ussd .header-content {
+    margin-bottom: 9px;
+    align-items: flex-start;
+  }
+
+  :host ::ng-deep app-availablereport .page-subtitle,
+  :host ::ng-deep app-report-ussd .page-subtitle {
+    display: none;
+  }
+
+  :host ::ng-deep app-availablereport .stat-item,
+  :host ::ng-deep app-report-ussd .stat-item {
+    min-width: 48px;
+    padding: 6px;
+  }
+
+  :host ::ng-deep app-availablereport .controls-card,
+  :host ::ng-deep app-report-ussd .controls-card {
+    margin-bottom: 9px;
+  }
+
+  :host ::ng-deep app-availablereport .search-controls,
+  :host ::ng-deep app-report-ussd .search-controls {
+    flex-wrap: wrap;
+  }
+
+  :host ::ng-deep app-availablereport .search-field,
+  :host ::ng-deep app-report-ussd .search-field {
+    min-width: 100%;
+  }
+
+  :host ::ng-deep app-availablereport .filter-field,
+  :host ::ng-deep app-report-ussd .filter-field {
+    min-width: calc(50% - 4px);
+  }
+
+  :host ::ng-deep app-availablereport .table-card,
+  :host ::ng-deep app-report-ussd .table-card {
+    display: block;
+    overflow: visible;
+  }
+
+  :host ::ng-deep app-availablereport .table-container,
+  :host ::ng-deep app-report-ussd .table-container {
+    overflow-x: auto;
+  }
+
+  :host ::ng-deep app-availablereport .modern-table,
+  :host ::ng-deep app-report-ussd .modern-table {
+    min-width: 720px;
+  }
+
+  :host ::ng-deep app-availablereport .mat-mdc-paginator-page-size,
+  :host ::ng-deep app-report-ussd .mat-mdc-paginator-page-size {
+    display: none;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 761px) {
+  .reports-page {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+
+  .reports-heading p {
+    display: none;
+  }
+
+  :host ::ng-deep app-availablereport .header-content,
+  :host ::ng-deep app-report-ussd .header-content {
+    min-height: 52px;
+  }
+
+  :host ::ng-deep app-availablereport .modern-table td,
+  :host ::ng-deep app-report-ussd .modern-table td {
+    height: 44px;
+  }
+}

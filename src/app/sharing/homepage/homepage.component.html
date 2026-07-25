@@ -1,71 +1,89 @@
-<!-- <app-header/>
-<div class="container">
-  <h2 class="title">Huduma Zetu</h2>
-  <p class="description">
-    Chagua huduma hapa chini ili kuendelea. Chagua <strong>Ripoti</strong> kutoa taarifa kuhusu matumizi yasiyo ya kawaida ya eneo wazi, au
-    chagua <strong>Weka Nafasi</strong> kuhifadhi eneo kwa ajili ya tukio katika Halmashauri ya Manispaa ya Kinondoni.
-  </p>
+<div class="user-home">
+  <app-header></app-header>
 
-  <div class="cards-wrapper">
-    <mat-card class="card" (click)="goToReport()">
-      <div class="icon-wrapper">
-        <mat-icon class="card-icon" color="warn">report</mat-icon>
+  <main>
+    <section class="welcome-hero">
+      <div class="hero-pattern"></div>
+      <div class="welcome-copy">
+        <span class="eyebrow"><mat-icon>verified</mat-icon> Kinondoni Municipal Services</span>
+        <h1>Welcome back.</h1>
+        <p>What would you like to do today? Report an issue affecting an open space or reserve a location for your next activity.</p>
+        <div class="hero-actions">
+          <button type="button" class="primary-action" (click)="goToReport()">
+            <mat-icon>add_location_alt</mat-icon>
+            Report an issue
+          </button>
+          <button type="button" class="secondary-action" (click)="goToBook()">
+            <mat-icon>event_available</mat-icon>
+            Reserve a space
+          </button>
+        </div>
+        <div class="trust-row">
+          <span><mat-icon>lock</mat-icon> Secure platform</span>
+          <span><mat-icon>schedule</mat-icon> Available 24/7</span>
+          <span><mat-icon>notifications_none</mat-icon> Progress updates</span>
+        </div>
       </div>
-      <mat-card-title>Ripoti Tatizo la Eneo Wazi</mat-card-title>
-      <mat-card-content>
-        <p>Saidia kulinda mazingira yetu kwa kuripoti matumizi mabaya au shughuli zisizo halali.</p>
-      </mat-card-content>
-    </mat-card>
 
-    <mat-card class="card" (click)="goToBook()">
-      <div class="icon-wrapper">
-        <mat-icon class="card-icon" color="primary">event</mat-icon>
+      <div class="hero-image" aria-hidden="true">
+        <img src="assets/images/environment.jpeg" alt="">
+        <div class="image-badge">
+          <span><mat-icon>nature_people</mat-icon></span>
+          <div><small>Together for</small><strong>Better public spaces</strong></div>
+        </div>
       </div>
-      <mat-card-title>Weka Nafasi ya Eneo Wazi</mat-card-title>
-      <mat-card-content>
-        <p>Hifadhi maeneo wazi yaliyopo kwa ajili ya matukio yako kwa urahisi na haraka.</p>
-      </mat-card-content>
-    </mat-card>
-  </div>
-</div> -->
+    </section>
 
-
-
-
-
-
-<app-header/>
-<div class="container">
-  <h2 class="title">Our Services</h2>
-  <p class="description">
-    Select a service below to continue. Choose <strong>Report</strong> to submit information about
-    unusual or improper use of an open space, or choose <strong>Book Space</strong> to reserve an
-    open area for an event within Kinondoni Municipal Council.
-  </p>
-
-  <div class="cards-wrapper">
-    <mat-card class="card" (click)="goToReport()">
-      <div class="icon-wrapper">
-        <mat-icon class="card-icon" color="warn">report</mat-icon>
+    <section class="services" aria-labelledby="services-heading">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Your services</span>
+          <h2 id="services-heading">How can we help?</h2>
+        </div>
+        <p>Choose the service you need. Each process is guided, secure, and easy to complete.</p>
       </div>
-      <mat-card-title>Report an Open Space Issue</mat-card-title>
-      <mat-card-content>
-        <p>
-          Help protect our environment by reporting misuse or illegal activities in open spaces.
-        </p>
-      </mat-card-content>
-    </mat-card>
 
-    <mat-card class="card" (click)="goToBook()">
-      <div class="icon-wrapper">
-        <mat-icon class="card-icon" color="primary">event</mat-icon>
+      <div class="service-grid">
+        <button type="button" class="service-card report-card" (click)="goToReport()">
+          <span class="service-icon"><mat-icon>campaign</mat-icon></span>
+          <span class="service-content">
+            <span class="service-tag">Community reporting</span>
+            <strong>Report an open space issue</strong>
+            <small>Alert the municipality to misuse, damage, or unusual activity in a public open space.</small>
+            <span class="service-link">Start a report <mat-icon>arrow_forward</mat-icon></span>
+          </span>
+          <span class="card-decoration"></span>
+        </button>
+
+        <button type="button" class="service-card booking-card" (click)="goToBook()">
+          <span class="service-icon"><mat-icon>calendar_month</mat-icon></span>
+          <span class="service-content">
+            <span class="service-tag">Space reservations</span>
+            <strong>Book an open space</strong>
+            <small>Explore available locations and reserve a suitable space for your event or activity.</small>
+            <span class="service-link">Find a space <mat-icon>arrow_forward</mat-icon></span>
+          </span>
+          <span class="card-decoration"></span>
+        </button>
       </div>
-      <mat-card-title>Book an Open Space</mat-card-title>
-      <mat-card-content>
-        <p>
-          Easily and quickly reserve available open spaces for your events.
-        </p>
-      </mat-card-content>
-    </mat-card>
-  </div>
+    </section>
+
+    <section class="guidance">
+      <div class="guidance-icon"><mat-icon>tips_and_updates</mat-icon></div>
+      <div>
+        <span class="section-kicker">Good to know</span>
+        <h2>Help us respond faster</h2>
+        <p>When submitting a report, include an accurate location, a clear description, and a photo where possible.</p>
+      </div>
+      <button type="button" (click)="goToReport()">Create report <mat-icon>north_east</mat-icon></button>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-brand">
+      <img src="assets/images/logo.png" alt="">
+      <span><strong>Kinondoni Municipal Council</strong><small>Open Space Management System</small></span>
+    </div>
+    <p>&copy; 2026 Kinondoni Municipal Council</p>
+  </footer>
 </div>
