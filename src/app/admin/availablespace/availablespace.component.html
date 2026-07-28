@@ -3,15 +3,15 @@
     <div class="heading">
       <span class="eyebrow">
         <mat-icon>nature_people</mat-icon>
-        Space management
+        {{ 'ADMIN.SPACES.MANAGEMENT' | translate }}
       </span>
-      <h1>Open Spaces</h1>
-      <p>Review and manage every registered public open space in Kinondoni.</p>
+      <h1>{{ 'ADMIN.SPACES.TITLE' | translate }}</h1>
+      <p>{{ 'ADMIN.SPACES.INTRO' | translate }}</p>
     </div>
 
     <button mat-stroked-button class="refresh-button" type="button" (click)="refreshData()">
       <mat-icon>refresh</mat-icon>
-      Refresh
+      {{ 'ADMIN.SPACES.REFRESH' | translate }}
     </button>
   </header>
 
@@ -20,7 +20,7 @@
       <span class="summary-icon"><mat-icon>park</mat-icon></span>
       <div>
         <strong>{{ originalData.length }}</strong>
-        <span>Total spaces</span>
+        <span>{{ 'ADMIN.SPACES.TOTAL' | translate }}</span>
       </div>
     </article>
 
@@ -28,7 +28,7 @@
       <span class="summary-icon"><mat-icon>verified</mat-icon></span>
       <div>
         <strong>{{ getActiveSpacesCount() }}</strong>
-        <span>Active spaces</span>
+        <span>{{ 'ADMIN.SPACES.ACTIVE_SPACES' | translate }}</span>
       </div>
     </article>
 
@@ -36,7 +36,7 @@
       <span class="summary-icon"><mat-icon>pause_circle</mat-icon></span>
       <div>
         <strong>{{ originalData.length - getActiveSpacesCount() }}</strong>
-        <span>Inactive spaces</span>
+        <span>{{ 'ADMIN.SPACES.INACTIVE_SPACES' | translate }}</span>
       </div>
     </article>
   </div>
@@ -44,28 +44,28 @@
   <div class="spaces-panel">
     <div class="panel-toolbar">
       <div class="panel-title">
-        <h2>Space directory</h2>
-        <span>{{ dataSource.filteredData.length }} records shown</span>
+        <h2>{{ 'ADMIN.SPACES.DIRECTORY' | translate }}</h2>
+        <span>{{ 'ADMIN.SPACES.RECORDS_SHOWN' | translate:{ count: dataSource.filteredData.length } }}</span>
       </div>
 
       <div class="filter-controls">
         <mat-form-field appearance="outline" floatLabel="always" class="search-field">
-          <mat-label>Search spaces</mat-label>
+          <mat-label>{{ 'ADMIN.SPACES.SEARCH' | translate }}</mat-label>
           <mat-icon matPrefix>search</mat-icon>
           <input
             matInput
             type="search"
-            placeholder="Name, district or coordinates"
+            [placeholder]="'ADMIN.SPACES.SEARCH_PLACEHOLDER' | translate"
             (keyup)="applyFilter($event)"
           />
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="status-field">
-          <mat-label>Status</mat-label>
+          <mat-label>{{ 'ADMIN.SPACES.STATUS' | translate }}</mat-label>
           <mat-select value="all" (selectionChange)="filterByStatus($event.value)">
-            <mat-option value="all">All spaces</mat-option>
-            <mat-option value="active">Active only</mat-option>
-            <mat-option value="inactive">Inactive only</mat-option>
+            <mat-option value="all">{{ 'ADMIN.SPACES.ALL' | translate }}</mat-option>
+            <mat-option value="active">{{ 'ADMIN.SPACES.ACTIVE_ONLY' | translate }}</mat-option>
+            <mat-option value="inactive">{{ 'ADMIN.SPACES.INACTIVE_ONLY' | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -79,25 +79,25 @@
         @tableEnterAnimation
       >
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>Open space</th>
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.SPACES.OPEN_SPACE' | translate }}</th>
           <td mat-cell *matCellDef="let space">
             <div class="space-name">
               <span class="space-avatar"><mat-icon>park</mat-icon></span>
               <div>
                 <strong>{{ space.name }}</strong>
-                <small>{{ space.district || 'District not specified' }}</small>
+                <small>{{ space.district || ('ADMIN.SPACES.DISTRICT_NOT_SPECIFIED' | translate) }}</small>
               </div>
             </div>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="district">
-          <th mat-header-cell *matHeaderCellDef>District</th>
-          <td mat-cell *matCellDef="let space">{{ space.district || 'Not specified' }}</td>
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.SPACES.DISTRICT' | translate }}</th>
+          <td mat-cell *matCellDef="let space">{{ space.district || ('ADMIN.SPACES.NOT_SPECIFIED' | translate) }}</td>
         </ng-container>
 
         <ng-container matColumnDef="coordinates">
-          <th mat-header-cell *matHeaderCellDef>Coordinates</th>
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.SPACES.COORDINATES' | translate }}</th>
           <td mat-cell *matCellDef="let space">
             <span class="coordinate-value">
               <mat-icon>location_on</mat-icon>
@@ -107,24 +107,24 @@
         </ng-container>
 
         <ng-container matColumnDef="isActive">
-          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.SPACES.STATUS' | translate }}</th>
           <td mat-cell *matCellDef="let space">
             <span class="status-chip" [class.inactive]="!space.isActive">
               <span class="status-dot"></span>
-              {{ space.isActive ? 'Active' : 'Inactive' }}
+              {{ (space.isActive ? 'ADMIN.SPACES.ACTIVE' : 'ADMIN.SPACES.INACTIVE') | translate }}
             </span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="actions-heading">Actions</th>
+          <th mat-header-cell *matHeaderCellDef class="actions-heading">{{ 'ADMIN.SPACES.ACTIONS' | translate }}</th>
           <td mat-cell *matCellDef="let space" class="actions-cell">
             <button
               mat-icon-button
               type="button"
               class="action-button status-action"
-              [attr.aria-label]="space.isActive ? 'Set as inactive' : 'Set as active'"
-              [attr.title]="space.isActive ? 'Set as inactive' : 'Set as active'"
+              [attr.aria-label]="(space.isActive ? 'ADMIN.SPACES.SET_INACTIVE' : 'ADMIN.SPACES.SET_ACTIVE') | translate"
+              [attr.title]="(space.isActive ? 'ADMIN.SPACES.SET_INACTIVE' : 'ADMIN.SPACES.SET_ACTIVE') | translate"
               (click)="toggleStatus(space)"
             >
               <mat-icon>{{ space.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
@@ -133,8 +133,8 @@
               mat-icon-button
               type="button"
               class="action-button delete-action"
-              aria-label="Delete open space"
-              title="Delete open space"
+              [attr.aria-label]="'ADMIN.SPACES.DELETE' | translate"
+              [attr.title]="'ADMIN.SPACES.DELETE' | translate"
               (click)="deleteOpenSpaceWithConfirmation(space.id)"
             >
               <mat-icon>delete_outline</mat-icon>
@@ -153,8 +153,8 @@
           <td [attr.colspan]="displayedColumns.length">
             <div class="empty-state">
               <span><mat-icon>travel_explore</mat-icon></span>
-              <h3>No open spaces found</h3>
-              <p>Try changing your search term or status filter.</p>
+              <h3>{{ 'ADMIN.SPACES.NONE_FOUND' | translate }}</h3>
+              <p>{{ 'ADMIN.SPACES.TRY_FILTER' | translate }}</p>
             </div>
           </td>
         </tr>
@@ -165,7 +165,7 @@
       [pageSizeOptions]="[5, 10, 20]"
       [pageSize]="5"
       showFirstLastButtons
-      aria-label="Select open spaces page"
+      [attr.aria-label]="'ADMIN.SPACES.SELECT_PAGE' | translate"
     ></mat-paginator>
   </div>
 </section>

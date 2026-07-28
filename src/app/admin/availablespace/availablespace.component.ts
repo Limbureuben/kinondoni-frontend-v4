@@ -6,6 +6,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { animate, style, transition, trigger } from '@angular/animations';
 import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-availablespace',
@@ -43,7 +44,8 @@ export class AvailablespaceComponent implements OnInit{
   constructor(
     private openSpaceService: OpenspaceService,
     private toastr: ToastrService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private translate: TranslateService
   ) {}
 
 
@@ -72,13 +74,14 @@ export class AvailablespaceComponent implements OnInit{
 
   deleteOpenSpaceWithConfirmation(id: string) {
     Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+      title: this.translate.instant('ADMIN.SPACES.CONFIRM_TITLE'),
+      text: this.translate.instant('ADMIN.SPACES.CONFIRM_TEXT'),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "rgb(100, 100, 177)",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!"
+      confirmButtonText: this.translate.instant('ADMIN.SPACES.CONFIRM_DELETE'),
+      cancelButtonText: this.translate.instant('ADMIN.SPACES.CANCEL')
     }).then((result) => {
       if (result.isConfirmed) {
         this.deleteOpenSpace(id);
@@ -92,8 +95,8 @@ export class AvailablespaceComponent implements OnInit{
       this.dataSource.data = this.dataSource.data.filter(space => space.id !== id);
 
       Swal.fire({
-        title: "Deleted!",
-        text: "Openspace delete successfully",
+        title: this.translate.instant('ADMIN.SPACES.DELETED'),
+        text: this.translate.instant('ADMIN.SPACES.DELETE_SUCCESS'),
         icon: "success"
       });
     });
@@ -122,7 +125,10 @@ export class AvailablespaceComponent implements OnInit{
 
   refreshData(): void {
     this.loadOpenSpaces();
-    this.toastr.success('Data refreshed successfully', 'Success');
+    this.toastr.success(
+      this.translate.instant('ADMIN.SPACES.REFRESH_SUCCESS'),
+      this.translate.instant('AUTH.SUCCESS')
+    );
   }
 
   filterByStatus(status: string): void {
