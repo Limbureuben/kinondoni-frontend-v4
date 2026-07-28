@@ -55,6 +55,7 @@ import { AllReportsComponent } from './all-reports/all-reports.component';
 import { ReplyBookingComponent } from './Book/reply-booking/reply-booking.component';
 import { RegisterWardsComponent } from './wards-streets/register-wards/register-wards.component';
 import { WardsRegisterComponent } from './wards-streets/wards-register/wards-register.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 
 
@@ -110,6 +111,7 @@ import { WardsRegisterComponent } from './wards-streets/wards-register/wards-reg
     MatSelectModule,
     MatOptionModule,
     MatTableModule,
+    TranslateModule,
     StoreModule.forFeature('openSpace', openSpaceReducer),
   ],
 })

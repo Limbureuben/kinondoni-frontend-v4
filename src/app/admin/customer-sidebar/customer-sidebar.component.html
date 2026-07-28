@@ -1,13 +1,13 @@
-<nav class="sidebar-nav" aria-label="Admin navigation">
-  <div class="nav-heading">Workspace</div>
+<nav class="sidebar-nav" [attr.aria-label]="'ADMIN.ADMIN_NAV' | translate">
+  <div class="nav-heading">{{ 'ADMIN.WORKSPACE' | translate }}</div>
   <a *ngFor="let item of MenuItems()"
     [routerLink]="item.route ? ['/admin', item.route] : null"
     routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}"
-    (click)="item.label === 'Logout' && onLogout()">
+    (click)="!item.route && onLogout()">
     <span class="nav-icon">
       <mat-icon>{{ item.icon }}</mat-icon>
     </span>
-    <span>{{ item.label }}</span>
-    <mat-icon class="nav-arrow" *ngIf="item.label !== 'Logout'">chevron_right</mat-icon>
+    <span>{{ item.labelKey | translate }}</span>
+    <mat-icon class="nav-arrow" *ngIf="item.route">chevron_right</mat-icon>
   </a>
 </nav>

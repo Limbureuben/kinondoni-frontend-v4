@@ -3,7 +3,7 @@ import { AuthService } from '../../service/auth.service';
 
 export type MenuItem = {
   icon: string;
-  label: string;
+  labelKey: string;
   route?: string;
   color?: string;
 }
@@ -16,15 +16,15 @@ export type MenuItem = {
 })
 export class CustomerSidebarComponent {
   MenuItems = signal<MenuItem[]>([
-    { icon: 'dashboard', label: 'Dashboard', route: 'dash', color: 'rgb(100, 100, 177)' },
-    { icon: 'public', label: 'Map', route: 'map-common', color: 'rgb(100, 100, 177)' },
-    { icon: 'park', label: 'Open Spaces', route: 'openspace', color: 'rgb(100, 100, 177)' },
-    { icon: 'assessment', label: 'Reports', route: 'reports', color: 'rgb(100, 100, 177)'},
-    { icon: 'booking', label: 'Booking', route: 'booking', color: 'rgb(100, 100, 177)' },
-    { icon: 'history', label: 'History', route: 'history', color: 'rgb(100, 100, 177)' },
-    { icon: 'supervisor_account', label: 'Ward Executives', route: 'manage-wardexecutive', color: 'rgb(100, 100, 177)' },
-    { icon: 'location_city', label: 'Wards', route: 'register-wards', color: 'rgb(100, 100, 177)'},
-    { icon: 'logout', label: 'Logout', color: 'rgb(100, 100, 177)' }
+    { icon: 'dashboard', labelKey: 'ADMIN.NAV.DASHBOARD', route: 'dash', color: 'rgb(100, 100, 177)' },
+    { icon: 'public', labelKey: 'ADMIN.NAV.MAP', route: 'map-common', color: 'rgb(100, 100, 177)' },
+    { icon: 'park', labelKey: 'ADMIN.NAV.OPEN_SPACES', route: 'openspace', color: 'rgb(100, 100, 177)' },
+    { icon: 'assessment', labelKey: 'ADMIN.NAV.REPORTS', route: 'reports', color: 'rgb(100, 100, 177)'},
+    { icon: 'booking', labelKey: 'ADMIN.NAV.BOOKING', route: 'booking', color: 'rgb(100, 100, 177)' },
+    { icon: 'history', labelKey: 'ADMIN.NAV.HISTORY', route: 'history', color: 'rgb(100, 100, 177)' },
+    { icon: 'supervisor_account', labelKey: 'ADMIN.NAV.WARD_EXECUTIVES', route: 'manage-wardexecutive', color: 'rgb(100, 100, 177)' },
+    { icon: 'location_city', labelKey: 'ADMIN.NAV.WARDS', route: 'register-wards', color: 'rgb(100, 100, 177)'},
+    { icon: 'logout', labelKey: 'ADMIN.NAV.LOGOUT', color: 'rgb(100, 100, 177)' }
   ]);
 
   constructor(
