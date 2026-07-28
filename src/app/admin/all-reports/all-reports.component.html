@@ -1,15 +1,15 @@
 <section class="reports-page">
   <header class="reports-heading">
     <div>
-      <span class="eyebrow"><mat-icon>assessment</mat-icon> Issue management</span>
-      <h1>Reports</h1>
-      <p>Review citizen submissions from the web platform and USSD service.</p>
+      <span class="eyebrow"><mat-icon>assessment</mat-icon> {{ 'ADMIN.REPORTS.ISSUE_MANAGEMENT' | translate }}</span>
+      <h1>{{ 'ADMIN.REPORTS.TITLE' | translate }}</h1>
+      <p>{{ 'ADMIN.REPORTS.INTRO' | translate }}</p>
     </div>
-    <span class="live-badge"><span></span> Live records</span>
+    <span class="live-badge"><span></span> {{ 'ADMIN.REPORTS.LIVE_RECORDS' | translate }}</span>
   </header>
 
   <div class="reports-workspace">
-    <div class="report-switcher" role="tablist" aria-label="Report sources">
+    <div class="report-switcher" role="tablist" [attr.aria-label]="'ADMIN.REPORTS.SOURCES' | translate">
       <button
         type="button"
         role="tab"
@@ -18,7 +18,7 @@
         (click)="selectedReportView = 'system'"
       >
         <mat-icon>language</mat-icon>
-        System reports
+        {{ 'ADMIN.REPORTS.SYSTEM_REPORTS' | translate }}
       </button>
       <button
         type="button"
@@ -28,7 +28,7 @@
         (click)="selectedReportView = 'ussd'"
       >
         <mat-icon>dialpad</mat-icon>
-        USSD reports
+        {{ 'ADMIN.REPORTS.USSD_REPORTS' | translate }}
       </button>
     </div>
 

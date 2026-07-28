@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { BookingService } from '../../service/booking.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-report-ussd',
@@ -50,7 +51,8 @@ export class ReportUssdComponent implements OnInit {
     private openspace: OpenspaceService,
     private toastr: ToastrService,
     private router: Router,
-    private bookingservice: BookingService
+    private bookingservice: BookingService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -80,20 +82,21 @@ export class ReportUssdComponent implements OnInit {
     const reportId = report.id;
 
     Swal.fire({
-      title: "Are you sure?",
-      text: "You are about to confirm this report.",
+      title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+      text: this.translate.instant('ADMIN.REPORTS.ABOUT_CONFIRM'),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "rgb(100, 100, 177)",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, confirm it!"
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.YES_CONFIRM'),
+      cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL')
     }).then((result) => {
       if (result.isConfirmed) {
         this.openspace.ConfirmReportUssd(reportId).subscribe({
           next: () => {
             Swal.fire({
-              title: "Confirmed!",
-              text: "The report has been confirmed and SMS sent.",
+              title: this.translate.instant('ADMIN.REPORTS.CONFIRMED'),
+              text: this.translate.instant('ADMIN.REPORTS.CONFIRMED_SMS'),
               icon: "success"
             });
             report.status = 'processed';
@@ -102,8 +105,8 @@ export class ReportUssdComponent implements OnInit {
           },
           error: (err) => {
             Swal.fire({
-              title: "Error!",
-              text: "Failed to confirm the report.",
+              title: this.translate.instant('ADMIN.REPORTS.ERROR'),
+              text: this.translate.instant('ADMIN.REPORTS.CONFIRM_FAILED'),
               icon: "error"
             });
             console.error(err);
@@ -115,22 +118,23 @@ export class ReportUssdComponent implements OnInit {
 
   replyToReport(report: any) {
     Swal.fire({
-      title: 'Reply to Reporter',
+      title: this.translate.instant('ADMIN.REPORTS.REPLY_REPORTER'),
       input: 'text',
       customClass: {
       input: 'no-border'
       },
-      inputLabel: 'Enter your reply message',
-      inputPlaceholder: 'Type your message here...',
+      inputLabel: this.translate.instant('ADMIN.REPORTS.ENTER_REPLY'),
+      inputPlaceholder: this.translate.instant('ADMIN.REPORTS.TYPE_MESSAGE'),
       inputAttributes: {
         autocapitalize: 'off'
       },
       showCancelButton: true,
-      confirmButtonText: 'Send Reply',
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.SEND_REPLY'),
+      cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL'),
       showLoaderOnConfirm: true,
       preConfirm: (message) => {
         if (!message) {
-          Swal.showValidationMessage('Message is required');
+          Swal.showValidationMessage(this.translate.instant('ADMIN.REPORTS.MESSAGE_REQUIRED'));
           return;
         }
 
@@ -140,7 +144,7 @@ export class ReportUssdComponent implements OnInit {
             return true;
           })
           .catch(() => {
-            Swal.showValidationMessage('Failed to send reply. Please try again.');
+            Swal.showValidationMessage(this.translate.instant('ADMIN.REPORTS.REPLY_FAILED'));
           });
       },
       allowOutsideClick: () => !Swal.isLoading()
@@ -148,7 +152,7 @@ export class ReportUssdComponent implements OnInit {
       if (result.isConfirmed) {
         Swal.fire({
           icon: 'success',
-          title: 'Reply sent successfully!'
+          title: this.translate.instant('ADMIN.REPORTS.REPLY_SUCCESS')
         });
       }
     });
@@ -156,23 +160,28 @@ export class ReportUssdComponent implements OnInit {
 
   deleteReport(report: any) {
   Swal.fire({
-    title: 'Are you sure?',
-    text: "You won't be able to revert this!",
+    title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+    text: this.translate.instant('ADMIN.REPORTS.CONFIRM_REPORT_TEXT'),
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: 'rgb(100, 100, 177)',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, delete it!'
+    confirmButtonText: this.translate.instant('ADMIN.REPORTS.YES_DELETE'),
+    cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL')
   }).then((result) => {
     if (result.isConfirmed) {
       this.bookingservice.deleteReport(report.id).subscribe({
         next: () => {
           this.dataSource.data = this.dataSource.data.filter(r => r.id !== report.id);
-          this.toastr.success('Report deleted successfully!');
-          Swal.fire('Deleted!', 'The report has been deleted.', 'success');
+          this.toastr.success(this.translate.instant('ADMIN.REPORTS.DELETE_SUCCESS'));
+          Swal.fire(
+            this.translate.instant('ADMIN.REPORTS.DELETED'),
+            this.translate.instant('ADMIN.REPORTS.DELETED_TEXT'),
+            'success'
+          );
         },
         error: () => {
-          this.toastr.error('Failed to delete report.');
+          this.toastr.error(this.translate.instant('ADMIN.REPORTS.DELETE_FAILED'));
         }
       });
     }
@@ -194,7 +203,7 @@ export class ReportUssdComponent implements OnInit {
   }
 
   getShortDescription(description: string): string {
-    if (!description) return 'No description';
+    if (!description) return this.translate.instant('ADMIN.REPORTS.NO_DESCRIPTION');
     return description.length > 50 ? description.substring(0, 50) + '...' : description;
   }
 
@@ -207,12 +216,12 @@ export class ReportUssdComponent implements OnInit {
   }
 
   getStatusText(status: string): string {
-    return status === 'processed' ? 'Processed' : 'Pending';
+    return this.translate.instant(status === 'processed' ? 'ADMIN.REPORTS.PROCESSED' : 'ADMIN.REPORTS.PENDING');
   }
 
   refreshData(): void {
     this.loadreportussd();
-    this.toastr.success('USSD reports refreshed successfully', 'Success');
+    this.toastr.success(this.translate.instant('ADMIN.REPORTS.USSD_REFRESH_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
   }
 
   filterByStatus(status: string): void {
@@ -237,27 +246,27 @@ export class ReportUssdComponent implements OnInit {
 
   showFullDescription(report: any): void {
     Swal.fire({
-      title: 'Full Description',
+      title: this.translate.instant('ADMIN.REPORTS.FULL_DESCRIPTION'),
       text: report.description,
       icon: 'info',
-      confirmButtonText: 'Close',
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.CLOSE'),
       confirmButtonColor: 'rgb(100, 100, 177)'
     });
   }
 
   viewReportDetails(report: any): void {
     Swal.fire({
-      title: `USSD Report #${report.referenceNumber}`,
+      title: `${this.translate.instant('ADMIN.REPORTS.USSD_REPORT')} #${report.referenceNumber}`,
       html: `
         <div style="text-align: left;">
-          <p><strong>Open Space:</strong> ${report.openSpace}</p>
-          <p><strong>Description:</strong> ${report.description}</p>
-          <p><strong>Status:</strong> ${report.status}</p>
-          <p><strong>Reference Number:</strong> ${report.referenceNumber}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.OPEN_SPACE')}:</strong> ${report.openSpace}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.DESCRIPTION')}:</strong> ${report.description}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.STATUS')}:</strong> ${this.getStatusText(report.status)}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.REFERENCE_ID')}:</strong> ${report.referenceNumber}</p>
         </div>
       `,
       icon: 'info',
-      confirmButtonText: 'Close',
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.CLOSE'),
       confirmButtonColor: 'rgb(100, 100, 177)',
       width: '500px'
     });

@@ -9,6 +9,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ViewReportComponent } from '../view-report/view-report.component';
 import Swal from 'sweetalert2';
 import { ReplyComponent } from '../reply/reply.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-availablereport',
@@ -45,6 +46,7 @@ export class AvailablereportComponent implements OnInit{
     private openSpaceService: OpenspaceService,
     private toastr: ToastrService,
     private dialog: MatDialog,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -141,12 +143,12 @@ export class AvailablereportComponent implements OnInit{
 
     // Show SweetAlert with confirmation buttons
     swalWithBootstrapButtons.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+      title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+      text: this.translate.instant('ADMIN.REPORTS.CONFIRM_REPORT_TEXT'),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, confirm it!",
-      cancelButtonText: "No, cancel!",
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.YES_CONFIRM'),
+      cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL'),
       reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
@@ -155,8 +157,8 @@ export class AvailablereportComponent implements OnInit{
           if (response.data.confirmReport.success) {
             // Show success message with SweetAlert
             swalWithBootstrapButtons.fire({
-              title: "Confirmed!",
-              text: "The report has been confirmed.",
+              title: this.translate.instant('ADMIN.REPORTS.CONFIRMED'),
+              text: this.translate.instant('ADMIN.REPORTS.CONFIRMED_TEXT'),
               icon: "success"
             });
             // Optionally, reload the report list or update the UI
@@ -164,24 +166,24 @@ export class AvailablereportComponent implements OnInit{
           } else {
             // Show failure message with SweetAlert
             swalWithBootstrapButtons.fire({
-              title: "Failed!",
-              text: "The report could not be confirmed.",
+              title: this.translate.instant('ADMIN.REPORTS.FAILED'),
+              text: this.translate.instant('ADMIN.REPORTS.CONFIRM_FAILED'),
               icon: "error"
             });
           }
         }, error => {
           // Show error message with SweetAlert in case of backend error
           swalWithBootstrapButtons.fire({
-            title: "Error!",
-            text: "There was an error confirming the report.",
+            title: this.translate.instant('ADMIN.REPORTS.ERROR'),
+            text: this.translate.instant('ADMIN.REPORTS.CONFIRM_ERROR'),
             icon: "error"
           });
         });
       } else if (result.dismiss === Swal.DismissReason.cancel) {
         // Show cancellation message with SweetAlert
         swalWithBootstrapButtons.fire({
-          title: "Cancelled",
-          text: "The report has not been confirmed.",
+          title: this.translate.instant('ADMIN.REPORTS.CANCELLED'),
+          text: this.translate.instant('ADMIN.REPORTS.NOT_CONFIRMED'),
           icon: "error"
         });
       }
@@ -225,7 +227,7 @@ export class AvailablereportComponent implements OnInit{
 
   refreshData(): void {
     this.loadReport();
-    this.toastr.success('Reports refreshed successfully', 'Success');
+    this.toastr.success(this.translate.instant('ADMIN.REPORTS.REFRESH_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
   }
 
   filterByStatus(status: string): void {
@@ -261,7 +263,7 @@ export class AvailablereportComponent implements OnInit{
     });
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.toastr.success('Reply sent successfully', 'Success');
+        this.toastr.success(this.translate.instant('ADMIN.REPORTS.REPLY_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
       }
     });
   }
@@ -269,22 +271,22 @@ export class AvailablereportComponent implements OnInit{
 
   markAsResolved(report: any): void {
     console.log('Mark as resolved:', report);
-    this.toastr.success('Report marked as resolved', 'Success');
+    this.toastr.success(this.translate.instant('ADMIN.REPORTS.RESOLVED'), this.translate.instant('AUTH.SUCCESS'));
   }
 
   assignToTeam(report: any): void {
     console.log('Assign to team:', report);
-    this.toastr.info('Team assignment feature coming soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.REPORTS.TEAM_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   exportReport(report: any): void {
     console.log('Export report:', report);
-    this.toastr.info('Export feature coming soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.REPORTS.EXPORT_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   deleteReport(report: any): void {
     console.log('Delete report:', report);
-    this.toastr.warning('Delete feature requires confirmation', 'Warning');
+    this.toastr.warning(this.translate.instant('ADMIN.REPORTS.DELETE_CONFIRMATION'), this.translate.instant('ADMIN.REPORTS.WARNING'));
   }
 
 }

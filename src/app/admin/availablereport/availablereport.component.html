@@ -5,22 +5,22 @@
       <div class="title-section">
         <h1 class="page-title">
           <mat-icon class="title-icon">report</mat-icon>
-          Reports Management
+          {{ 'ADMIN.REPORTS.MANAGEMENT' | translate }}
         </h1>
-        <p class="page-subtitle">Monitor and manage all submitted reports from the field</p>
+        <p class="page-subtitle">{{ 'ADMIN.REPORTS.MANAGEMENT_INTRO' | translate }}</p>
       </div>
       <div class="header-stats">
         <div class="stat-item">
           <span class="stat-number">{{ dataSource.data.length }}</span>
-          <span class="stat-label">Total Reports</span>
+          <span class="stat-label">{{ 'ADMIN.REPORTS.TOTAL' | translate }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-number">{{ getPendingReportsCount() }}</span>
-          <span class="stat-label">Pending</span>
+          <span class="stat-label">{{ 'ADMIN.REPORTS.PENDING' | translate }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-number">{{ getRecentReportsCount() }}</span>
-          <span class="stat-label">This Week</span>
+          <span class="stat-label">{{ 'ADMIN.REPORTS.THIS_WEEK' | translate }}</span>
         </div>
       </div>
     </div>
@@ -30,38 +30,38 @@
   <mat-card class="controls-card">
     <div class="controls-header">
       <div class="controls-left">
-        <h3 class="controls-title">Filter & Search Reports</h3>
-        <p class="controls-subtitle">Find specific reports by ID, location, or submitter</p>
+        <h3 class="controls-title">{{ 'ADMIN.REPORTS.FILTER_SEARCH' | translate }}</h3>
+        <p class="controls-subtitle">{{ 'ADMIN.REPORTS.FIND_REPORTS' | translate }}</p>
       </div>
       <div class="controls-right">
         <button mat-raised-button color="accent" class="export-btn">
           <mat-icon>download</mat-icon>
-          Export Reports
+          {{ 'ADMIN.REPORTS.EXPORT' | translate }}
         </button>
       </div>
     </div>
 
     <div class="search-controls">
       <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search reports</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search by report ID, space name, or location...">
+        <mat-label>{{ 'ADMIN.REPORTS.SEARCH' | translate }}</mat-label>
+        <input matInput (keyup)="applyFilter($event)" [placeholder]="'ADMIN.REPORTS.SEARCH_PLACEHOLDER' | translate">
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by Status</mat-label>
+        <mat-label>{{ 'ADMIN.REPORTS.FILTER_STATUS' | translate }}</mat-label>
         <mat-select (selectionChange)="filterByStatus($event.value)">
-          <mat-option value="all">All Reports</mat-option>
-          <mat-option value="pending">Pending Only</mat-option>
-          <mat-option value="recent">Recent Reports</mat-option>
+          <mat-option value="all">{{ 'ADMIN.REPORTS.ALL' | translate }}</mat-option>
+          <mat-option value="pending">{{ 'ADMIN.REPORTS.PENDING_ONLY' | translate }}</mat-option>
+          <mat-option value="recent">{{ 'ADMIN.REPORTS.RECENT' | translate }}</mat-option>
         </mat-select>
         <mat-icon matSuffix>filter_list</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by District</mat-label>
+        <mat-label>{{ 'ADMIN.REPORTS.FILTER_DISTRICT' | translate }}</mat-label>
         <mat-select (selectionChange)="filterByDistrict($event.value)">
-          <mat-option value="all">All Districts</mat-option>
+          <mat-option value="all">{{ 'ADMIN.REPORTS.ALL_DISTRICTS' | translate }}</mat-option>
           <mat-option *ngFor="let district of getUniqueDistricts()" [value]="district">
             {{ district }}
           </mat-option>
@@ -75,14 +75,14 @@
   <mat-card class="table-card">
     <div class="table-header">
       <div class="table-info">
-        <h3 class="table-title">Reports Directory</h3>
-        <p class="table-subtitle">{{ dataSource.data.length }} reports found</p>
+        <h3 class="table-title">{{ 'ADMIN.REPORTS.DIRECTORY' | translate }}</h3>
+        <p class="table-subtitle">{{ 'ADMIN.REPORTS.FOUND' | translate:{count: dataSource.data.length} }}</p>
       </div>
       <div class="table-actions">
-        <button mat-icon-button class="refresh-btn" (click)="refreshData()" title="Refresh Data">
+        <button mat-icon-button class="refresh-btn" (click)="refreshData()" [attr.title]="'ADMIN.REPORTS.REFRESH_DATA' | translate">
           <mat-icon>refresh</mat-icon>
         </button>
-        <button mat-icon-button class="view-mode-btn" title="Toggle View Mode">
+        <button mat-icon-button class="view-mode-btn" [attr.title]="'ADMIN.REPORTS.TOGGLE_VIEW' | translate">
           <mat-icon>view_list</mat-icon>
         </button>
       </div>
@@ -111,7 +111,7 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
               <mat-icon>tag</mat-icon>
-              <span>Report ID</span>
+              <span>{{ 'ADMIN.REPORTS.REPORT_ID' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
@@ -127,7 +127,7 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
               <mat-icon>landscape</mat-icon>
-              <span>Open Space</span>
+              <span>{{ 'ADMIN.REPORTS.OPEN_SPACE' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
@@ -143,7 +143,7 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
               <mat-icon>place</mat-icon>
-              <span>Location</span>
+              <span>{{ 'ADMIN.REPORTS.LOCATION' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
@@ -165,7 +165,7 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
               <mat-icon>person</mat-icon>
-              <span>Submitted By</span>
+              <span>{{ 'ADMIN.REPORTS.SUBMITTED_BY' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
@@ -175,7 +175,7 @@
               </div>
               <div class="submitter-info">
                 <div class="primary-text">{{ report.from_user }}</div>
-                <div class="secondary-text">Ward Executive</div>
+                <div class="secondary-text">{{ 'ADMIN.REPORTS.WARD_EXECUTIVE' | translate }}</div>
               </div>
             </div>
           </td>
@@ -186,13 +186,13 @@
           <th mat-header-cell *matHeaderCellDef>
             <div class="header-cell">
               <mat-icon>info</mat-icon>
-              <span>Status</span>
+              <span>{{ 'ADMIN.REPORTS.STATUS' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
             <div class="status-badge pending">
               <mat-icon>schedule</mat-icon>
-              <span>Pending Review</span>
+              <span>{{ 'ADMIN.REPORTS.PENDING_REVIEW' | translate }}</span>
             </div>
           </td>
         </ng-container>
@@ -201,7 +201,7 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>
             <div class="header-cell">
-              <span>Actions</span>
+              <span>{{ 'ADMIN.REPORTS.ACTIONS' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let report">
@@ -209,12 +209,12 @@
               <button mat-button
                       class="action-btn view-btn"
                       (click)="viewReport(report); $event.stopPropagation()">
-                View
+                {{ 'ADMIN.REPORTS.VIEW' | translate }}
               </button>
               <button mat-button
                       class="action-btn view-btn"
                       (click)="confirmReport(report.report_id); $event.stopPropagation()">
-                confirm
+                {{ 'ADMIN.REPORTS.CONFIRM' | translate }}
               </button>
             </div>
           </td>
@@ -231,11 +231,11 @@
       <!-- Empty State -->
       <div *ngIf="dataSource.data.length === 0" class="empty-state">
         <mat-icon class="empty-icon">report</mat-icon>
-        <h3>No Reports Found</h3>
-        <p>No reports match your current search criteria.</p>
+        <h3>{{ 'ADMIN.REPORTS.NONE_FOUND' | translate }}</h3>
+        <p>{{ 'ADMIN.REPORTS.NONE_MATCH' | translate }}</p>
         <button mat-raised-button color="primary" class="refresh-empty-btn" (click)="refreshData()">
           <mat-icon>refresh</mat-icon>
-          Refresh Data
+          {{ 'ADMIN.REPORTS.REFRESH_DATA' | translate }}
         </button>
       </div>
     </div>
