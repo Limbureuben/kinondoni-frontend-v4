@@ -1,7 +1,7 @@
 <main class="auth-page">
   <button class="back-link" type="button" (click)="goBack()">
     <mat-icon>arrow_back</mat-icon>
-    Back to home
+    {{ 'AUTH.BACK_HOME' | translate }}
   </button>
 
   <section class="auth-card" @rotateFade>
@@ -10,65 +10,65 @@
       <div class="visual-overlay"></div>
       <div class="visual-brand">
         <span class="brand-mark"><img src="assets/images/logo.png" alt=""></span>
-        <span><strong>Kinondoni Open Space</strong><small>Municipal services, made simpler</small></span>
+        <span><strong>Kinondoni Open Space</strong><small>{{ 'AUTH.TAGLINE' | translate }}</small></span>
       </div>
       <div class="visual-copy">
-        <span class="eyebrow">Welcome back</span>
-        <h1>Manage your community spaces with ease.</h1>
-        <p>Sign in to submit reports, reserve open spaces, and follow every update from one place.</p>
+        <span class="eyebrow">{{ 'AUTH.WELCOME_BACK' | translate }}</span>
+        <h1>{{ 'AUTH.LOGIN_HERO' | translate }}</h1>
+        <p>{{ 'AUTH.LOGIN_HERO_TEXT' | translate }}</p>
         <div class="feature-row">
-          <span><mat-icon>verified_user</mat-icon> Secure</span>
-          <span><mat-icon>schedule</mat-icon> Available 24/7</span>
+          <span><mat-icon>verified_user</mat-icon> {{ 'AUTH.SECURE' | translate }}</span>
+          <span><mat-icon>schedule</mat-icon> {{ 'AUTH.AVAILABLE' | translate }}</span>
         </div>
       </div>
     </aside>
 
     <div class="form-panel">
       <div class="mobile-brand">
-        <img src="assets/images/logo.png" alt="Kinondoni Municipal Council">
+        <img src="assets/images/logo.png" [alt]="'AUTH.COUNCIL' | translate">
         <strong>Kinondoni Open Space</strong>
       </div>
       <div class="form-heading">
-        <span class="section-kicker">Account access</span>
-        <h2>Sign in to continue</h2>
-        <p>Enter your account details below.</p>
+        <span class="section-kicker">{{ 'AUTH.ACCOUNT_ACCESS' | translate }}</span>
+        <h2>{{ 'AUTH.SIGN_IN_CONTINUE' | translate }}</h2>
+        <p>{{ 'AUTH.ENTER_DETAILS' | translate }}</p>
       </div>
 
       <form [formGroup]="LoginForm" (ngSubmit)="OnSubmit()" novalidate>
         <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-          <mat-label>Username</mat-label>
-          <input matInput formControlName="username" placeholder="Enter your username" autocomplete="username">
+          <mat-label>{{ 'AUTH.USERNAME' | translate }}</mat-label>
+          <input matInput formControlName="username" [placeholder]="'AUTH.ENTER_USERNAME' | translate" autocomplete="username">
           <mat-error *ngIf="LoginForm.get('username')?.touched && LoginForm.get('username')?.hasError('required')">
-            Username is required
+            {{ 'AUTH.USERNAME_REQUIRED' | translate }}
           </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-          <mat-label>Password</mat-label>
+          <mat-label>{{ 'AUTH.PASSWORD' | translate }}</mat-label>
           <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
-            placeholder="Enter your password" autocomplete="current-password">
+            [placeholder]="'AUTH.ENTER_PASSWORD' | translate" autocomplete="current-password">
           <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
-            [attr.aria-label]="hide ? 'Show password' : 'Hide password'">
+            [attr.aria-label]="(hide ? 'AUTH.SHOW_PASSWORD' : 'AUTH.HIDE_PASSWORD') | translate">
             <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           <mat-error *ngIf="LoginForm.get('password')?.touched && LoginForm.get('password')?.hasError('required')">
-            Password is required
+            {{ 'AUTH.PASSWORD_REQUIRED' | translate }}
           </mat-error>
         </mat-form-field>
 
         <div class="form-options">
           <span></span>
-          <button class="text-link" type="button" (click)="NavigateToReset()">Forgot password?</button>
+          <button class="text-link" type="button" (click)="NavigateToReset()">{{ 'AUTH.FORGOT_PASSWORD' | translate }}</button>
         </div>
 
         <button class="submit-btn" type="submit">
-          Sign in
+          {{ 'AUTH.SIGN_IN' | translate }}
           <mat-icon>arrow_forward</mat-icon>
         </button>
       </form>
 
-      <p class="switch-auth">New to the platform? <a routerLink="/register">Create an account</a></p>
-      <p class="secure-note"><mat-icon>lock</mat-icon> Your information is protected and private.</p>
+      <p class="switch-auth">{{ 'AUTH.NEW_PLATFORM' | translate }} <a routerLink="/register">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</a></p>
+      <p class="secure-note"><mat-icon>lock</mat-icon> {{ 'AUTH.PRIVATE' | translate }}</p>
     </div>
   </section>
 </main>

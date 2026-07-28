@@ -1,7 +1,7 @@
 <main class="auth-page">
   <button class="back-link" type="button" (click)="goBack()">
     <mat-icon>arrow_back</mat-icon>
-    Back to home
+    {{ 'AUTH.BACK_HOME' | translate }}
   </button>
 
   <section *ngIf="showForm" class="auth-card" @rotateFade>
@@ -10,78 +10,78 @@
       <div class="visual-overlay"></div>
       <div class="visual-brand">
         <span class="brand-mark"><img src="assets/images/logo.png" alt=""></span>
-        <span><strong>Kinondoni Open Space</strong><small>Municipal services, made simpler</small></span>
+        <span><strong>Kinondoni Open Space</strong><small>{{ 'AUTH.TAGLINE' | translate }}</small></span>
       </div>
       <div class="visual-copy">
-        <span class="eyebrow">Join the community</span>
-        <h1>Help shape cleaner, safer public spaces.</h1>
-        <p>Create your account to reserve locations, report issues, and stay connected with your municipality.</p>
+        <span class="eyebrow">{{ 'AUTH.JOIN_COMMUNITY' | translate }}</span>
+        <h1>{{ 'AUTH.REGISTER_HERO' | translate }}</h1>
+        <p>{{ 'AUTH.REGISTER_HERO_TEXT' | translate }}</p>
         <ul>
-          <li><mat-icon>check_circle</mat-icon> Track all your reports</li>
-          <li><mat-icon>check_circle</mat-icon> Manage space reservations</li>
-          <li><mat-icon>check_circle</mat-icon> Receive progress updates</li>
+          <li><mat-icon>check_circle</mat-icon> {{ 'AUTH.TRACK_REPORTS' | translate }}</li>
+          <li><mat-icon>check_circle</mat-icon> {{ 'AUTH.MANAGE_RESERVATIONS' | translate }}</li>
+          <li><mat-icon>check_circle</mat-icon> {{ 'AUTH.RECEIVE_UPDATES' | translate }}</li>
         </ul>
       </div>
     </aside>
 
     <div class="form-panel">
       <div class="mobile-brand">
-        <img src="assets/images/logo.png" alt="Kinondoni Municipal Council">
+        <img src="assets/images/logo.png" [alt]="'AUTH.COUNCIL' | translate">
         <strong>Kinondoni Open Space</strong>
       </div>
       <div class="form-heading">
-        <span class="section-kicker">Get started</span>
-        <h2>Create your account</h2>
-        <p>It only takes a minute to join the platform.</p>
+        <span class="section-kicker">{{ 'AUTH.GET_STARTED' | translate }}</span>
+        <h2>{{ 'AUTH.CREATE_YOUR_ACCOUNT' | translate }}</h2>
+        <p>{{ 'AUTH.ONE_MINUTE' | translate }}</p>
       </div>
 
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
         <div class="form-row">
           <mat-form-field appearance="outline" floatLabel="always">
-            <mat-label>Username</mat-label>
-            <input matInput formControlName="username" placeholder="Choose a username" autocomplete="username">
+            <mat-label>{{ 'AUTH.USERNAME' | translate }}</mat-label>
+            <input matInput formControlName="username" [placeholder]="'AUTH.CHOOSE_USERNAME' | translate" autocomplete="username">
             <mat-error *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
-              Username is required
+              {{ 'AUTH.USERNAME_REQUIRED' | translate }}
             </mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" floatLabel="always">
-            <mat-label>Email address</mat-label>
+            <mat-label>{{ 'AUTH.EMAIL' | translate }}</mat-label>
             <input matInput formControlName="email" placeholder="you@example.com" type="email" autocomplete="email">
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-          <mat-label>Password</mat-label>
+          <mat-label>{{ 'AUTH.PASSWORD' | translate }}</mat-label>
           <input matInput [type]="hide ? 'password' : 'text'" formControlName="password"
-            placeholder="Create a strong password" autocomplete="new-password">
+            [placeholder]="'AUTH.STRONG_PASSWORD' | translate" autocomplete="new-password">
           <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
-            [attr.aria-label]="hide ? 'Show passwords' : 'Hide passwords'">
+            [attr.aria-label]="(hide ? 'AUTH.SHOW_PASSWORDS' : 'AUTH.HIDE_PASSWORDS') | translate">
             <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           <mat-error *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">
-            Use 8+ characters with uppercase, lowercase, number and symbol
+            {{ 'AUTH.PASSWORD_RULE' | translate }}
           </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-          <mat-label>Confirm password</mat-label>
+          <mat-label>{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</mat-label>
           <input matInput [type]="hide ? 'password' : 'text'" formControlName="passwordConfirm"
-            placeholder="Enter the password again" autocomplete="new-password">
+            [placeholder]="'AUTH.REPEAT_PASSWORD' | translate" autocomplete="new-password">
           <mat-error *ngIf="registerForm.get('passwordConfirm')?.touched && registerForm.hasError('passwordMismatch')">
-            Passwords do not match
+            {{ 'AUTH.PASSWORD_MISMATCH' | translate }}
           </mat-error>
         </mat-form-field>
 
-        <p class="terms">By creating an account, you agree to use this municipal platform responsibly.</p>
+        <p class="terms">{{ 'AUTH.TERMS' | translate }}</p>
         <button class="submit-btn" type="submit">
-          Create account
+          {{ 'AUTH.CREATE_ACCOUNT' | translate }}
           <mat-icon>arrow_forward</mat-icon>
         </button>
       </form>
 
-      <p class="switch-auth">Already have an account? <a routerLink="/login">Sign in</a></p>
-      <p class="secure-note"><mat-icon>lock</mat-icon> Your information is protected and private.</p>
+      <p class="switch-auth">{{ 'AUTH.ALREADY_ACCOUNT' | translate }} <a routerLink="/login">{{ 'AUTH.SIGN_IN' | translate }}</a></p>
+      <p class="secure-note"><mat-icon>lock</mat-icon> {{ 'AUTH.PRIVATE' | translate }}</p>
     </div>
   </section>
 </main>

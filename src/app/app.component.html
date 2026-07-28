@@ -1,17 +1,25 @@
-<!-- Hidden Google Translate element -->
-<!-- <div id="google_translate_element" style="display: none;"></div> -->
-
-<!-- Language Switcher Icon and Dropdown -->
-<!-- <div class="language-switcher" style="position: fixed; top: 10px; right: 20px; z-index: 1000;">
-  <button (click)="toggleDropdown()" class="lang-button" aria-label="Select Language">
+<div class="language-switcher" *ngIf="!isHomePage">
+  <button
+    type="button"
+    class="lang-button"
+    aria-label="Change language"
+    (click)="toggleLanguageMenu()"
+    [attr.aria-expanded]="showLanguageMenu">
     <mat-icon>language</mat-icon>
+    <span>{{ currentLanguage === 'sw' ? 'SW' : 'EN' }}</span>
+    <mat-icon class="chevron">expand_more</mat-icon>
   </button>
 
-  <div class="lang-dropdown" *ngIf="showDropdown" style="background: white; border: 1px solid #ccc; padding: 5px; margin-top: 5px;">
-    <button (click)="translatePage('en')">English</button>
-    <button (click)="translatePage('sw')">Swahili</button>
+  <div class="lang-dropdown" *ngIf="showLanguageMenu">
+    <button type="button" (click)="changeLanguage('en')" [class.active]="currentLanguage === 'en'">
+      <img src="assets/images/flags/en.svg" alt="">
+      <span>English</span>
+    </button>
+    <button type="button" (click)="changeLanguage('sw')" [class.active]="currentLanguage === 'sw'">
+      <img src="assets/images/flags/sw.svg" alt="">
+      <span>Kiswahili</span>
+    </button>
   </div>
-</div> -->
+</div>
 
-<!-- Main Router View -->
 <router-outlet></router-outlet>

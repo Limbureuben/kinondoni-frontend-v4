@@ -39,6 +39,7 @@ import { PasswordResetComponent } from './password-reset/password-reset.componen
 import { MyReportComponent } from './my-report/my-report.component';
 import { UserNotificationsComponent } from './user-notifications/user-notifications.component';
 import { NotificationComponent } from './notification/notification.component';
+import { TranslateModule } from '@ngx-translate/core';
 
 @NgModule({
   declarations: [
@@ -84,6 +85,7 @@ import { NotificationComponent } from './notification/notification.component';
     MatPaginatorModule,
     MatTableModule,
     MatSortModule,
+    TranslateModule,
   ],
   exports: [
     MapDisplayComponent,

@@ -1,17 +1,17 @@
 <div class="landing-shell">
   <header class="site-header">
-    <a class="brand" routerLink="/user-home" aria-label="Kinondoni Open Space home">
+    <a class="brand" routerLink="/user-home" [attr.aria-label]="'HOME.HOME_ARIA' | translate">
       <span class="brand-mark">
-        <img src="assets/images/logo.png" alt="Kinondoni Municipal Council emblem">
+        <img src="assets/images/logo.png" [alt]="'HOME.LOGO_ALT' | translate">
       </span>
       <span class="brand-copy">
         <strong>Kinondoni Open Space</strong>
-        <small>Municipal services, made simpler</small>
+        <small>{{ 'HOME.TAGLINE' | translate }}</small>
       </span>
     </a>
 
-    <nav class="header-actions" aria-label="Page controls">
-      <button mat-button [matMenuTriggerFor]="langMenu" class="control-btn" aria-label="Change language">
+    <nav class="header-actions" [attr.aria-label]="'HOME.PAGE_CONTROLS' | translate">
+      <button mat-button [matMenuTriggerFor]="langMenu" class="control-btn" [attr.aria-label]="'HOME.CHANGE_LANGUAGE' | translate">
         <mat-icon>language</mat-icon>
         <span>{{ currentLanguage === 'sw' ? 'Kiswahili' : 'English' }}</span>
         <mat-icon class="chevron">expand_more</mat-icon>
@@ -23,13 +23,13 @@
       </mat-menu>
 
       <button class="icon-btn" type="button" (click)="toggleTheme()"
-        [attr.aria-label]="isDarkTheme ? 'Use light theme' : 'Use dark theme'">
+        [attr.aria-label]="(isDarkTheme ? 'HOME.USE_LIGHT' : 'HOME.USE_DARK') | translate">
         <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
 
       <button class="login-btn" type="button" (click)="navigateToLogin()">
         <mat-icon>login</mat-icon>
-        <span>Sign in</span>
+        <span>{{ 'HOME.SIGN_IN' | translate }}</span>
       </button>
     </nav>
   </header>
@@ -42,27 +42,24 @@
       <div class="hero-content">
         <div class="eyebrow">
           <span class="status-dot"></span>
-          Official Kinondoni Municipal platform
+          {{ 'HOME.OFFICIAL_PLATFORM' | translate }}
         </div>
-        <h1>Our open spaces.<br><span>Better managed together.</span></h1>
-        <p class="hero-text">
-          Discover public spaces, submit community reports, and reserve suitable
-          locations for your next activity—all from one trusted platform.
-        </p>
+        <h1>{{ 'HOME.HERO_TITLE' | translate }}<br><span>{{ 'HOME.HERO_ACCENT' | translate }}</span></h1>
+        <p class="hero-text">{{ 'HOME.HERO_TEXT' | translate }}</p>
         <div class="hero-actions">
           <button class="primary-cta" type="button" (click)="openPopup()">
-            Explore open spaces
+            {{ 'HOME.EXPLORE' | translate }}
             <mat-icon>arrow_forward</mat-icon>
           </button>
           <button class="secondary-cta" type="button" (click)="openReportHistoryDialog()">
             <mat-icon>history</mat-icon>
-            Track a report
+            {{ 'HOME.TRACK_REPORT' | translate }}
           </button>
         </div>
         <div class="trust-row">
-          <span><mat-icon>verified_user</mat-icon> Secure service</span>
-          <span><mat-icon>schedule</mat-icon> Available 24/7</span>
-          <span><mat-icon>devices</mat-icon> Mobile friendly</span>
+          <span><mat-icon>verified_user</mat-icon> {{ 'HOME.SECURE' | translate }}</span>
+          <span><mat-icon>schedule</mat-icon> {{ 'HOME.AVAILABLE' | translate }}</span>
+          <span><mat-icon>devices</mat-icon> {{ 'HOME.MOBILE' | translate }}</span>
         </div>
       </div>
 
@@ -71,11 +68,11 @@
           <img src="assets/images/environment.jpeg" alt="">
           <div class="floating-card location-card">
             <span class="floating-icon"><mat-icon>location_on</mat-icon></span>
-            <span><small>Explore nearby</small><strong>Open spaces</strong></span>
+            <span><small>{{ 'HOME.EXPLORE_NEARBY' | translate }}</small><strong>{{ 'HOME.OPEN_SPACES' | translate }}</strong></span>
           </div>
           <div class="floating-card community-card">
             <span class="avatars">KM</span>
-            <span><strong>Community powered</strong><small>Your voice improves Kinondoni</small></span>
+            <span><strong>{{ 'HOME.COMMUNITY_POWERED' | translate }}</strong><small>{{ 'HOME.YOUR_VOICE' | translate }}</small></span>
           </div>
         </div>
       </div>
@@ -84,19 +81,19 @@
     <section class="services" aria-labelledby="services-title">
       <div class="section-heading">
         <div>
-          <span class="section-kicker">What would you like to do?</span>
-          <h2 id="services-title">Municipal services at your fingertips</h2>
+          <span class="section-kicker">{{ 'HOME.WHAT_TO_DO' | translate }}</span>
+          <h2 id="services-title">{{ 'HOME.SERVICES_TITLE' | translate }}</h2>
         </div>
-        <p>Choose a service and get started in just a few simple steps.</p>
+        <p>{{ 'HOME.SERVICES_TEXT' | translate }}</p>
       </div>
 
       <div class="service-grid">
         <button class="service-card featured" type="button" (click)="openPopup()">
           <span class="card-icon"><mat-icon>map</mat-icon></span>
           <span class="card-copy">
-            <span class="card-label">Most popular</span>
-            <strong>Discover & reserve</strong>
-            <small>Find an open space and reserve it for an event or community activity.</small>
+            <span class="card-label">{{ 'HOME.MOST_POPULAR' | translate }}</span>
+            <strong>{{ 'HOME.DISCOVER_RESERVE' | translate }}</strong>
+            <small>{{ 'HOME.DISCOVER_TEXT' | translate }}</small>
           </span>
           <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
         </button>
@@ -104,8 +101,8 @@
         <button class="service-card" type="button" (click)="openPopup()">
           <span class="card-icon report"><mat-icon>campaign</mat-icon></span>
           <span class="card-copy">
-            <strong>Report an issue</strong>
-            <small>Help protect public spaces by reporting damage or unusual activity.</small>
+            <strong>{{ 'HOME.REPORT_ISSUE' | translate }}</strong>
+            <small>{{ 'HOME.REPORT_TEXT' | translate }}</small>
           </span>
           <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
         </button>
@@ -113,8 +110,8 @@
         <button class="service-card" type="button" (click)="openReportHistoryDialog()">
           <span class="card-icon history"><mat-icon>manage_search</mat-icon></span>
           <span class="card-copy">
-            <strong>Check report status</strong>
-            <small>View updates and follow the progress of a report you submitted.</small>
+            <strong>{{ 'HOME.CHECK_STATUS' | translate }}</strong>
+            <small>{{ 'HOME.CHECK_TEXT' | translate }}</small>
           </span>
           <span class="card-arrow"><mat-icon>arrow_forward</mat-icon></span>
         </button>
@@ -123,22 +120,22 @@
 
     <section class="process" aria-labelledby="process-title">
       <div class="process-intro">
-        <span class="section-kicker">Simple by design</span>
-        <h2 id="process-title">Get it done in three steps</h2>
-        <p>No paperwork or long queues. Access the service you need from wherever you are.</p>
+        <span class="section-kicker">{{ 'HOME.SIMPLE_DESIGN' | translate }}</span>
+        <h2 id="process-title">{{ 'HOME.THREE_STEPS' | translate }}</h2>
+        <p>{{ 'HOME.NO_PAPERWORK' | translate }}</p>
       </div>
       <ol class="steps">
         <li>
           <span class="step-number">01</span>
-          <div><strong>Choose a service</strong><p>Select whether you want to explore, report, or track.</p></div>
+          <div><strong>{{ 'HOME.CHOOSE_SERVICE' | translate }}</strong><p>{{ 'HOME.CHOOSE_SERVICE_TEXT' | translate }}</p></div>
         </li>
         <li>
           <span class="step-number">02</span>
-          <div><strong>Share the details</strong><p>Tell us what you need using the guided online form.</p></div>
+          <div><strong>{{ 'HOME.SHARE_DETAILS' | translate }}</strong><p>{{ 'HOME.SHARE_DETAILS_TEXT' | translate }}</p></div>
         </li>
         <li>
           <span class="step-number">03</span>
-          <div><strong>Stay informed</strong><p>Receive updates as your request moves forward.</p></div>
+          <div><strong>{{ 'HOME.STAY_INFORMED' | translate }}</strong><p>{{ 'HOME.STAY_INFORMED_TEXT' | translate }}</p></div>
         </li>
       </ol>
     </section>
@@ -147,39 +144,39 @@
   <footer class="site-footer">
     <div class="footer-brand">
       <img src="assets/images/logo.png" alt="">
-      <span><strong>Kinondoni Municipal Council</strong><small>Open Space Management System</small></span>
+      <span><strong>{{ 'HOME.COUNCIL' | translate }}</strong><small>{{ 'HOME.SYSTEM_NAME' | translate }}</small></span>
     </div>
-    <p>&copy; 2026 Kinondoni Municipal Council. All rights reserved.</p>
+    <p>{{ 'HOME.COPYRIGHT' | translate }}</p>
   </footer>
 </div>
 
 <div class="popup-overlay" *ngIf="showPopup" (click)="closePopup()">
   <section class="popup-card" role="dialog" aria-modal="true" aria-labelledby="access-title"
     (click)="$event.stopPropagation()">
-    <button class="close-btn" type="button" (click)="closePopup()" aria-label="Close dialog">
+    <button class="close-btn" type="button" (click)="closePopup()" [attr.aria-label]="'HOME.CLOSE_DIALOG' | translate">
       <mat-icon>close</mat-icon>
     </button>
     <span class="modal-icon"><mat-icon>explore</mat-icon></span>
-    <span class="section-kicker">Choose how to continue</span>
-    <h2 id="access-title">Welcome to Kinondoni Open Space</h2>
-    <p>Sign in to save and track your activity, or continue quickly as a guest.</p>
+    <span class="section-kicker">{{ 'HOME.CHOOSE_CONTINUE' | translate }}</span>
+    <h2 id="access-title">{{ 'HOME.WELCOME' | translate }}</h2>
+    <p>{{ 'HOME.WELCOME_TEXT' | translate }}</p>
     <div class="popup-buttons">
       <button class="popup-btn primary" type="button" (click)="navigateToLogin()">
         <mat-icon>login</mat-icon>
-        Sign in to your account
+        {{ 'HOME.SIGN_IN_ACCOUNT' | translate }}
       </button>
       <button class="popup-btn secondary" type="button" (click)="continueAsAnonymous()">
         <mat-icon>person_outline</mat-icon>
-        Continue as Guest User
+        {{ 'HOME.CONTINUE_GUEST' | translate }}
         <mat-icon>arrow_forward</mat-icon>
       </button>
     </div>
-    <small class="privacy-note"><mat-icon>lock</mat-icon> Your information is kept secure and private.</small>
+    <small class="privacy-note"><mat-icon>lock</mat-icon> {{ 'HOME.PRIVACY' | translate }}</small>
   </section>
 </div>
 
 <div class="history-popup-overlay" *ngIf="showHistoryPopup" (click)="closeReportHistoryPopup()">
-  <div class="history-popup-shell" role="dialog" aria-modal="true" aria-label="Check report status"
+  <div class="history-popup-shell" role="dialog" aria-modal="true" [attr.aria-label]="'HOME.CHECK_STATUS' | translate"
     (click)="$event.stopPropagation()">
     <app-view-history (closed)="closeReportHistoryPopup()"></app-view-history>
   </div>
@@ -187,4 +184,3 @@
 
 <div #chatbotContainer class="elfsight-app-dfc68b9e-bb1a-4060-a57a-bf22802f801e"
   data-elfsight-app-lazy style="display: none;"></div>
-<div id="google_translate_element" style="display:none;"></div>

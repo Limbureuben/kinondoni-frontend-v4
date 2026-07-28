@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AuthService, RegisterData } from '../../service/auth.service';
 import { ToastrService } from 'ngx-toastr';
 import { animate, state, style, transition, trigger } from '@angular/animations';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-register',
@@ -42,6 +43,7 @@ export class RegisterComponent implements OnInit {
     private router: Router,
     private authservice: AuthService,
     private toastr: ToastrService,
+    private translate: TranslateService,
     private zone: NgZone
   ) {
     this.registerForm = this.fb.group({
@@ -88,7 +90,11 @@ export class RegisterComponent implements OnInit {
   onSubmit() {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
-      this.toastr.error('Enter valid values', 'Validation Error', { positionClass: 'toast-top-right' });
+      this.toastr.error(
+        this.translate.instant('AUTH.VALID_VALUES'),
+        this.translate.instant('AUTH.VALIDATION_ERROR'),
+        { positionClass: 'toast-top-right' }
+      );
       return;
     }
 
@@ -109,7 +115,11 @@ export class RegisterComponent implements OnInit {
         console.log("Full GraphQL Response:", JSON.stringify(result, null, 2));
 
         if (!result.data?.registerUser?.output) {
-          this.toastr.error('Unexpected response from server', 'Error', { positionClass: 'toast-top-right', progressBar: true, timeOut: 1000 });
+          this.toastr.error(
+            this.translate.instant('AUTH.UNEXPECTED_RESPONSE'),
+            this.translate.instant('AUTH.ERROR'),
+            { positionClass: 'toast-top-right', progressBar: true, timeOut: 1000 }
+          );
           return;
         }
 
@@ -117,7 +127,7 @@ export class RegisterComponent implements OnInit {
         const user = response?.user;
 
         if (response.success) {
-          this.toastr.success(response.message, 'Success', { positionClass: 'toast-top-right', progressBar: true, timeOut: 1000 });
+          this.toastr.success(response.message, this.translate.instant('AUTH.SUCCESS'), { positionClass: 'toast-top-right', progressBar: true, timeOut: 1000 });
           if (sessionId) {
             console.log("Removing sessionId...");
             localStorage.removeItem('sessionId');
@@ -141,11 +151,11 @@ export class RegisterComponent implements OnInit {
           });
 
         } else {
-          this.toastr.error(response.message || 'Registration failed', 'Error');
+          this.toastr.error(response.message || this.translate.instant('AUTH.REGISTRATION_FAILED'), this.translate.instant('AUTH.ERROR'));
         }
       },
       error: (err) => {
-        this.toastr.error('Something went wrong. Please try again.', 'Error');
+        this.toastr.error(this.translate.instant('AUTH.SOMETHING_WRONG'), this.translate.instant('AUTH.ERROR'));
       }
     });
   }

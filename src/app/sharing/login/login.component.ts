@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { LanguageService } from '../../service/language.service';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Auth, signInWithPopup, GoogleAuthProvider } from '@angular/fire/auth';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-login',
@@ -37,6 +38,7 @@ export class LoginComponent implements OnInit{
     private authservice: AuthService,
     private toastr: ToastrService,
     private languageService: LanguageService,
+    private translate: TranslateService,
     private injector: Injector,
   ) {}
 
@@ -76,7 +78,11 @@ OnSubmit() {
       const response = result.data.loginUser;
 
       if (response.success) {
-        this.toastr.success('Login successful', 'Success', {positionClass: 'toast-top-right', progressBar: true, timeOut: 2000});
+        this.toastr.success(
+          this.translate.instant('AUTH.LOGIN_SUCCESS'),
+          this.translate.instant('AUTH.SUCCESS'),
+          {positionClass: 'toast-top-right', progressBar: true, timeOut: 2000}
+        );
 
 
         localStorage.setItem('token', response.user.token);
@@ -100,13 +106,13 @@ OnSubmit() {
           this.router.navigate(['/homepage']);
         }
       } else {
-          this.toastr.error(response.message || 'Login failed', 'Error', {
+          this.toastr.error(response.message || this.translate.instant('AUTH.LOGIN_FAILED'), this.translate.instant('AUTH.ERROR'), {
             positionClass: 'toast-top-right', progressBar: true, timeOut: 1000
           });
         }
     },
     error: (err) => {
-        this.toastr.error('Something went wrong. Please try again.', 'Error', {
+        this.toastr.error(this.translate.instant('AUTH.SOMETHING_WRONG'), this.translate.instant('AUTH.ERROR'), {
           positionClass: 'toast-top-right', progressBar: true, timeOut: 1000
         });
       }
