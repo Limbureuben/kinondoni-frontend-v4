@@ -5,26 +5,26 @@
       <div class="title-section">
         <h1 class="page-title">
           <mat-icon class="title-icon">supervisor_account</mat-icon>
-          Ward Executive Management
+          {{ 'ADMIN.EXEC.MANAGEMENT' | translate }}
         </h1>
-        <p class="page-subtitle">Manage ward executives, their permissions, and communication</p>
+        <p class="page-subtitle">{{ 'ADMIN.EXEC.INTRO' | translate }}</p>
       </div>
       <div class="header-stats">
         <div class="stat-item">
           <span class="stat-number">{{ dataSource.data.length }}</span>
-          <span class="stat-label">Total Executives</span>
+          <span class="stat-label">{{ 'ADMIN.EXEC.TOTAL' | translate }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-number">{{ getActiveExecutivesCount() }}</span>
-          <span class="stat-label">Active</span>
+          <span class="stat-label">{{ 'ADMIN.SPACES.ACTIVE' | translate }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-number">{{ getInactiveExecutivesCount() }}</span>
-          <span class="stat-label">Inactive</span>
+          <span class="stat-label">{{ 'ADMIN.SPACES.INACTIVE' | translate }}</span>
         </div>
         <div class="stat-item">
           <span class="stat-number">{{ getUniqueWardsCount() }}</span>
-          <span class="stat-label">Wards</span>
+          <span class="stat-label">{{ 'ADMIN.NAV.WARDS' | translate }}</span>
         </div>
       </div>
     </div>
@@ -34,42 +34,42 @@
   <mat-card class="controls-card">
     <div class="controls-header">
       <div class="controls-left">
-        <h3 class="controls-title">Executive Management Tools</h3>
-        <p class="controls-subtitle">Register new executives and manage communications</p>
+        <h3 class="controls-title">{{ 'ADMIN.EXEC.TOOLS' | translate }}</h3>
+        <p class="controls-subtitle">{{ 'ADMIN.EXEC.TOOLS_TEXT' | translate }}</p>
       </div>
       <div class="controls-right">
         <button mat-raised-button color="accent" class="notification-btn" (click)="sendNotificationToAllAdmins()">
           <mat-icon>notifications_active</mat-icon>
-          Notify All Executives
+          {{ 'ADMIN.EXEC.NOTIFY_ALL' | translate }}
         </button>
         <button mat-raised-button color="primary" class="add-btn" (click)="openRegisterForm()">
           <mat-icon>add</mat-icon>
-          Register New Executive
+          {{ 'ADMIN.EXEC.REGISTER_NEW' | translate }}
         </button>
       </div>
     </div>
 
     <div class="search-controls">
       <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Search ward executives</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search by name, email, or ward...">
+        <mat-label>{{ 'ADMIN.EXEC.SEARCH' | translate }}</mat-label>
+        <input matInput (keyup)="applyFilter($event)" [placeholder]="'ADMIN.EXEC.SEARCH_PLACEHOLDER' | translate">
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by Status</mat-label>
+        <mat-label>{{ 'ADMIN.REPORTS.FILTER_STATUS' | translate }}</mat-label>
         <mat-select (selectionChange)="filterByStatus($event.value)">
-          <mat-option value="all">All Executives</mat-option>
-          <mat-option value="active">Active Only</mat-option>
-          <mat-option value="inactive">Inactive Only</mat-option>
+          <mat-option value="all">{{ 'ADMIN.EXEC.ALL' | translate }}</mat-option>
+          <mat-option value="active">{{ 'ADMIN.SPACES.ACTIVE_ONLY' | translate }}</mat-option>
+          <mat-option value="inactive">{{ 'ADMIN.SPACES.INACTIVE_ONLY' | translate }}</mat-option>
         </mat-select>
         <mat-icon matSuffix>filter_list</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Filter by Ward</mat-label>
+        <mat-label>{{ 'ADMIN.EXEC.FILTER_WARD' | translate }}</mat-label>
         <mat-select (selectionChange)="filterByWard($event.value)">
-          <mat-option value="all">All Wards</mat-option>
+          <mat-option value="all">{{ 'ADMIN.EXEC.ALL_WARDS' | translate }}</mat-option>
           <mat-option *ngFor="let ward of getUniqueWards()" [value]="ward">
             {{ ward }}
           </mat-option>
@@ -83,17 +83,17 @@
   <mat-card class="table-card">
     <div class="table-header">
       <div class="table-info">
-        <h3 class="table-title">Ward Executives Directory</h3>
-        <p class="table-subtitle">{{ dataSource.data.length }} ward executives registered</p>
+        <h3 class="table-title">{{ 'ADMIN.EXEC.DIRECTORY' | translate }}</h3>
+        <p class="table-subtitle">{{ 'ADMIN.EXEC.REGISTERED' | translate:{count:dataSource.data.length} }}</p>
       </div>
       <div class="table-actions">
-        <button mat-icon-button class="refresh-btn" (click)="refreshData()" title="Refresh Data">
+        <button mat-icon-button class="refresh-btn" (click)="refreshData()" [attr.title]="'ADMIN.REPORTS.REFRESH_DATA' | translate">
           <mat-icon>refresh</mat-icon>
         </button>
-        <button mat-icon-button class="export-btn" title="Export Executives">
+        <button mat-icon-button class="export-btn" [attr.title]="'ADMIN.EXEC.EXPORT' | translate">
           <mat-icon>download</mat-icon>
         </button>
-        <button mat-icon-button class="settings-btn" title="Executive Settings">
+        <button mat-icon-button class="settings-btn" [attr.title]="'ADMIN.EXEC.SETTINGS' | translate">
           <mat-icon>settings</mat-icon>
         </button>
       </div>
@@ -106,7 +106,7 @@
         <ng-container matColumnDef="ward">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
-              <span>Ward</span>
+              <span>{{ 'ADMIN.MAP.WARD' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let user">
@@ -122,7 +122,7 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
-              <span>Executive Name</span>
+              <span>{{ 'ADMIN.EXEC.NAME' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let user">
@@ -138,7 +138,7 @@
         <ng-container matColumnDef="email">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             <div class="header-cell">
-              <span>Email Address</span>
+              <span>{{ 'AUTH.EMAIL' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let user">
@@ -154,7 +154,7 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>
             <div class="header-cell">
-              <span>Status</span>
+              <span>{{ 'ADMIN.REPORTS.STATUS' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let user">
@@ -168,7 +168,7 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>
             <div class="header-cell">
-              <span>Actions</span>
+              <span>{{ 'ADMIN.REPORTS.ACTIONS' | translate }}</span>
             </div>
           </th>
           <td mat-cell *matCellDef="let user">
@@ -186,7 +186,7 @@
               <button mat-icon-button
                       class="action-btn notify-btn"
                       (click)="sendNotificationToUser(user); $event.stopPropagation()"
-                      title="Send Notification">
+                      [attr.title]="'ADMIN.EXEC.SEND_NOTIFICATION' | translate">
                 <mat-icon>notifications</mat-icon>
               </button>
 
@@ -194,7 +194,7 @@
               <button mat-icon-button
                       class="action-btn more-btn"
                       [matMenuTriggerFor]="executiveMenu"
-                      title="More Options">
+                      [attr.title]="'ADMIN.EXEC.MORE_OPTIONS' | translate">
                 <mat-icon>more_vert</mat-icon>
               </button>
 
@@ -202,20 +202,20 @@
               <mat-menu #executiveMenu="matMenu">
                 <button mat-menu-item (click)="resetPassword(user)">
                   <mat-icon>lock_reset</mat-icon>
-                  <span>Reset Password</span>
+                  <span>{{ 'ADMIN.EXEC.RESET_PASSWORD' | translate }}</span>
                 </button>
                 <button mat-menu-item (click)="viewActivity(user)">
                   <mat-icon>timeline</mat-icon>
-                  <span>View Activity</span>
+                  <span>{{ 'ADMIN.EXEC.VIEW_ACTIVITY' | translate }}</span>
                 </button>
                 <button mat-menu-item (click)="changePermissions(user)">
                   <mat-icon>security</mat-icon>
-                  <span>Permissions</span>
+                  <span>{{ 'ADMIN.EXEC.PERMISSIONS' | translate }}</span>
                 </button>
                 <mat-divider></mat-divider>
                 <button mat-menu-item (click)="deleteExecutive(user)" class="delete-action">
                   <mat-icon>delete</mat-icon>
-                  <span>Remove Executive</span>
+                  <span>{{ 'ADMIN.EXEC.REMOVE' | translate }}</span>
                 </button>
               </mat-menu>
             </div>
@@ -227,17 +227,17 @@
             class="table-row"
             (click)="viewExecutiveProfile(row)"
             @rowAnimation
-            title="Click to view executive profile"></tr>
+            [attr.title]="'ADMIN.EXEC.CLICK_PROFILE' | translate"></tr>
       </table>
 
       <!-- Empty State -->
       <div *ngIf="dataSource.data.length === 0" class="empty-state">
         <mat-icon class="empty-icon">supervisor_account</mat-icon>
-        <h3>No Ward Executives Found</h3>
-        <p>No ward executives match your current search criteria.</p>
+        <h3>{{ 'ADMIN.EXEC.NONE_FOUND' | translate }}</h3>
+        <p>{{ 'ADMIN.EXEC.NONE_MATCH' | translate }}</p>
         <button mat-raised-button color="primary" class="add-first-btn" (click)="openRegisterForm()">
           <mat-icon>add</mat-icon>
-          Register First Executive
+          {{ 'ADMIN.EXEC.REGISTER_FIRST' | translate }}
         </button>
       </div>
     </div>

@@ -1,14 +1,14 @@
 <section class="wards-page">
   <header class="page-header">
     <div class="header-copy">
-      <span class="eyebrow">Location management</span>
-      <h1>Wards & Streets</h1>
-      <p>Organize the wards and streets available across Kinondoni Municipality.</p>
+      <span class="eyebrow">{{ 'ADMIN.WARDS.LOCATION_MANAGEMENT' | translate }}</span>
+      <h1>{{ 'ADMIN.WARDS.TITLE' | translate }}</h1>
+      <p>{{ 'ADMIN.WARDS.INTRO' | translate }}</p>
     </div>
 
     <button mat-flat-button type="button" class="add-ward-button" (click)="openWardDialog()">
       <mat-icon>add</mat-icon>
-      Add New Ward
+      {{ 'ADMIN.WARDS.ADD_NEW' | translate }}
     </button>
   </header>
 
@@ -17,7 +17,7 @@
       <span class="summary-icon"><mat-icon>location_city</mat-icon></span>
       <div>
         <strong>{{ totalWards }}</strong>
-        <span>Registered wards</span>
+        <span>{{ 'ADMIN.WARDS.REGISTERED' | translate }}</span>
       </div>
     </article>
 
@@ -25,7 +25,7 @@
       <span class="summary-icon street"><mat-icon>signpost</mat-icon></span>
       <div>
         <strong>{{ totalStreets }}</strong>
-        <span>Available streets</span>
+        <span>{{ 'ADMIN.WARDS.AVAILABLE_STREETS' | translate }}</span>
       </div>
     </article>
   </div>
@@ -35,49 +35,49 @@
       <div class="card-heading">
         <span class="heading-icon"><mat-icon>add_location_alt</mat-icon></span>
         <div>
-          <h2>Register streets</h2>
-          <p>Choose a ward and assign one or more streets to it.</p>
+          <h2>{{ 'ADMIN.WARDS.REGISTER_STREETS' | translate }}</h2>
+          <p>{{ 'ADMIN.WARDS.ASSIGN_TEXT' | translate }}</p>
         </div>
       </div>
 
       <form [formGroup]="registrationForm" (ngSubmit)="onSubmitRegistration()" class="registration-form">
         <div class="field-group">
-          <label>Ward</label>
+          <label>{{ 'ADMIN.MAP.WARD' | translate }}</label>
           <mat-form-field appearance="outline">
-            <mat-label>Select a ward</mat-label>
+            <mat-label>{{ 'ADMIN.MAP.SELECT_WARD' | translate }}</mat-label>
             <mat-select formControlName="wardId" required>
               <mat-option *ngFor="let ward of availableWards" [value]="ward">{{ ward }}</mat-option>
             </mat-select>
             <mat-icon matSuffix>location_city</mat-icon>
             <mat-error *ngIf="registrationForm.get('wardId')?.hasError('required')">
-              Ward selection is required
+              {{ 'ADMIN.WARDS.WARD_REQUIRED' | translate }}
             </mat-error>
           </mat-form-field>
         </div>
 
         <div class="field-group">
-          <label>Streets</label>
+          <label>{{ 'ADMIN.WARDS.STREETS' | translate }}</label>
           <mat-form-field appearance="outline">
-            <mat-label>Select one or more streets</mat-label>
+            <mat-label>{{ 'ADMIN.WARDS.SELECT_STREETS' | translate }}</mat-label>
             <mat-select formControlName="streets" multiple required>
               <mat-option *ngFor="let street of allStreets" [value]="street">{{ street }}</mat-option>
             </mat-select>
             <mat-icon matSuffix>signpost</mat-icon>
-            <mat-hint>You can select multiple streets</mat-hint>
+            <mat-hint>{{ 'ADMIN.WARDS.MULTIPLE_HINT' | translate }}</mat-hint>
             <mat-error *ngIf="registrationForm.get('streets')?.hasError('required')">
-              Street selection is required
+              {{ 'ADMIN.WARDS.STREET_REQUIRED' | translate }}
             </mat-error>
           </mat-form-field>
         </div>
 
         <div class="form-actions">
           <button mat-stroked-button type="button" class="reset-button" (click)="resetForm()">
-            Reset
+            {{ 'ADMIN.WARDS.RESET' | translate }}
           </button>
           <button mat-flat-button type="submit" class="submit-button"
             [disabled]="!registrationForm.valid || isSubmitting">
             <mat-icon>{{ isSubmitting ? 'hourglass_top' : 'save' }}</mat-icon>
-            {{ isSubmitting ? 'Registering...' : 'Register Location' }}
+            {{ (isSubmitting ? 'ADMIN.WARDS.REGISTERING' : 'ADMIN.WARDS.REGISTER_LOCATION') | translate }}
           </button>
         </div>
       </form>
@@ -87,8 +87,8 @@
       <div class="card-heading">
         <span class="heading-icon soft"><mat-icon>history</mat-icon></span>
         <div>
-          <h2>Recent registrations</h2>
-          <p>Latest streets assigned to municipal wards.</p>
+          <h2>{{ 'ADMIN.WARDS.RECENT' | translate }}</h2>
+          <p>{{ 'ADMIN.WARDS.RECENT_TEXT' | translate }}</p>
         </div>
       </div>
 
@@ -97,7 +97,7 @@
           <span class="location-marker"><mat-icon>location_on</mat-icon></span>
           <div class="recent-info">
             <strong>{{ registration.streetName }}</strong>
-            <span>{{ registration.wardName }} Ward</span>
+            <span>{{ registration.wardName }} {{ 'ADMIN.MAP.WARD' | translate }}</span>
           </div>
           <time>{{ registration.createdAt | date:'short' }}</time>
         </div>
@@ -106,8 +106,8 @@
       <ng-template #emptyRegistrations>
         <div class="empty-state">
           <span class="empty-icon"><mat-icon>map</mat-icon></span>
-          <h3>No recent registrations</h3>
-          <p>Newly registered locations will appear here.</p>
+          <h3>{{ 'ADMIN.WARDS.NO_RECENT' | translate }}</h3>
+          <p>{{ 'ADMIN.WARDS.NEW_HERE' | translate }}</p>
         </div>
       </ng-template>
     </mat-card>

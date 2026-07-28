@@ -10,6 +10,7 @@ import { NotificationComponent } from '../notification/notification.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormBuilder } from '@angular/forms';
 import { NotificationSingleComponent } from '../notification-single/notification-single.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-managewardexecutive',
@@ -47,6 +48,7 @@ export class ManagewardexecutiveComponent implements OnInit{
     private dialog: MatDialog,
     private wardexecutive: BookingService,
     private snackBar: MatSnackBar,
+    private translate: TranslateService,
   ) {}
 
   openRegisterForm() {
@@ -99,7 +101,7 @@ export class ManagewardexecutiveComponent implements OnInit{
 
   toggleStatus(user: any) {
     user.isActive = !user.isActive;
-    this.snackBar.open(`Executive ${user.isActive ? 'activated' : 'deactivated'} successfully`, 'Close', {
+    this.snackBar.open(this.translate.instant(user.isActive ? 'ADMIN.EXEC.ACTIVATED' : 'ADMIN.EXEC.DEACTIVATED'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
@@ -135,16 +137,16 @@ export class ManagewardexecutiveComponent implements OnInit{
   }
 
   getStatusText(isActive: boolean): string {
-    return isActive !== false ? 'Active' : 'Inactive';
+    return this.translate.instant(isActive !== false ? 'ADMIN.SPACES.ACTIVE' : 'ADMIN.SPACES.INACTIVE');
   }
 
   getToggleButtonTitle(isActive: boolean): string {
-    return isActive !== false ? 'Deactivate executive' : 'Activate executive';
+    return this.translate.instant(isActive !== false ? 'ADMIN.EXEC.DEACTIVATE' : 'ADMIN.EXEC.ACTIVATE');
   }
 
   refreshData(): void {
     this.loadExecutives();
-    this.snackBar.open('Ward executives refreshed successfully', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.REFRESH_SUCCESS'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
@@ -171,42 +173,42 @@ export class ManagewardexecutiveComponent implements OnInit{
 
   viewExecutiveProfile(user: any): void {
     console.log('View executive profile:', user);
-    this.snackBar.open('Profile view feature coming soon', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.PROFILE_SOON'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
 
   editExecutive(user: any): void {
     console.log('Edit executive:', user);
-    this.snackBar.open('Edit feature coming soon', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.EDIT_SOON'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
 
   resetPassword(user: any): void {
     console.log('Reset password for:', user);
-    this.snackBar.open('Password reset feature coming soon', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.RESET_SOON'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
 
   viewActivity(user: any): void {
     console.log('View activity for:', user);
-    this.snackBar.open('Activity view feature coming soon', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.ACTIVITY_SOON'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
 
   changePermissions(user: any): void {
     console.log('Change permissions for:', user);
-    this.snackBar.open('Permissions feature coming soon', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.EXEC.PERMISSIONS_SOON'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }
 
   deleteExecutive(user: any): void {
     console.log('Delete executive:', user);
-    this.snackBar.open('Delete feature requires confirmation', 'Close', {
+    this.snackBar.open(this.translate.instant('ADMIN.REPORTS.DELETE_CONFIRMATION'), this.translate.instant('ADMIN.REPORTS.CLOSE'), {
       duration: 3000
     });
   }

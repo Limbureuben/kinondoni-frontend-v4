@@ -2,36 +2,36 @@
   <header class="dialog-header">
     <span class="header-icon"><mat-icon>add_location_alt</mat-icon></span>
     <div>
-      <span class="eyebrow">Location management</span>
-      <h2 mat-dialog-title>Register New Ward</h2>
-      <p>Add a new municipal ward to the available location list.</p>
+      <span class="eyebrow">{{ 'ADMIN.WARDS.LOCATION_MANAGEMENT' | translate }}</span>
+      <h2 mat-dialog-title>{{ 'ADMIN.WARDS.REGISTER_NEW' | translate }}</h2>
+      <p>{{ 'ADMIN.WARDS.ADD_TEXT' | translate }}</p>
     </div>
-    <button mat-icon-button type="button" class="close-button" aria-label="Close dialog" (click)="close()">
+    <button mat-icon-button type="button" class="close-button" [attr.aria-label]="'HOME.CLOSE_DIALOG' | translate" (click)="close()">
       <mat-icon>close</mat-icon>
     </button>
   </header>
 
   <mat-dialog-content>
     <form id="new-ward-form" [formGroup]="wardForm" (ngSubmit)="submit()">
-      <label class="field-label">Ward name</label>
+      <label class="field-label">{{ 'ADMIN.WARDS.WARD_NAME' | translate }}</label>
       <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Enter ward name</mat-label>
-        <input matInput formControlName="name" placeholder="For example, Kawe" autocomplete="off">
+        <mat-label>{{ 'ADMIN.WARDS.ENTER_NAME' | translate }}</mat-label>
+        <input matInput formControlName="name" [placeholder]="'ADMIN.WARDS.EXAMPLE' | translate" autocomplete="off">
         <mat-icon matSuffix>location_city</mat-icon>
-        <mat-hint>Use the official ward name</mat-hint>
+        <mat-hint>{{ 'ADMIN.WARDS.OFFICIAL_NAME' | translate }}</mat-hint>
         <mat-error *ngIf="wardForm.get('name')?.hasError('required')">
-          Ward name is required
+          {{ 'ADMIN.WARDS.NAME_REQUIRED' | translate }}
         </mat-error>
       </mat-form-field>
     </form>
   </mat-dialog-content>
 
   <mat-dialog-actions>
-    <button mat-stroked-button type="button" class="cancel-button" (click)="close()">Cancel</button>
+    <button mat-stroked-button type="button" class="cancel-button" (click)="close()">{{ 'ADMIN.SPACES.CANCEL' | translate }}</button>
     <button mat-flat-button type="submit" form="new-ward-form" class="register-button"
       [disabled]="wardForm.invalid || isSubmitting">
       <mat-icon>{{ isSubmitting ? 'hourglass_top' : 'add' }}</mat-icon>
-      {{ isSubmitting ? 'Registering...' : 'Register Ward' }}
+      {{ (isSubmitting ? 'ADMIN.WARDS.REGISTERING' : 'ADMIN.WARDS.REGISTER_WARD') | translate }}
     </button>
   </mat-dialog-actions>
 </section>
