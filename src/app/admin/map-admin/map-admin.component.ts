@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { OpenSpaceRegisterData, OpenspaceService } from '../../service/openspace.service';
 import { error } from 'console';
 import { AuthService } from '../../service/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -45,7 +46,8 @@ export class MapAdminComponent implements OnInit {
     private fb: FormBuilder,
     private toastr: ToastrService,
     private openService: OpenspaceService,
-    private authservice: AuthService
+    private authservice: AuthService,
+    private translate: TranslateService
   ) {
     this.addOpenspace = this.fb.group({
       name: ['', Validators.required],
@@ -195,12 +197,16 @@ export class MapAdminComponent implements OnInit {
       next: (result) => {
         const response = result.data.addSpace.output;
         if (response.success) {
-          this.toastr.success(response.message, 'Success', { positionClass: 'toast-top-right' });
+          this.toastr.success(response.message, this.translate.instant('AUTH.SUCCESS'), { positionClass: 'toast-top-right' });
           this.closeForm();
         }
       },
       error: () => {
-        this.toastr.error('Something went wrong.', 'Error', { positionClass: 'toast-top-right' });
+        this.toastr.error(
+          this.translate.instant('ADMIN.MAP.SOMETHING_WRONG'),
+          this.translate.instant('AUTH.ERROR'),
+          { positionClass: 'toast-top-right' }
+        );
       }
     });
   }

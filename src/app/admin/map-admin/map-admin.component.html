@@ -5,45 +5,45 @@
     <div class="page-info">
       <span class="title-icon"><mat-icon>map</mat-icon></span>
       <div>
-        <span class="eyebrow">Geospatial management</span>
-        <h1>Open space map</h1>
-        <p>Select a point on the map to register a municipal open space.</p>
+        <span class="eyebrow">{{ 'ADMIN.MAP.GEOSPATIAL' | translate }}</span>
+        <h1>{{ 'ADMIN.MAP.TITLE' | translate }}</h1>
+        <p>{{ 'ADMIN.MAP.INTRO' | translate }}</p>
       </div>
     </div>
 
     <div class="header-controls">
       <label class="style-control">
         <mat-icon>layers</mat-icon>
-        <span>Map style</span>
+        <span>{{ 'ADMIN.MAP.STYLE' | translate }}</span>
         <mat-select #styleSelect (selectionChange)="changeMapStyle(styleSelect.value)"
-          class="style-selector" value="streets" aria-label="Choose map style">
-          <mat-option value="streets">Street view</mat-option>
-          <mat-option value="hybrid">Satellite</mat-option>
-          <mat-option value="topo">Topographic</mat-option>
-          <mat-option value="basic">Basic</mat-option>
+          class="style-selector" value="streets" [attr.aria-label]="'ADMIN.MAP.CHOOSE_STYLE' | translate">
+          <mat-option value="streets">{{ 'ADMIN.MAP.STREET_VIEW' | translate }}</mat-option>
+          <mat-option value="hybrid">{{ 'ADMIN.MAP.SATELLITE' | translate }}</mat-option>
+          <mat-option value="topo">{{ 'ADMIN.MAP.TOPOGRAPHIC' | translate }}</mat-option>
+          <mat-option value="basic">{{ 'ADMIN.MAP.BASIC' | translate }}</mat-option>
         </mat-select>
       </label>
 
       <button type="button" class="add-location-btn" (click)="enableAddingMode()">
         <mat-icon>add_location_alt</mat-icon>
-        <span>Add open space</span>
+        <span>{{ 'ADMIN.MAP.ADD_SPACE' | translate }}</span>
       </button>
     </div>
   </header>
 
-  <section class="map-legend" aria-label="Map legend">
-    <div class="legend-header"><mat-icon>info_outline</mat-icon><strong>Map legend</strong></div>
+  <section class="map-legend" [attr.aria-label]="'ADMIN.MAP.LEGEND' | translate">
+    <div class="legend-header"><mat-icon>info_outline</mat-icon><strong>{{ 'ADMIN.MAP.LEGEND' | translate }}</strong></div>
     <div class="legend-items">
-      <span><i class="legend-marker existing"></i> Existing space</span>
-      <span><i class="legend-marker new"></i> New location</span>
-      <span><i class="legend-marker selected"></i> Selected point</span>
+      <span><i class="legend-marker existing"></i> {{ 'ADMIN.MAP.EXISTING_SPACE' | translate }}</span>
+      <span><i class="legend-marker new"></i> {{ 'ADMIN.MAP.NEW_LOCATION' | translate }}</span>
+      <span><i class="legend-marker selected"></i> {{ 'ADMIN.MAP.SELECTED_POINT' | translate }}</span>
     </div>
   </section>
 
   <section class="coordinates-display" *ngIf="clickedLat && clickedLng">
     <span class="coordinate-icon"><mat-icon>my_location</mat-icon></span>
     <div class="coordinates-copy">
-      <small>Selected coordinates</small>
+      <small>{{ 'ADMIN.MAP.SELECTED_COORDINATES' | translate }}</small>
       <div>
         <span><b>LAT</b> {{ clickedLat.toFixed(6) }}</span>
         <span><b>LNG</b> {{ clickedLng.toFixed(6) }}</span>
@@ -58,74 +58,74 @@
     <header class="form-header">
       <span class="form-icon"><mat-icon>add_location_alt</mat-icon></span>
       <div>
-        <span class="eyebrow">Space registration</span>
-        <h2 id="location-form-title">Add new open space</h2>
-        <p>Complete the location details below.</p>
+        <span class="eyebrow">{{ 'ADMIN.MAP.REGISTRATION' | translate }}</span>
+        <h2 id="location-form-title">{{ 'ADMIN.MAP.ADD_NEW_SPACE' | translate }}</h2>
+        <p>{{ 'ADMIN.MAP.COMPLETE_DETAILS' | translate }}</p>
       </div>
-      <button type="button" class="close-form-btn" (click)="closeForm()" aria-label="Close form">
+      <button type="button" class="close-form-btn" (click)="closeForm()" [attr.aria-label]="'ADMIN.MAP.CLOSE_FORM' | translate">
         <mat-icon>close</mat-icon>
       </button>
     </header>
 
     <form [formGroup]="addOpenspace" (ngSubmit)="onSubmit()" class="location-form">
       <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-        <mat-label>Open space name</mat-label>
-        <input matInput placeholder="Enter a descriptive name" formControlName="name">
+        <mat-label>{{ 'ADMIN.MAP.SPACE_NAME' | translate }}</mat-label>
+        <input matInput [placeholder]="'ADMIN.MAP.ENTER_NAME' | translate" formControlName="name">
         <mat-error *ngIf="addOpenspace.get('name')?.touched && addOpenspace.get('name')?.invalid">
-          Open space name is required
+          {{ 'ADMIN.MAP.NAME_REQUIRED' | translate }}
         </mat-error>
       </mat-form-field>
 
       <div class="coordinates-row">
         <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-          <mat-label>Latitude</mat-label>
+          <mat-label>{{ 'ADMIN.MAP.LATITUDE' | translate }}</mat-label>
           <input matInput placeholder="-6.774133" formControlName="latitude">
           <mat-error *ngIf="addOpenspace.get('latitude')?.touched && addOpenspace.get('latitude')?.invalid">
-            Required
+            {{ 'ADMIN.MAP.REQUIRED' | translate }}
           </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-          <mat-label>Longitude</mat-label>
+          <mat-label>{{ 'ADMIN.MAP.LONGITUDE' | translate }}</mat-label>
           <input matInput placeholder="39.230099" formControlName="longitude">
           <mat-error *ngIf="addOpenspace.get('longitude')?.touched && addOpenspace.get('longitude')?.invalid">
-            Required
+            {{ 'ADMIN.MAP.REQUIRED' | translate }}
           </mat-error>
         </mat-form-field>
       </div>
 
       <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-        <mat-label>Ward</mat-label>
+        <mat-label>{{ 'ADMIN.MAP.WARD' | translate }}</mat-label>
         <mat-select formControlName="district" (selectionChange)="onDistrictChange($event)"
-          placeholder="Select a ward">
+          [placeholder]="'ADMIN.MAP.SELECT_WARD' | translate">
           <mat-option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</mat-option>
         </mat-select>
         <mat-error *ngIf="addOpenspace.get('district')?.touched && addOpenspace.get('district')?.invalid">
-          Ward is required
+          {{ 'ADMIN.MAP.WARD_REQUIRED' | translate }}
         </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-        <mat-label>Street</mat-label>
-        <mat-select formControlName="street" placeholder="Select a street">
+        <mat-label>{{ 'ADMIN.MAP.STREET' | translate }}</mat-label>
+        <mat-select formControlName="street" [placeholder]="'ADMIN.MAP.SELECT_STREET' | translate">
           <mat-option *ngFor="let s of streets" [value]="s.name">{{ s.name }}</mat-option>
         </mat-select>
-        <mat-hint *ngIf="!streets.length">Select a ward first</mat-hint>
+        <mat-hint *ngIf="!streets.length">{{ 'ADMIN.MAP.SELECT_WARD_FIRST' | translate }}</mat-hint>
         <mat-error *ngIf="addOpenspace.get('street')?.touched && addOpenspace.get('street')?.invalid">
-          Street is required
+          {{ 'ADMIN.MAP.STREET_REQUIRED' | translate }}
         </mat-error>
       </mat-form-field>
 
       <div class="selection-note" *ngIf="clickedLat && clickedLng">
         <mat-icon>check_circle</mat-icon>
-        <span><strong>Map point selected</strong><small>Use the coordinates displayed on the map.</small></span>
+        <span><strong>{{ 'ADMIN.MAP.POINT_SELECTED' | translate }}</strong><small>{{ 'ADMIN.MAP.USE_COORDINATES' | translate }}</small></span>
       </div>
 
       <div class="form-actions">
-        <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+        <button type="button" class="cancel-btn" (click)="closeForm()">{{ 'ADMIN.MAP.CANCEL' | translate }}</button>
         <button type="submit" class="submit-btn" [disabled]="!addOpenspace.valid">
           <mat-icon>save</mat-icon>
-          Save location
+          {{ 'ADMIN.MAP.SAVE_LOCATION' | translate }}
         </button>
       </div>
     </form>
