@@ -11,6 +11,7 @@ import { BookingService } from '../../../service/booking.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ViewbookigComponent } from '../viewbookig/viewbookig.component';
 import { ReplyBookingComponent } from '../reply-booking/reply-booking.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-available-booking',
@@ -53,7 +54,8 @@ export class AvailableBookingComponent implements OnInit{
     private bookingService: BookingService,
     private dialog: MatDialog,
     private toastr: ToastrService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private translate: TranslateService
   ) {}
 
 
@@ -100,23 +102,24 @@ loadBookings() {
 
 acceptNewBooking(row: any): void {
   Swal.fire({
-    title: "Are you sure?",
-    text: "You are about to accept this booking and notify the user via SMS.",
+    title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+    text: this.translate.instant('ADMIN.BOOKING.ACCEPT_TEXT'),
     icon: "question",
     showCancelButton: true,
     confirmButtonColor: "rgb(100, 100, 177)",
     cancelButtonColor: "#d33",
-    confirmButtonText: "Yes, accept it!"
+    confirmButtonText: this.translate.instant('ADMIN.BOOKING.YES_ACCEPT'),
+    cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL')
   }).then((result) => {
     if (result.isConfirmed) {
       this.bookingService.acceptNewBooking(row.id).subscribe({
         next: () => {
-          Swal.fire("Accepted!", "Booking has been accepted and user notified.", "success");
+          Swal.fire(this.translate.instant('ADMIN.BOOKING.ACCEPTED_BANG'), this.translate.instant('ADMIN.BOOKING.ACCEPT_SUCCESS'), "success");
           this.loadBookings();  // Refresh booking table
         },
         error: (error) => {
           console.error('Accept error:', error);
-          Swal.fire("Error", "Failed to accept booking.", "error");
+          Swal.fire(this.translate.instant('AUTH.ERROR'), this.translate.instant('ADMIN.BOOKING.ACCEPT_FAILED'), "error");
         }
       });
     }
@@ -126,21 +129,22 @@ acceptNewBooking(row: any): void {
 
 rejectBooking(row: any): void {
   Swal.fire({
-    title: 'Are you sure?',
-    text: 'You won\'t be able to revert this!',
+    title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+    text: this.translate.instant('ADMIN.REPORTS.CONFIRM_REPORT_TEXT'),
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: 'rgb(100, 100, 177)',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, reject it!'
+    confirmButtonText: this.translate.instant('ADMIN.BOOKING.YES_REJECT'),
+    cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL')
   }).then((result) => {
     if (result.isConfirmed) {
       // Call the API to reject booking
       this.bookingService.rejectBooking(row.id).subscribe({
         next: (response) => {
           Swal.fire({
-            title: 'Rejected!',
-            text: 'The booking has been rejected and the space is now available.',
+            title: this.translate.instant('ADMIN.BOOKING.REJECTED_BANG'),
+            text: this.translate.instant('ADMIN.BOOKING.REJECT_SUCCESS'),
             icon: 'success'
           });
           // Refresh the table
@@ -149,8 +153,8 @@ rejectBooking(row: any): void {
         error: (error) => {
           console.error('Error rejecting booking:', error);
           Swal.fire({
-            title: 'Error!',
-            text: 'Failed to reject booking. Please try again.',
+            title: this.translate.instant('ADMIN.REPORTS.ERROR'),
+            text: this.translate.instant('ADMIN.BOOKING.REJECT_FAILED'),
             icon: 'error'
           });
         }
@@ -161,20 +165,21 @@ rejectBooking(row: any): void {
 
 deleteBooking(row: any) {
   Swal.fire({
-    title: "Are you sure?",
-    text: "You won't be able to revert this!",
+    title: this.translate.instant('ADMIN.REPORTS.CONFIRM_TITLE'),
+    text: this.translate.instant('ADMIN.REPORTS.CONFIRM_REPORT_TEXT'),
     icon: "warning",
     showCancelButton: true,
     confirmButtonColor: "rgb(100, 100, 177)",
     cancelButtonColor: "#d33",
-    confirmButtonText: "Yes, delete it!"
+    confirmButtonText: this.translate.instant('ADMIN.REPORTS.YES_DELETE'),
+    cancelButtonText: this.translate.instant('ADMIN.REPORTS.NO_CANCEL')
   }).then((result) => {
     if (result.isConfirmed) {
       this.bookingService.deleteBooking(row.id).subscribe({
         next: () => {
           Swal.fire({
-            title: "Deleted!",
-            text: "Booking has been deleted.",
+            title: this.translate.instant('ADMIN.REPORTS.DELETED'),
+            text: this.translate.instant('ADMIN.BOOKING.DELETE_SUCCESS'),
             icon: "success",
             timer: 1500,
             showConfirmButton: false
@@ -183,7 +188,7 @@ deleteBooking(row: any) {
         },
         error: (err) => {
           console.error('Delete error:', err);
-          Swal.fire("Error", "Failed to delete booking", "error");
+          Swal.fire(this.translate.instant('AUTH.ERROR'), this.translate.instant('ADMIN.BOOKING.DELETE_FAILED'), "error");
         }
       });
     }
@@ -203,7 +208,7 @@ openReplyDialog(row: any) {
 
   dialogRef.afterClosed().subscribe(result => {
     if (result) {
-      this.toastr.success('Reply sent successfully', 'Success');
+      this.toastr.success(this.translate.instant('ADMIN.REPORTS.REPLY_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
     }
   });
 }
@@ -246,33 +251,33 @@ openReplyDialog(row: any) {
 
   getStatusText(status: string): string {
     switch (status) {
-      case 'pending': return 'Pending';
-      case 'accepted': return 'Accepted';
-      case 'rejected': return 'Rejected';
-      default: return 'Unknown';
+      case 'pending': return this.translate.instant('ADMIN.BOOKING.PENDING');
+      case 'accepted': return this.translate.instant('ADMIN.BOOKING.ACCEPTED');
+      case 'rejected': return this.translate.instant('ADMIN.BOOKING.REJECTED');
+      default: return this.translate.instant('ADMIN.BOOKING.UNKNOWN');
     }
   }
 
   getAcceptButtonTitle(status: string): string {
-    if (status === 'accepted') return 'Already accepted';
-    if (status === 'rejected') return 'Cannot accept rejected booking';
-    return 'Accept booking';
+    if (status === 'accepted') return this.translate.instant('ADMIN.BOOKING.ALREADY_ACCEPTED');
+    if (status === 'rejected') return this.translate.instant('ADMIN.BOOKING.CANNOT_ACCEPT');
+    return this.translate.instant('ADMIN.BOOKING.ACCEPT');
   }
 
   getRejectButtonTitle(status: string): string {
-    if (status === 'rejected') return 'Already rejected';
-    if (status === 'accepted') return 'Cannot reject accepted booking';
-    return 'Reject booking';
+    if (status === 'rejected') return this.translate.instant('ADMIN.BOOKING.ALREADY_REJECTED');
+    if (status === 'accepted') return this.translate.instant('ADMIN.BOOKING.CANNOT_REJECT');
+    return this.translate.instant('ADMIN.BOOKING.REJECT');
   }
 
   getDeleteButtonTitle(status: string): string {
-    if (status === 'pending') return 'Cannot delete pending booking';
-    return 'Delete booking';
+    if (status === 'pending') return this.translate.instant('ADMIN.BOOKING.CANNOT_DELETE');
+    return this.translate.instant('ADMIN.BOOKING.DELETE');
   }
 
   refreshData(): void {
     this.loadBookings();
-    this.toastr.success('Bookings refreshed successfully', 'Success');
+    this.toastr.success(this.translate.instant('ADMIN.BOOKING.REFRESH_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
   }
 
   filterByStatus(status: string): void {

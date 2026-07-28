@@ -1,62 +1,62 @@
 <section class="history-page">
   <header class="page-header">
     <div>
-      <span class="eyebrow"><mat-icon>history</mat-icon> Activity archive</span>
-      <h1>Report History</h1>
-      <p>Review completed reports and track previous municipal activity.</p>
+      <span class="eyebrow"><mat-icon>history</mat-icon> {{ 'ADMIN.HISTORY.ACTIVITY_ARCHIVE' | translate }}</span>
+      <h1>{{ 'ADMIN.HISTORY.TITLE' | translate }}</h1>
+      <p>{{ 'ADMIN.HISTORY.INTRO' | translate }}</p>
     </div>
     <button mat-stroked-button type="button" class="refresh-button" (click)="refreshData()">
       <mat-icon>refresh</mat-icon>
-      Refresh
+      {{ 'ADMIN.SPACES.REFRESH' | translate }}
     </button>
   </header>
 
   <div class="summary-grid">
     <article class="summary-card">
       <span class="summary-icon"><mat-icon>inventory_2</mat-icon></span>
-      <div><strong>{{ originalData.length }}</strong><span>Total records</span></div>
+      <div><strong>{{ originalData.length }}</strong><span>{{ 'ADMIN.HISTORY.TOTAL' | translate }}</span></div>
     </article>
     <article class="summary-card">
       <span class="summary-icon"><mat-icon>task_alt</mat-icon></span>
-      <div><strong>{{ getCompletedReportsCount() }}</strong><span>Completed</span></div>
+      <div><strong>{{ getCompletedReportsCount() }}</strong><span>{{ 'ADMIN.HISTORY.COMPLETED' | translate }}</span></div>
     </article>
     <article class="summary-card recent-card">
       <span class="summary-icon"><mat-icon>calendar_month</mat-icon></span>
-      <div><strong>{{ getRecentHistoryCount() }}</strong><span>This month</span></div>
+      <div><strong>{{ getRecentHistoryCount() }}</strong><span>{{ 'ADMIN.HISTORY.THIS_MONTH' | translate }}</span></div>
     </article>
   </div>
 
   <div class="history-panel">
     <div class="panel-toolbar">
       <div class="panel-title">
-        <h2>History archive</h2>
-        <span>{{ dataSource.filteredData.length }} records shown</span>
+        <h2>{{ 'ADMIN.HISTORY.ARCHIVE' | translate }}</h2>
+        <span>{{ 'ADMIN.SPACES.RECORDS_SHOWN' | translate:{count: dataSource.filteredData.length} }}</span>
       </div>
 
       <div class="filter-controls">
         <mat-form-field appearance="outline" floatLabel="always" class="search-field">
-          <mat-label>Search history</mat-label>
+          <mat-label>{{ 'ADMIN.HISTORY.SEARCH' | translate }}</mat-label>
           <mat-icon matPrefix>search</mat-icon>
-          <input matInput type="search" placeholder="ID or description" (keyup)="applyFilter($event)" />
+          <input matInput type="search" [placeholder]="'ADMIN.HISTORY.SEARCH_PLACEHOLDER' | translate" (keyup)="applyFilter($event)" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="filter-field">
-          <mat-label>Date range</mat-label>
+          <mat-label>{{ 'ADMIN.HISTORY.DATE_RANGE' | translate }}</mat-label>
           <mat-select value="all" (selectionChange)="filterByDateRange($event.value)">
-            <mat-option value="all">All time</mat-option>
-            <mat-option value="today">Today</mat-option>
-            <mat-option value="week">This week</mat-option>
-            <mat-option value="month">This month</mat-option>
-            <mat-option value="quarter">This quarter</mat-option>
+            <mat-option value="all">{{ 'ADMIN.HISTORY.ALL_TIME' | translate }}</mat-option>
+            <mat-option value="today">{{ 'ADMIN.HISTORY.TODAY' | translate }}</mat-option>
+            <mat-option value="week">{{ 'ADMIN.REPORTS.THIS_WEEK' | translate }}</mat-option>
+            <mat-option value="month">{{ 'ADMIN.HISTORY.THIS_MONTH' | translate }}</mat-option>
+            <mat-option value="quarter">{{ 'ADMIN.HISTORY.THIS_QUARTER' | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline" floatLabel="always" class="filter-field">
-          <mat-label>Sort by</mat-label>
+          <mat-label>{{ 'ADMIN.HISTORY.SORT_BY' | translate }}</mat-label>
           <mat-select value="newest" (selectionChange)="sortBy($event.value)">
-            <mat-option value="newest">Newest first</mat-option>
-            <mat-option value="oldest">Oldest first</mat-option>
-            <mat-option value="reportId">Report ID</mat-option>
+            <mat-option value="newest">{{ 'ADMIN.HISTORY.NEWEST' | translate }}</mat-option>
+            <mat-option value="oldest">{{ 'ADMIN.HISTORY.OLDEST' | translate }}</mat-option>
+            <mat-option value="reportId">{{ 'ADMIN.REPORTS.REPORT_ID' | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
@@ -65,14 +65,14 @@
     <div class="table-region">
       <table mat-table [dataSource]="dataSource" matSort class="history-table" @tableEnterAnimation>
         <ng-container matColumnDef="reportId">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Report</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'ADMIN.HISTORY.REPORT' | translate }}</th>
           <td mat-cell *matCellDef="let report">
             <span class="report-id"><mat-icon>description</mat-icon>#{{ report.reportId }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="description">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'ADMIN.REPORTS.DESCRIPTION' | translate }}</th>
           <td mat-cell *matCellDef="let report">
             <div class="description-cell">
               <span [title]="report.description">{{ getShortDescription(report.description) }}</span>
@@ -82,7 +82,7 @@
                 type="button"
                 class="expand-button"
                 (click)="showFullDescription(report); $event.stopPropagation()"
-                aria-label="View full description"
+                [attr.aria-label]="'ADMIN.REPORTS.VIEW_DESCRIPTION' | translate"
               >
                 <mat-icon>open_in_full</mat-icon>
               </button>
@@ -91,7 +91,7 @@
         </ng-container>
 
         <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Completion date</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'ADMIN.HISTORY.COMPLETION_DATE' | translate }}</th>
           <td mat-cell *matCellDef="let report">
             <div class="date-cell">
               <strong>{{ formatDate(report.createdAt) }}</strong>
@@ -101,22 +101,22 @@
         </ng-container>
 
         <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.REPORTS.STATUS' | translate }}</th>
           <td mat-cell *matCellDef="let report">
-            <span class="status-chip"><span></span>Completed</span>
+            <span class="status-chip"><span></span>{{ 'ADMIN.HISTORY.COMPLETED' | translate }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="actions-heading">Actions</th>
+          <th mat-header-cell *matHeaderCellDef class="actions-heading">{{ 'ADMIN.REPORTS.ACTIONS' | translate }}</th>
           <td mat-cell *matCellDef="let report" class="actions-cell">
             <button
               mat-icon-button
               type="button"
               class="action-button view-action"
               (click)="viewReportDetails(report); $event.stopPropagation()"
-              aria-label="View report details"
-              title="View details"
+              [attr.aria-label]="'ADMIN.DASH.VIEW_DETAILS' | translate"
+              [attr.title]="'ADMIN.REPORTS.VIEW_DETAILS' | translate"
             >
               <mat-icon>visibility</mat-icon>
             </button>
@@ -125,8 +125,8 @@
               type="button"
               class="action-button download-action"
               (click)="downloadReport(report); $event.stopPropagation()"
-              aria-label="Download report"
-              title="Download report"
+              [attr.aria-label]="'ADMIN.HISTORY.DOWNLOAD' | translate"
+              [attr.title]="'ADMIN.HISTORY.DOWNLOAD' | translate"
             >
               <mat-icon>download</mat-icon>
             </button>
@@ -136,23 +136,23 @@
               class="action-button more-action"
               [matMenuTriggerFor]="historyMenu"
               (click)="$event.stopPropagation()"
-              aria-label="More report actions"
+              [attr.aria-label]="'ADMIN.HISTORY.MORE_ACTIONS' | translate"
             >
               <mat-icon>more_horiz</mat-icon>
             </button>
 
             <mat-menu #historyMenu="matMenu">
               <button mat-menu-item (click)="viewTimeline(report)">
-                <mat-icon>timeline</mat-icon><span>View timeline</span>
+                <mat-icon>timeline</mat-icon><span>{{ 'ADMIN.HISTORY.VIEW_TIMELINE' | translate }}</span>
               </button>
               <button mat-menu-item (click)="duplicateReport(report)">
-                <mat-icon>content_copy</mat-icon><span>Duplicate report</span>
+                <mat-icon>content_copy</mat-icon><span>{{ 'ADMIN.HISTORY.DUPLICATE' | translate }}</span>
               </button>
               <button mat-menu-item (click)="exportToPDF(report)">
-                <mat-icon>picture_as_pdf</mat-icon><span>Export to PDF</span>
+                <mat-icon>picture_as_pdf</mat-icon><span>{{ 'ADMIN.HISTORY.EXPORT_PDF' | translate }}</span>
               </button>
               <button mat-menu-item (click)="archiveReport(report)">
-                <mat-icon>archive</mat-icon><span>Archive report</span>
+                <mat-icon>archive</mat-icon><span>{{ 'ADMIN.HISTORY.ARCHIVE_REPORT' | translate }}</span>
               </button>
             </mat-menu>
           </td>
@@ -171,10 +171,10 @@
           <td [attr.colspan]="displayedColumns.length">
             <div class="empty-state">
               <span><mat-icon>history_toggle_off</mat-icon></span>
-              <h3>No history found</h3>
-              <p>Try changing the search term or selected date range.</p>
+              <h3>{{ 'ADMIN.HISTORY.NONE_FOUND' | translate }}</h3>
+              <p>{{ 'ADMIN.HISTORY.TRY_FILTER' | translate }}</p>
               <button mat-stroked-button type="button" (click)="refreshData()">
-                <mat-icon>refresh</mat-icon>Refresh history
+                <mat-icon>refresh</mat-icon>{{ 'ADMIN.HISTORY.REFRESH' | translate }}
               </button>
             </div>
           </td>
@@ -186,7 +186,7 @@
       [pageSizeOptions]="[5, 10, 20]"
       [pageSize]="5"
       showFirstLastButtons
-      aria-label="Select history page"
+      [attr.aria-label]="'ADMIN.HISTORY.SELECT_PAGE' | translate"
     ></mat-paginator>
   </div>
 </section>

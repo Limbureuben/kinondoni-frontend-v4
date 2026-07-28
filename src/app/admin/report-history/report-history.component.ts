@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
 import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-report-history',
@@ -45,7 +46,8 @@ export class ReportHistoryComponent implements OnInit{
   constructor(
     private openSpaceService: OpenspaceService,
     private toastr: ToastrService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private translate: TranslateService
   ) {}
 
 
@@ -94,14 +96,14 @@ export class ReportHistoryComponent implements OnInit{
   }
 
   getShortDescription(description: string): string {
-    if (!description) return 'No description available';
+    if (!description) return this.translate.instant('ADMIN.HISTORY.NO_DESCRIPTION');
     return description.length > 60 ? description.substring(0, 60) + '...' : description;
   }
 
   formatDate(dateString: string): string {
-    if (!dateString) return 'Unknown date';
+    if (!dateString) return this.translate.instant('ADMIN.HISTORY.UNKNOWN_DATE');
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(this.translate.currentLang === 'sw' ? 'sw-TZ' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric'
@@ -115,16 +117,16 @@ export class ReportHistoryComponent implements OnInit{
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 1) return '1 day ago';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-    if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-    return `${Math.floor(diffDays / 365)} years ago`;
+    if (diffDays === 1) return this.translate.instant('ADMIN.HISTORY.ONE_DAY_AGO');
+    if (diffDays < 7) return this.translate.instant('ADMIN.HISTORY.DAYS_AGO', {count: diffDays});
+    if (diffDays < 30) return this.translate.instant('ADMIN.HISTORY.WEEKS_AGO', {count: Math.floor(diffDays / 7)});
+    if (diffDays < 365) return this.translate.instant('ADMIN.HISTORY.MONTHS_AGO', {count: Math.floor(diffDays / 30)});
+    return this.translate.instant('ADMIN.HISTORY.YEARS_AGO', {count: Math.floor(diffDays / 365)});
   }
 
   refreshData(): void {
     this.loadReport();
-    this.toastr.success('Report history refreshed successfully', 'Success');
+    this.toastr.success(this.translate.instant('ADMIN.HISTORY.REFRESH_SUCCESS'), this.translate.instant('AUTH.SUCCESS'));
   }
 
   filterByDateRange(range: string): void {
@@ -191,50 +193,50 @@ export class ReportHistoryComponent implements OnInit{
 
   showFullDescription(report: any): void {
     Swal.fire({
-      title: `Report #${report.reportId}`,
+      title: `${this.translate.instant('ADMIN.HISTORY.REPORT')} #${report.reportId}`,
       text: report.description,
       icon: 'info',
-      confirmButtonText: 'Close',
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.CLOSE'),
       confirmButtonColor: 'rgb(100, 100, 177)'
     });
   }
 
   viewReportDetails(report: any): void {
     Swal.fire({
-      title: `Report Details - #${report.reportId}`,
+      title: `${this.translate.instant('ADMIN.HISTORY.REPORT_DETAILS')} - #${report.reportId}`,
       html: `
         <div style="text-align: left; margin: 20px 0;">
-          <p><strong>Report ID:</strong> ${report.reportId}</p>
-          <p><strong>Description:</strong> ${report.description}</p>
-          <p><strong>Completion Date:</strong> ${this.formatDate(report.createdAt)}</p>
-          <p><strong>Status:</strong> <span style="color: green;">Completed</span></p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.REPORT_ID')}:</strong> ${report.reportId}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.DESCRIPTION')}:</strong> ${report.description}</p>
+          <p><strong>${this.translate.instant('ADMIN.HISTORY.COMPLETION_DATE')}:</strong> ${this.formatDate(report.createdAt)}</p>
+          <p><strong>${this.translate.instant('ADMIN.REPORTS.STATUS')}:</strong> <span style="color: green;">${this.translate.instant('ADMIN.HISTORY.COMPLETED')}</span></p>
         </div>
       `,
       icon: 'info',
-      confirmButtonText: 'Close',
+      confirmButtonText: this.translate.instant('ADMIN.REPORTS.CLOSE'),
       confirmButtonColor: 'rgb(100, 100, 177)',
       width: '500px'
     });
   }
 
   downloadReport(report: any): void {
-    this.toastr.info('Download feature will be implemented soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.HISTORY.DOWNLOAD_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   viewTimeline(report: any): void {
-    this.toastr.info('Timeline view feature coming soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.HISTORY.TIMELINE_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   duplicateReport(report: any): void {
-    this.toastr.info('Duplicate report feature coming soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.HISTORY.DUPLICATE_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   exportToPDF(report: any): void {
-    this.toastr.info('PDF export feature coming soon', 'Info');
+    this.toastr.info(this.translate.instant('ADMIN.HISTORY.PDF_SOON'), this.translate.instant('ADMIN.REPORTS.INFO'));
   }
 
   archiveReport(report: any): void {
-    this.toastr.warning('Archive feature requires confirmation', 'Warning');
+    this.toastr.warning(this.translate.instant('ADMIN.HISTORY.ARCHIVE_CONFIRM'), this.translate.instant('ADMIN.REPORTS.WARNING'));
   }
 
 }
