@@ -46,7 +46,7 @@ export class AvailableBookingComponent implements OnInit{
 
   selectedReport: any = null;
   showPopup: boolean = false;
-  backendUrl = 'http://localhost:8000';
+  backendUrl = 'https://kinodonibackend.ubunix.co.tz';
   // backendUrl = 'http://95.111.247.129:8099';
 
   constructor(

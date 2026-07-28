@@ -22,7 +22,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class AuthService {
 
-  private resetUrl = 'http://localhost:8000';
+  private resetUrl = 'https://kinodonibackend.ubunix.co.tz';
 
   constructor(
     private apollo: Apollo,
@@ -60,7 +60,7 @@ export class AuthService {
   }
 
   uploadProfileImage(formData: FormData): Observable<any> {
-    return this.http.put<any>('http://localhost:8000/api/v1/upload-profile-image/', formData);
+    return this.http.put<any>('https://kinodonibackend.ubunix.co.tz/api/v1/upload-profile-image/', formData);
   }
 
 
@@ -102,7 +102,7 @@ export class AuthService {
   }
 
   getProfile(): Observable<any> {
-    return this.http.get('http://localhost:8000/api/v1/profile/');
+    return this.http.get('https://kinodonibackend.ubunix.co.tz/api/v1/profile/');
   }
 
   sendResetLink(email: string): Observable<any> {

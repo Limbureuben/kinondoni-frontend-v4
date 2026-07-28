@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.your-django-backend.com',
+  apiUrl: 'https://kinodonibackend.ubunix.co.tz',
   firebase: {
     apiKey: '',
     authDomain: '',

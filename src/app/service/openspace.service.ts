@@ -14,9 +14,9 @@ export type { OpenSpaceRegisterData, ToggleOpenSpaceResponse };
 })
 export class OpenspaceService {
 
-  private apiUrl = 'http://127.0.0.1:8000/api/v1/upload/';
-  private confirmReportUrl = 'http://127.0.0.1:8000/api/v1/confirm-report/';
-  private resetUrl = 'http://127.0.0.1:8000/api/v1';
+  private apiUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/upload/';
+  private confirmReportUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/confirm-report/';
+  private resetUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1';
   private openSpacesSubject = new BehaviorSubject<any[]>([]);
   openSpaces$ = this.openSpacesSubject.asObservable();
 

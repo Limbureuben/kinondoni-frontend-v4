@@ -55,7 +55,7 @@ export class StreetReportsComponent {
 
   selectedReport: any = null;
   showPopup: boolean = false;
-  backendUrl = 'http://localhost:8000';
+  backendUrl = 'https://kinodonibackend.ubunix.co.tz';
   isLoading: boolean = false;
 
   constructor(

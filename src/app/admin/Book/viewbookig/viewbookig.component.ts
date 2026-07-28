@@ -9,7 +9,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 })
 export class ViewbookigComponent implements OnInit {
   selectedReport: any;
-  backendUrl = 'http://localhost:8000';
+  backendUrl = 'https://kinodonibackend.ubunix.co.tz';
 
   constructor(
     public dialogRef: MatDialogRef<ViewbookigComponent>,

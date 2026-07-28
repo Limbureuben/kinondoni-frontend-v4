@@ -15,7 +15,7 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationServiceService {
-  private apiUrl = 'http://localhost:8000/api/v1/notifications/';
+  private apiUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/notifications/';
 
   constructor(private http: HttpClient) {}
 

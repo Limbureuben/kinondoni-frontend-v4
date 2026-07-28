@@ -52,11 +52,11 @@ export class ReportDialogComponent {
 
       // If backend already gave us `/media/...` path
       if (this.data.file.startsWith('/media/')) {
-        return `http://127.0.0.1:8000${this.data.file}`;
+        return `https://kinodonibackend.ubunix.co.tz${this.data.file}`;
       }
 
       // Otherwise assume it's a relative path without media/
-      return `http://127.0.0.1:8000/media/${this.data.file}`;
+      return `https://kinodonibackend.ubunix.co.tz/media/${this.data.file}`;
     }
 
 

@@ -5,7 +5,7 @@ import { ApolloClientOptions, InMemoryCache } from '@apollo/client/core';
 
 export function createApollo(): ApolloClientOptions<any> {
   // const uri = 'http://127.0.0.1:8000/graphql/';
-  const uri = 'http://127.0.0.1:8000/graphql/';
+  const uri = 'https://kinodonibackend.ubunix.co.tz/graphql/';
   const httpLink = inject(HttpLink);
 
   return {

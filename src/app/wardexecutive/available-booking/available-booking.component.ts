@@ -26,7 +26,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 })
 export class AvailableBookingComponent {
   selectedReport: any;
-  backendUrl = 'http://localhost:8000';
+  backendUrl = 'https://kinodonibackend.ubunix.co.tz';
 
   constructor(
     public dialogRef: MatDialogRef<AvailableBookingComponent>,
