@@ -135,6 +135,10 @@
   color: #1f2937;
   margin: 0;
 }
+.table-subtitle { margin: 4px 0 0; color: #6d827d; font-size: .8rem; }
+.table-scroll { overflow-x: auto; border: 1px solid #e2ebe8; border-radius: 14px; }
+.close-btn { display: grid; place-items: center; flex: 0 0 auto; }
+.close-btn mat-icon { font-size: 19px; width: 19px; height: 19px; }
 
 /* Search */
 .search-container {

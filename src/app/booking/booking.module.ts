@@ -32,6 +32,8 @@ import { CalenderComponent } from './calender/calender.component';
 import { BookingHistoryComponent } from './booking-history/booking-history.component';
 
 import { MatBadgeModule } from '@angular/material/badge';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslateModule } from '@ngx-translate/core';
 
 
 
@@ -68,6 +70,8 @@ import { MatBadgeModule } from '@angular/material/badge';
     MatTableModule,
     FullCalendarModule,
     MatBadgeModule,
+    MatTooltipModule,
+    TranslateModule,
   ]
 })
 export class BookingModule { }

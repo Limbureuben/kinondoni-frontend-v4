@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BookingService } from '../../service/booking.service';
 import { error } from 'console';
+import { MatDialog } from '@angular/material/dialog';
+import { BookingHistoryComponent } from '../booking-history/booking-history.component';
 
 @Component({
   selector: 'app-bookingdashboard',
@@ -32,7 +34,8 @@ export class BookingdashboardComponent implements OnInit {
     constructor(
       private router: Router,
       private toastr: ToastrService,
-      private mybooking: BookingService
+      private mybooking: BookingService,
+      private dialog: MatDialog
     ) {}
 
     ngOnInit(): void {
@@ -62,5 +65,9 @@ export class BookingdashboardComponent implements OnInit {
 
     deleteBooking(id: any) {
 
+    }
+
+    openHistory() {
+      this.dialog.open(BookingHistoryComponent, { width: 'min(1100px, 96vw)', maxHeight: '86vh' });
     }
 }

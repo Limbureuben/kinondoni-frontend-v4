@@ -536,6 +536,16 @@
     "SIGN_IN_ACCOUNT": "Sign in to your account",
     "CONTINUE_GUEST": "Continue as Guest User",
     "PRIVACY": "Your information is kept secure and private."
+  },
+  "BOOKING": {
+    "NAV": { "DASHBOARD": "Dashboard", "SPACES": "Find a space", "MY_BOOKINGS": "My bookings", "CALENDAR": "Calendar", "MAIN_SITE": "Main website", "LOGOUT": "Log out" },
+    "HEADER": { "COUNCIL": "KINONDONI MUNICIPAL", "PORTAL": "Open Space Booking", "MENU": "Open navigation", "HOME": "Booking dashboard home", "NAVIGATION": "Booking navigation", "LANGUAGE": "Change language", "THEME": "Change theme", "NOTIFICATIONS": "Notifications", "ACCOUNT": "Account" },
+    "DASHBOARD": { "EYEBROW": "Citizen booking portal", "TITLE": "Your booking overview", "SUBTITLE": "Manage your open space reservations in one clear place.", "NEW_BOOKING": "Book an open space", "OVERVIEW": "Booking statistics", "ALL_TIME": "All time", "TOTAL": "Total bookings", "APPROVED": "Approved bookings", "PENDING": "Pending bookings", "RECENT": "Recent bookings", "RECENT_HELP": "Your latest reservation activity", "VIEW_ALL": "View all", "EMPTY": "No bookings yet", "EMPTY_HELP": "Your recent booking requests will appear here.", "QUICK_ACTIONS": "Quick actions", "QUICK_HELP": "Continue where you need to go", "FIND_SPACE": "Explore open spaces", "FIND_SPACE_HELP": "View the interactive booking map", "CHECK_CALENDAR": "Check availability", "CHECK_HELP": "See booked dates at a glance" },
+    "FIELDS": { "USERNAME": "Username", "START_DATE": "Start date", "END_DATE": "End date", "PURPOSE": "Purpose", "STATUS": "Status", "CONTACT": "Contact", "WARD": "Ward" },
+    "STATUS": { "ACCEPTED": "Approved", "PENDING": "Pending", "REJECTED": "Rejected" },
+    "MAP": { "TITLE": "Find your open space", "SUBTITLE": "Search the map and select an available space to begin your booking.", "SEARCH": "Search location...", "STREET": "Street", "SATELLITE": "Satellite", "TOPOGRAPHIC": "Topographic", "BASIC": "Basic", "FORM_TITLE": "Book open space", "FORM_HELP": "Complete the details below for the selected location.", "USERNAME_PLACEHOLDER": "Enter your username", "CONTACT_PLACEHOLDER": "e.g. 0625219727", "SELECT_DATE": "Select date", "PURPOSE_PLACEHOLDER": "Describe your event or activity", "SELECT_WARD": "Select ward", "REQUIRED": "This field is required", "SUBMIT": "Submit booking", "SUBMITTING": "Submitting your booking...", "CLOSE": "Close booking form" },
+    "CALENDAR": { "EYEBROW": "Availability", "TITLE": "Booking calendar", "SUBTITLE": "View reserved dates and plan your next open space booking.", "LOADING": "Loading calendar..." },
+    "HISTORY": { "TITLE": "Booking history", "SUBTITLE": "Review and manage your previous requests.", "SEARCH": "Search bookings", "SEARCH_PLACEHOLDER": "Search by username or purpose", "ACTIONS": "Actions", "DELETE": "Delete booking", "CLOSE": "Close dialog" }
   }
 
 }

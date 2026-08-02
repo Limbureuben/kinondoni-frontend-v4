@@ -1,104 +1,13 @@
-// mat-toolbar {
-//   background-color: rgb(100, 100, 177) !important;
-//   // background-color: white;
-//   color: white;
-//   display: flex;
-//   align-items: center;
-//   justify-content: space-between;
-//   padding: 0 16px;
-// }
-
-// .title {
-//   flex: 1;
-//   text-align: center;
-//   font-size: 18px;
-//   font-weight: bold;
-// }
-
-// .profile-icon {
-//   color: white !important; /* Ensures the icon remains white */
-
-// }
-
-
-// .register-button {
-//   background-color: #ff5722;
-//   color: white;
-//   border: none;
-//   padding: 8px 15px;
-//   border-radius: 5px;
-//   cursor: pointer;
-// }
-
-// .register-button:hover {
-//   background-color: #e64a19;
-// }
-
-
-
-.main-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background: linear-gradient(90deg, rgb(100, 100, 177), #47a1eb);
-  color: #ffffff;
-  padding: 0 1rem;
-}
-
-.title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.spacer {
-  flex: 1;
-}
-
-/* Desktop Menu */
-.desktop-menu {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.desktop-menu button {
-  color: #e5e7eb;
-  font-weight: 500;
-}
-
-.desktop-menu button:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-}
-
-/* Mobile menu hidden on desktop */
-.mobile-only {
-  display: none;
-}
-
-/* Drawer */
-.drawer-container {
-  position: relative;
-}
-
-.mobile-drawer {
-  width: 260px;
-  padding: 1rem;
-}
-
-.mobile-drawer button {
-  width: 100%;
-  justify-content: flex-start;
-  margin-bottom: 0.5rem;
-}
-
-/* Responsive rules */
-@media (max-width: 900px) {
-  .desktop-menu {
-    display: none;
-  }
-
-  .mobile-only {
-    display: inline-flex;
-  }
-}
+:host { display: block; --navy: #173f4a; --green: #08795c; --line: #dce8e5; }
+.booking-header { position: sticky; top: 0; z-index: 1100; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); box-shadow: 0 8px 24px rgba(23,63,74,.07); backdrop-filter: blur(14px); }
+.header-inner { min-height: 72px; max-width: 1440px; margin: auto; padding: 0 28px; display: flex; align-items: center; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0; margin-right: 24px; border: 0; background: transparent; color: var(--navy); cursor: pointer; text-align: left; }
+.brand-mark { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #eef8f5; border: 1px solid #d6ebe4; }
+.brand-mark img { width: 32px; height: 32px; object-fit: contain; }
+.brand-copy { display: grid; line-height: 1.15; }.brand-copy strong { font-size: 14px; letter-spacing: .02em; }.brand-copy small { margin-top: 4px; color: #668079; font-size: 11px; }
+.desktop-menu { display: flex; gap: 3px; }.desktop-menu button { color: #526b65; border-radius: 10px; }.desktop-menu mat-icon { margin-right: 7px; font-size: 19px; }.desktop-menu .active { color: var(--green); background: #edf8f4; font-weight: 700; }
+.spacer { flex: 1; }.profile-button { color: var(--navy) !important; border: 1px solid var(--line); border-radius: 11px; margin-left: 4px; }.language-code { display: inline-grid; place-items: center; width: 30px; height: 24px; margin-right: 10px; border-radius: 6px; background: #e8f5f1; color: var(--green); font-size: 11px; font-weight: 800; }
+.mobile-only { display: none; }.drawer-container { position: fixed; z-index: 1090; inset: 72px 0 auto; background: transparent; }.mobile-drawer { width: min(310px, 86vw); padding: 16px; border-radius: 0 0 18px 0; }.mobile-drawer > button { width: 100%; justify-content: flex-start; height: 48px; }.mobile-drawer mat-icon { margin-right: 12px; }.drawer-heading { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 14px 12px; color: var(--navy); font-weight: 800; }
+:host-context(body.dark-theme) .booking-header { background: rgba(10,39,46,.96); border-color: #2b5357; }:host-context(body.dark-theme) .brand, :host-context(body.dark-theme) .profile-button, :host-context(body.dark-theme) .booking-header button { color: #edf7f4 !important; }:host-context(body.dark-theme) .brand-copy small { color: #a7bebc; }:host-context(body.dark-theme) .desktop-menu .active { background: #153e46; color: #63d1aa !important; }
+@media (max-width: 1050px) { .desktop-menu { display: none; }.mobile-only { display: inline-flex; }.header-inner { padding: 0 14px; }.brand { margin-right: 0; } }
+@media (max-width: 600px) { .brand-copy small, .profile-button span, .profile-button mat-icon:last-child { display: none; }.header-inner { min-height: 64px; gap: 1px; }.drawer-container { inset-block-start: 64px; }.brand-mark { width: 38px; height: 38px; }.profile-button { min-width: 42px; padding: 0 8px; border: 0; } }

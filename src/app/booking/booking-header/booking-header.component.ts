@@ -5,6 +5,8 @@ import { ToastrService } from 'ngx-toastr';
 import { BookingHistoryComponent } from '../booking-history/booking-history.component';
 import { HttpClient } from '@angular/common/http';
 import { BookingService } from '../../service/booking.service';
+import { LanguageService } from '../../service/language.service';
+import { ThemeService } from '../../../theme/theme.service';
 
 @Component({
   selector: 'app-booking-header',
@@ -14,16 +16,20 @@ import { BookingService } from '../../service/booking.service';
 })
 export class BookingHeaderComponent implements OnInit {
   unreadCount: number = 0;
+  isDarkTheme = false;
 
   constructor(
     private router: Router,
     private toastr: ToastrService,
     private dialog: MatDialog,
-    private notificationService: BookingService
+    private notificationService: BookingService,
+    private languageService: LanguageService,
+    private themeService: ThemeService
   ) {}
 
   ngOnInit(): void {
     this.fetchUnreadCount();
+    this.isDarkTheme = this.themeService.getCurrentTheme();
   }
 
 
@@ -62,6 +68,15 @@ export class BookingHeaderComponent implements OnInit {
 
   NavigateToCalender() {
     this.router.navigate(['/calender']);
+  }
+
+  switchLanguage(language: string) {
+    this.languageService.changeLanguage(language);
+  }
+
+  toggleTheme() {
+    this.themeService.toggleTheme();
+    this.isDarkTheme = this.themeService.getCurrentTheme();
   }
 
   NavigateToContact() {

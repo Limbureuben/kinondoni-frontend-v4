@@ -1,9 +1,6 @@
-<app-booking-header></app-booking-header>
-
-<div *ngIf="calendarReady" class="calendar-container">
-  <full-calendar [options]="calendarOptions"></full-calendar>
-</div>
-
-<div *ngIf="!calendarReady">
-  Loading calendar...
-</div>
+<app-booking-header />
+<main class="calendar-page">
+  <section class="page-heading"><div><span>{{ 'BOOKING.CALENDAR.EYEBROW' | translate }}</span><h1>{{ 'BOOKING.CALENDAR.TITLE' | translate }}</h1><p>{{ 'BOOKING.CALENDAR.SUBTITLE' | translate }}</p></div><button mat-flat-button routerLink="/booking-map"><mat-icon>add_location_alt</mat-icon>{{ 'BOOKING.DASHBOARD.NEW_BOOKING' | translate }}</button></section>
+  <section class="calendar-card" *ngIf="calendarReady"><full-calendar [options]="calendarOptions"></full-calendar></section>
+  <section class="loading-card" *ngIf="!calendarReady"><mat-spinner diameter="34"></mat-spinner><span>{{ 'BOOKING.CALENDAR.LOADING' | translate }}</span></section>
+</main>

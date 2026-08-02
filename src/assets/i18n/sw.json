@@ -536,5 +536,15 @@
     "SIGN_IN_ACCOUNT": "Ingia kwenye akaunti yako",
     "CONTINUE_GUEST": "Endelea kama Mgeni",
     "PRIVACY": "Taarifa zako zinalindwa na kuwekwa kwa faragha."
+  },
+  "BOOKING": {
+    "NAV": { "DASHBOARD": "Dashibodi", "SPACES": "Tafuta eneo", "MY_BOOKINGS": "Nafasi nilizohifadhi", "CALENDAR": "Kalenda", "MAIN_SITE": "Tovuti kuu", "LOGOUT": "Toka" },
+    "HEADER": { "COUNCIL": "MANISPAA YA KINONDONI", "PORTAL": "Uhifadhi wa Maeneo ya Wazi", "MENU": "Fungua menyu", "HOME": "Nyumbani kwa dashibodi", "NAVIGATION": "Menyu ya uhifadhi", "LANGUAGE": "Badili lugha", "THEME": "Badili mandhari", "NOTIFICATIONS": "Arifa", "ACCOUNT": "Akaunti" },
+    "DASHBOARD": { "EYEBROW": "Tovuti ya uhifadhi kwa wananchi", "TITLE": "Muhtasari wa nafasi zako", "SUBTITLE": "Simamia nafasi ulizohifadhi katika sehemu moja iliyo wazi.", "NEW_BOOKING": "Hifadhi eneo la wazi", "OVERVIEW": "Takwimu za uhifadhi", "ALL_TIME": "Wakati wote", "TOTAL": "Jumla ya nafasi", "APPROVED": "Zilizokubaliwa", "PENDING": "Zinazosubiri", "RECENT": "Nafasi za hivi karibuni", "RECENT_HELP": "Shughuli zako za hivi karibuni", "VIEW_ALL": "Angalia zote", "EMPTY": "Bado hakuna nafasi", "EMPTY_HELP": "Maombi yako ya uhifadhi yataonekana hapa.", "QUICK_ACTIONS": "Vitendo vya haraka", "QUICK_HELP": "Endelea kwenye huduma unayohitaji", "FIND_SPACE": "Chunguza maeneo ya wazi", "FIND_SPACE_HELP": "Angalia ramani shirikishi ya uhifadhi", "CHECK_CALENDAR": "Angalia upatikanaji", "CHECK_HELP": "Ona tarehe zilizohifadhiwa kwa haraka" },
+    "FIELDS": { "USERNAME": "Jina la mtumiaji", "START_DATE": "Tarehe ya kuanza", "END_DATE": "Tarehe ya mwisho", "PURPOSE": "Madhumuni", "STATUS": "Hali", "CONTACT": "Mawasiliano", "WARD": "Kata" },
+    "STATUS": { "ACCEPTED": "Imekubaliwa", "PENDING": "Inasubiri", "REJECTED": "Imekataliwa" },
+    "MAP": { "TITLE": "Tafuta eneo lako la wazi", "SUBTITLE": "Tafuta kwenye ramani na uchague eneo linalopatikana ili kuanza.", "SEARCH": "Tafuta eneo...", "STREET": "Mitaa", "SATELLITE": "Setilaiti", "TOPOGRAPHIC": "Topografia", "BASIC": "Msingi", "FORM_TITLE": "Hifadhi eneo la wazi", "FORM_HELP": "Jaza maelezo ya eneo ulilochagua.", "USERNAME_PLACEHOLDER": "Ingiza jina la mtumiaji", "CONTACT_PLACEHOLDER": "mf. 0625219727", "SELECT_DATE": "Chagua tarehe", "PURPOSE_PLACEHOLDER": "Eleza tukio au shughuli", "SELECT_WARD": "Chagua kata", "REQUIRED": "Sehemu hii inahitajika", "SUBMIT": "Tuma ombi", "SUBMITTING": "Ombi linatumwa...", "CLOSE": "Funga fomu" },
+    "CALENDAR": { "EYEBROW": "Upatikanaji", "TITLE": "Kalenda ya uhifadhi", "SUBTITLE": "Angalia tarehe zilizohifadhiwa na panga uhifadhi wako ujao.", "LOADING": "Kalenda inapakiwa..." },
+    "HISTORY": { "TITLE": "Historia ya uhifadhi", "SUBTITLE": "Kagua na simamia maombi yako yaliyopita.", "SEARCH": "Tafuta nafasi", "SEARCH_PLACEHOLDER": "Tafuta kwa jina au madhumuni", "ACTIONS": "Vitendo", "DELETE": "Futa nafasi", "CLOSE": "Funga dirisha" }
   }
 }
