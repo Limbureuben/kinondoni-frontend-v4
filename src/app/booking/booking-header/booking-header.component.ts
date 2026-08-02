@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { BookingService } from '../../service/booking.service';
 import { LanguageService } from '../../service/language.service';
 import { ThemeService } from '../../../theme/theme.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-booking-header',
@@ -17,6 +18,8 @@ import { ThemeService } from '../../../theme/theme.service';
 export class BookingHeaderComponent implements OnInit {
   unreadCount: number = 0;
   isDarkTheme = false;
+  activeLanguage = 'en';
+  sidebarOpen = false;
 
   constructor(
     private router: Router,
@@ -24,12 +27,15 @@ export class BookingHeaderComponent implements OnInit {
     private dialog: MatDialog,
     private notificationService: BookingService,
     private languageService: LanguageService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
     this.fetchUnreadCount();
     this.isDarkTheme = this.themeService.getCurrentTheme();
+    this.activeLanguage = this.languageService.getCurrentLanguage();
+    this.translate.onLangChange.subscribe(event => this.activeLanguage = event.lang);
   }
 
 
@@ -72,7 +78,11 @@ export class BookingHeaderComponent implements OnInit {
 
   switchLanguage(language: string) {
     this.languageService.changeLanguage(language);
+    this.activeLanguage = language;
+    this.sidebarOpen = false;
   }
+
+  closeSidebar() { this.sidebarOpen = false; }
 
   toggleTheme() {
     this.themeService.toggleTheme();

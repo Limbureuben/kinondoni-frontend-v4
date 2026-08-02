@@ -1,51 +1,41 @@
-<header class="booking-header">
-  <div class="header-inner">
-    <button mat-icon-button class="mobile-only" (click)="drawer.toggle()" [attr.aria-label]="'BOOKING.HEADER.MENU' | translate">
-      <mat-icon>menu</mat-icon>
+<div class="mobile-bar">
+  <button mat-icon-button (click)="sidebarOpen = true" [attr.aria-label]="'BOOKING.HEADER.MENU' | translate"><mat-icon>menu</mat-icon></button>
+  <button class="mobile-brand" (click)="NavigateToDashboard()"><img src="assets/images/emblem.png" alt=""><span>{{ 'BOOKING.HEADER.PORTAL' | translate }}</span></button>
+  <button mat-icon-button [matBadge]="unreadCount" matBadgeColor="warn" [matBadgeHidden]="unreadCount === 0"><mat-icon>notifications_none</mat-icon></button>
+</div>
+
+<button class="sidebar-backdrop" [class.visible]="sidebarOpen" (click)="closeSidebar()" aria-label="Close menu"></button>
+
+<aside class="booking-sidebar" [class.open]="sidebarOpen">
+  <div class="brand-row">
+    <button class="brand" (click)="NavigateToDashboard(); closeSidebar()" [attr.aria-label]="'BOOKING.HEADER.HOME' | translate">
+      <span class="brand-mark"><img src="assets/images/emblem.png" alt=""></span>
+      <span class="brand-copy"><strong>{{ 'BOOKING.HEADER.COUNCIL' | translate }}</strong><small>{{ 'BOOKING.HEADER.PORTAL' | translate }}</small></span>
     </button>
-
-    <button class="brand" (click)="NavigateToDashboard()" [attr.aria-label]="'BOOKING.HEADER.HOME' | translate">
-      <span class="brand-mark"><img src="assets/images/emblem.png" alt="" /></span>
-      <span class="brand-copy">
-        <strong>{{ 'BOOKING.HEADER.COUNCIL' | translate }}</strong>
-        <small>{{ 'BOOKING.HEADER.PORTAL' | translate }}</small>
-      </span>
-    </button>
-
-    <nav class="desktop-menu" [attr.aria-label]="'BOOKING.HEADER.NAVIGATION' | translate">
-      <button mat-button routerLink="/booking-dashboard" routerLinkActive="active"><mat-icon>space_dashboard</mat-icon>{{ 'BOOKING.NAV.DASHBOARD' | translate }}</button>
-      <button mat-button routerLink="/booking-map" routerLinkActive="active"><mat-icon>map</mat-icon>{{ 'BOOKING.NAV.SPACES' | translate }}</button>
-      <button mat-button (click)="openReportHistoryDialog()"><mat-icon>history</mat-icon>{{ 'BOOKING.NAV.MY_BOOKINGS' | translate }}</button>
-      <button mat-button routerLink="/calender" routerLinkActive="active"><mat-icon>calendar_month</mat-icon>{{ 'BOOKING.NAV.CALENDAR' | translate }}</button>
-    </nav>
-
-    <span class="spacer"></span>
-
-    <button mat-icon-button [matMenuTriggerFor]="languageMenu" [matTooltip]="'BOOKING.HEADER.LANGUAGE' | translate"><mat-icon>language</mat-icon></button>
-    <button mat-icon-button (click)="toggleTheme()" [matTooltip]="'BOOKING.HEADER.THEME' | translate"><mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon></button>
-    <button mat-icon-button [matBadge]="unreadCount" matBadgeColor="warn" [matBadgeHidden]="unreadCount === 0" (click)="openNotificationDialog()" [matTooltip]="'BOOKING.HEADER.NOTIFICATIONS' | translate"><mat-icon>notifications_none</mat-icon></button>
-    <button class="profile-button" mat-button [matMenuTriggerFor]="profileMenu"><mat-icon>account_circle</mat-icon><span>{{ 'BOOKING.HEADER.ACCOUNT' | translate }}</span><mat-icon>expand_more</mat-icon></button>
+    <button mat-icon-button class="sidebar-close" (click)="closeSidebar()"><mat-icon>close</mat-icon></button>
   </div>
-</header>
 
-<mat-menu #languageMenu="matMenu">
-  <button mat-menu-item (click)="switchLanguage('en')"><span class="language-code">EN</span> English</button>
-  <button mat-menu-item (click)="switchLanguage('sw')"><span class="language-code">SW</span> Kiswahili</button>
-</mat-menu>
+  <div class="sidebar-label">{{ 'BOOKING.HEADER.NAVIGATION' | translate }}</div>
+  <nav class="sidebar-nav">
+    <a routerLink="/booking-dashboard" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>space_dashboard</mat-icon><span>{{ 'BOOKING.NAV.DASHBOARD' | translate }}</span></a>
+    <a routerLink="/booking-map" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>map</mat-icon><span>{{ 'BOOKING.NAV.SPACES' | translate }}</span></a>
+    <button (click)="openReportHistoryDialog(); closeSidebar()"><mat-icon>history</mat-icon><span>{{ 'BOOKING.NAV.MY_BOOKINGS' | translate }}</span></button>
+    <a routerLink="/calender" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>calendar_month</mat-icon><span>{{ 'BOOKING.NAV.CALENDAR' | translate }}</span></a>
+  </nav>
 
-<mat-menu #profileMenu="matMenu">
-  <button mat-menu-item (click)="NavigateToDashboard()"><mat-icon>space_dashboard</mat-icon>{{ 'BOOKING.NAV.DASHBOARD' | translate }}</button>
-  <button mat-menu-item (click)="NavigateBack()"><mat-icon>home</mat-icon>{{ 'BOOKING.NAV.MAIN_SITE' | translate }}</button>
-  <button mat-menu-item (click)="NavigateToLogout()"><mat-icon>logout</mat-icon>{{ 'BOOKING.NAV.LOGOUT' | translate }}</button>
-</mat-menu>
+  <div class="sidebar-spacer"></div>
 
-<mat-drawer-container class="drawer-container" [hasBackdrop]="true">
-  <mat-drawer #drawer mode="over" class="mobile-drawer">
-    <div class="drawer-heading"><span>{{ 'BOOKING.HEADER.PORTAL' | translate }}</span><button mat-icon-button (click)="drawer.close()"><mat-icon>close</mat-icon></button></div>
-    <button mat-button (click)="NavigateToDashboard(); drawer.close()"><mat-icon>space_dashboard</mat-icon>{{ 'BOOKING.NAV.DASHBOARD' | translate }}</button>
-    <button mat-button (click)="NavigateToOpenspace(); drawer.close()"><mat-icon>map</mat-icon>{{ 'BOOKING.NAV.SPACES' | translate }}</button>
-    <button mat-button (click)="openReportHistoryDialog(); drawer.close()"><mat-icon>history</mat-icon>{{ 'BOOKING.NAV.MY_BOOKINGS' | translate }}</button>
-    <button mat-button (click)="NavigateToCalender(); drawer.close()"><mat-icon>calendar_month</mat-icon>{{ 'BOOKING.NAV.CALENDAR' | translate }}</button>
-  </mat-drawer>
-  <mat-drawer-content></mat-drawer-content>
-</mat-drawer-container>
+  <section class="language-panel">
+    <div class="setting-heading"><mat-icon>translate</mat-icon><span>{{ 'BOOKING.HEADER.LANGUAGE' | translate }}</span></div>
+    <div class="language-switch" role="group" [attr.aria-label]="'BOOKING.HEADER.LANGUAGE' | translate">
+      <button [class.active]="activeLanguage === 'en'" (click)="switchLanguage('en')"><span>EN</span>English<mat-icon *ngIf="activeLanguage === 'en'">check</mat-icon></button>
+      <button [class.active]="activeLanguage === 'sw'" (click)="switchLanguage('sw')"><span>SW</span>Kiswahili<mat-icon *ngIf="activeLanguage === 'sw'">check</mat-icon></button>
+    </div>
+  </section>
+
+  <div class="sidebar-tools">
+    <button (click)="toggleTheme()"><mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon><span>{{ 'BOOKING.HEADER.THEME' | translate }}</span></button>
+    <button (click)="NavigateBack()"><mat-icon>home</mat-icon><span>{{ 'BOOKING.NAV.MAIN_SITE' | translate }}</span></button>
+    <button class="logout" (click)="NavigateToLogout()"><mat-icon>logout</mat-icon><span>{{ 'BOOKING.NAV.LOGOUT' | translate }}</span></button>
+  </div>
+</aside>
