@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, NgZone, PLATFORM_ID } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Notification {
   id: number;
@@ -15,7 +16,7 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationServiceService {
-  private apiUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/notifications/';
+  private apiUrl = `${environment.apiUrl}/api/v1/notifications/`;
 
   constructor(private http: HttpClient) {}
 

@@ -9,6 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { match } from 'assert';
 import { jwtDecode } from 'jwt-decode';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
   export type { RegisterData, LoginData };
 
@@ -22,7 +23,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class AuthService {
 
-  private resetUrl = 'https://kinodonibackend.ubunix.co.tz';
+  private readonly resetUrl = environment.apiUrl;
 
   constructor(
     private apollo: Apollo,
@@ -60,7 +61,7 @@ export class AuthService {
   }
 
   uploadProfileImage(formData: FormData): Observable<any> {
-    return this.http.put<any>('https://kinodonibackend.ubunix.co.tz/api/v1/upload-profile-image/', formData);
+    return this.http.put<any>(`${this.resetUrl}/api/v1/upload-profile-image/`, formData);
   }
 
 
@@ -102,7 +103,7 @@ export class AuthService {
   }
 
   getProfile(): Observable<any> {
-    return this.http.get('https://kinodonibackend.ubunix.co.tz/api/v1/profile/');
+    return this.http.get(`${this.resetUrl}/api/v1/profile/`);
   }
 
   sendResetLink(email: string): Observable<any> {

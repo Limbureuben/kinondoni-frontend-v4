@@ -31,7 +31,12 @@ export class LanguageService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('language', supportedLanguage);
     }
-    this.translate.use(supportedLanguage);
+    // Reload first so a previously cached in-memory dictionary cannot leave
+    // newly added keys displayed as their dotted translation paths.
+    this.translate.reloadLang(supportedLanguage).subscribe({
+      next: () => this.translate.use(supportedLanguage),
+      error: () => this.translate.use(supportedLanguage)
+    });
   }
 
   getCurrentLanguage(): string {

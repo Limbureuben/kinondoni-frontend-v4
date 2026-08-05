@@ -42,8 +42,9 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { StreetModule } from './street/street.module';
 
 export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
-}
+    // Version the dictionaries so deployments never reuse stale translation files.
+    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v=20260802-booking-sidebar');
+  }
 
 @NgModule({
   declarations: [

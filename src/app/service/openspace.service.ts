@@ -5,6 +5,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { ADD_OPENSPACE, CONFIRM_REPORT, CREATE_REPORT, DELETE_OPEN_SPACE, GET_ALL_HISTORY, GET_ALL_OPENSPACES, GET_ALL_OPENSPACES_ADMIN, GET_ALL_OPENSPACES_USER, GET_ALL_REPORT_USSD, GET_ALL_REPORTS, GET_ANONYMOUS_REPORTS, GET_HISTORY_COUNT, GET_MY_REPORTS, GET_OPENSPACE_COUNT, GET_REPORT_COUNT, REGISTER_REPORT_MUTATION, TOGGLE_OPENSPACE_STATUS } from '../graphql';
 import { OpenSpaceRegisterData, ToggleOpenSpaceResponse } from '../models/openspace.model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 export type { OpenSpaceRegisterData, ToggleOpenSpaceResponse };
 
@@ -14,9 +15,9 @@ export type { OpenSpaceRegisterData, ToggleOpenSpaceResponse };
 })
 export class OpenspaceService {
 
-  private apiUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/upload/';
-  private confirmReportUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1/confirm-report/';
-  private resetUrl = 'https://kinodonibackend.ubunix.co.tz/api/v1';
+  private apiUrl = `${environment.apiUrl}/api/v1/upload/`;
+  private confirmReportUrl = `${environment.apiUrl}/api/v1/confirm-report/`;
+  private resetUrl = `${environment.apiUrl}/api/v1`;
   private openSpacesSubject = new BehaviorSubject<any[]>([]);
   openSpaces$ = this.openSpacesSubject.asObservable();
 
@@ -33,6 +34,9 @@ export class OpenspaceService {
         longitude: openData.longitude,
         district: openData.district,
         street: openData.street,
+        shapeType: openData.shapeType,
+        boundary: openData.boundary,
+        area: openData.area,
       },
       refetchQueries: [
         { query: GET_ALL_OPENSPACES_ADMIN },

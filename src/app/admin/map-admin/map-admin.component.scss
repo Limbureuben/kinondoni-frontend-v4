@@ -52,6 +52,36 @@ button, input { font: inherit; }
 .coordinates-copy > div { margin-top: 3px; display: flex; gap: 12px; }
 .coordinates-copy span { font-family: Consolas, monospace; font-size: 8px; }
 .coordinates-copy b { color: #64dbaa; font-size: 7px; }
+:host ::ng-deep .drawing-cursor { cursor: crosshair !important; }
+
+.drawing-guide { position: absolute; z-index: 12; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(620px, calc(100% - 36px)); padding: 12px 14px; display: flex; align-items: center; gap: 11px; border-radius: 14px; color: white; background: rgba(9,44,63,.96); box-shadow: 0 16px 38px rgba(9,44,63,.28); }
+.drawing-guide > mat-icon { color: #64dbaa; }
+.drawing-guide > div { flex: 1; display: flex; flex-direction: column; }
+.drawing-guide strong { font-size: 11px; }
+.drawing-guide small { margin-top: 2px; color: #bcd0d4; font-size: 8px; }
+.drawing-guide button { padding: 7px 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; color: white; background: transparent; cursor: pointer; font-size: 8px; }
+.drawing-guide button.finish-drawing { border-color: #64dbaa; color: #092c3f; background: #64dbaa; font-weight: 700; }
+.drawing-guide button:disabled { opacity: .4; cursor: not-allowed; }
+
+.shape-picker-card { position: absolute; z-index: 20; top: 50%; left: 50%; width: min(520px, calc(100% - 36px)); padding: 21px; transform: translate(-50%, -50%); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: white; box-shadow: 0 24px 65px rgba(9,44,63,.28); }
+.shape-picker-card header { display: flex; align-items: flex-start; gap: 11px; padding-bottom: 16px; border-bottom: 1px solid #e7eeec; }
+.shape-picker-card header > span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: var(--green); background: var(--mint); }
+.shape-picker-card header > div { flex: 1; }
+.shape-picker-card header small { color: var(--green); font-size: 8px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+.shape-picker-card h2 { margin: 2px 0; font-size: 17px; }
+.shape-picker-card p { margin: 0; color: var(--muted); font-size: 9px; }
+.shape-picker-card header > button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 9px; color: var(--muted); background: #f0f5f3; cursor: pointer; }
+.shape-options { padding-top: 16px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.shape-options button { min-height: 105px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #f8fbfa; cursor: pointer; }
+.shape-options button:hover { border-color: var(--green); color: var(--green-dark); background: var(--mint); transform: translateY(-2px); }
+.shape-options mat-icon { color: var(--green); }
+.shape-options strong { font-size: 9px; }
+.shape-options small { color: var(--muted); font-size: 7px; }
+.shape-symbol { width: 25px; height: 25px; display: block; background: var(--green); }
+.shape-symbol.triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shape-symbol.square { border-radius: 2px; }
+.shape-symbol.hexagon { clip-path: polygon(25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%); }
+.shape-symbol.decagon { clip-path: polygon(35% 0,65% 0,90% 20%,100% 50%,90% 80%,65% 100%,35% 100%,10% 80%,0 50%,10% 20%); }
 
 .form-backdrop { position: absolute; inset: 0; z-index: 19; background: rgba(4,24,32,.3); backdrop-filter: blur(2px); }
 .location-form-card { position: absolute; z-index: 20; top: 108px; right: 18px; width: min(365px, calc(100% - 36px)); max-height: calc(100% - 126px); overflow-y: auto; padding: 21px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: white; box-shadow: 0 24px 65px rgba(9,44,63,.25); }
@@ -72,6 +102,13 @@ button, input { font: inherit; }
 .selection-note span { display: flex; flex-direction: column; }
 .selection-note strong { font-size: 8px; }
 .selection-note small { margin-top: 2px; color: var(--muted); font-size: 7px; }
+.boundary-summary { margin: 0 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.boundary-summary > span { min-width: 0; padding: 9px 7px; display: grid; grid-template-columns: 19px 1fr; align-items: center; border: 1px solid #dbe8e4; border-radius: 9px; background: #f7faf9; }
+.boundary-summary mat-icon { grid-row: 1 / 3; color: var(--green); font-size: 16px; width: 17px; height: 17px; }
+.boundary-summary small { color: var(--muted); font-size: 6px; }
+.boundary-summary strong { overflow: hidden; text-overflow: ellipsis; font-size: 8px; white-space: nowrap; }
+.boundary-field textarea { resize: vertical; font-family: Consolas, monospace; font-size: 8px; line-height: 1.45; }
+.boundary-field { margin-bottom: 9px; }
 .form-actions { display: grid; grid-template-columns: .7fr 1.3fr; gap: 8px; }
 .cancel-btn, .submit-btn { min-height: 43px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; cursor: pointer; font-size: 9px; font-weight: 700; }
 .cancel-btn { border: 1px solid var(--line); color: var(--ink); background: white; }
@@ -95,6 +132,11 @@ button, input { font: inherit; }
   .legend-header { margin: 0; }
   .legend-items { display: none; }
   .coordinates-display { left: 10px; right: 10px; bottom: 10px; }
+  .drawing-guide { bottom: 10px; align-items: flex-start; }
+  .drawing-guide > mat-icon { display: none; }
+  .shape-picker-card { padding: 17px; }
+  .shape-options { grid-template-columns: repeat(2, 1fr); max-height: 55vh; overflow-y: auto; }
+  .shape-options button { min-height: 85px; }
   .coordinates-copy > div { justify-content: space-between; }
   .form-backdrop { position: fixed; z-index: 999; }
   .location-form-card { position: fixed; z-index: 1000; top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 88dvh; padding: 14px 19px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
@@ -103,5 +145,5 @@ button, input { font: inherit; }
 
 @media (max-width: 390px) {
   .brand-copy { display: none; }
-  .coordinates-row, .form-actions { grid-template-columns: 1fr; }
+  .coordinates-row, .form-actions, .boundary-summary { grid-template-columns: 1fr; }
 }

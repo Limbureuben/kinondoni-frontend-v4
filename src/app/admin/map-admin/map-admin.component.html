@@ -25,8 +25,8 @@
       </label>
 
       <button type="button" class="add-location-btn" (click)="enableAddingMode()">
-        <mat-icon>add_location_alt</mat-icon>
-        <span>{{ 'ADMIN.MAP.ADD_SPACE' | translate }}</span>
+        <mat-icon>edit</mat-icon>
+        <span>Draw open space</span>
       </button>
     </div>
   </header>
@@ -48,6 +48,32 @@
         <span><b>LAT</b> {{ clickedLat.toFixed(6) }}</span>
         <span><b>LNG</b> {{ clickedLng.toFixed(6) }}</span>
       </div>
+    </div>
+  </section>
+
+  <section class="drawing-guide" *ngIf="isDrawing">
+    <mat-icon>gesture</mat-icon>
+    <div>
+      <strong>{{ selectedShape === 'polygon' ? (drawingPoints.length ? 'Choose the next corner' : 'Choose the starting point') : (drawingPoints.length ? 'Choose the outer edge' : 'Choose the centre') }}</strong>
+      <small *ngIf="selectedShape === 'polygon'">Click to place each corner. Move for a straight-line preview, then click the starting point to close the shape.</small>
+      <small *ngIf="selectedShape !== 'polygon'">{{ drawingPoints.length ? 'Move the pointer to size the shape, then click to finish.' : 'Click once at the centre of the open space.' }}</small>
+    </div>
+    <button type="button" (click)="cancelDrawing()">Cancel</button>
+  </section>
+
+  <div class="form-backdrop" *ngIf="showShapePicker" (click)="showShapePicker = false"></div>
+  <section class="shape-picker-card" *ngIf="showShapePicker" role="dialog" aria-modal="true" aria-labelledby="shape-picker-title">
+    <header>
+      <span><mat-icon>category</mat-icon></span>
+      <div><small>Boundary drawing</small><h2 id="shape-picker-title">Choose a shape</h2><p>Select the shape that best matches the open space.</p></div>
+      <button type="button" (click)="showShapePicker = false" aria-label="Close"><mat-icon>close</mat-icon></button>
+    </header>
+    <div class="shape-options">
+      <button type="button" (click)="startDrawing('polygon')"><mat-icon>gesture</mat-icon><strong>Free polygon</strong><small>Draw every corner</small></button>
+      <button type="button" (click)="startDrawing('triangle')"><span class="shape-symbol triangle"></span><strong>Triangle</strong><small>3 sides</small></button>
+      <button type="button" (click)="startDrawing('square')"><span class="shape-symbol square"></span><strong>Square</strong><small>4 sides</small></button>
+      <button type="button" (click)="startDrawing('hexagon')"><span class="shape-symbol hexagon"></span><strong>Hexagon</strong><small>6 sides</small></button>
+      <button type="button" (click)="startDrawing('decagon')"><span class="shape-symbol decagon"></span><strong>Decagon</strong><small>10 sides</small></button>
     </div>
   </section>
 
@@ -79,7 +105,7 @@
       <div class="coordinates-row">
         <mat-form-field appearance="outline" floatLabel="always" class="form-field">
           <mat-label>{{ 'ADMIN.MAP.LATITUDE' | translate }}</mat-label>
-          <input matInput placeholder="-6.774133" formControlName="latitude">
+          <input matInput formControlName="latitude" readonly>
           <mat-error *ngIf="addOpenspace.get('latitude')?.touched && addOpenspace.get('latitude')?.invalid">
             {{ 'ADMIN.MAP.REQUIRED' | translate }}
           </mat-error>
@@ -87,12 +113,24 @@
 
         <mat-form-field appearance="outline" floatLabel="always" class="form-field">
           <mat-label>{{ 'ADMIN.MAP.LONGITUDE' | translate }}</mat-label>
-          <input matInput placeholder="39.230099" formControlName="longitude">
+          <input matInput formControlName="longitude" readonly>
           <mat-error *ngIf="addOpenspace.get('longitude')?.touched && addOpenspace.get('longitude')?.invalid">
             {{ 'ADMIN.MAP.REQUIRED' | translate }}
           </mat-error>
         </mat-form-field>
       </div>
+
+      <div class="boundary-summary">
+        <span><mat-icon>pentagon</mat-icon><small>Shape</small><strong>{{ selectedShape | titlecase }}</strong></span>
+        <span><mat-icon>straighten</mat-icon><small>Estimated area</small><strong>{{ shapeArea | number:'1.0-1' }} m²</strong></span>
+        <span><mat-icon>scatter_plot</mat-icon><small>Boundary points</small><strong>{{ boundaryCoordinates.length - 1 }}</strong></span>
+      </div>
+
+      <mat-form-field appearance="outline" floatLabel="always" class="form-field boundary-field">
+        <mat-label>Boundary coordinates (GeoJSON)</mat-label>
+        <textarea matInput formControlName="boundary" rows="5" readonly></textarea>
+        <mat-hint>These points were collected from the boundary you drew.</mat-hint>
+      </mat-form-field>
 
       <mat-form-field appearance="outline" floatLabel="always" class="form-field">
         <mat-label>{{ 'ADMIN.MAP.WARD' | translate }}</mat-label>
@@ -122,7 +160,7 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="cancel-btn" (click)="closeForm()">{{ 'ADMIN.MAP.CANCEL' | translate }}</button>
+        <button type="button" class="cancel-btn" (click)="redrawBoundary()"><mat-icon>edit</mat-icon> Redraw</button>
         <button type="submit" class="submit-btn" [disabled]="!addOpenspace.valid">
           <mat-icon>save</mat-icon>
           {{ 'ADMIN.MAP.SAVE_LOCATION' | translate }}

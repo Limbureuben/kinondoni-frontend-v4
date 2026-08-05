@@ -132,14 +132,17 @@ export const LOGIN_USER = gql`
 `;
 
 export const ADD_OPENSPACE = gql`
-  mutation AddOpenSpace($name: String!, $latitude: Float!, $longitude: Float!, $district: String!, $street: String!) {
-    addSpace(input: { name: $name, latitude: $latitude, longitude: $longitude, district: $district, street: $street }) {
+  mutation AddOpenSpace($name: String!, $latitude: Float!, $longitude: Float!, $district: String!, $street: String!, $shapeType: String!, $boundary: JSONString!, $area: Float!) {
+    addSpace(input: { name: $name, latitude: $latitude, longitude: $longitude, district: $district, street: $street, shapeType: $shapeType, boundary: $boundary, area: $area }) {
       openspace {
         name
         latitude
         longitude
         district
         street
+        shapeType
+        boundary
+        area
       }
       output {
         message
@@ -218,6 +221,10 @@ export const GET_ALL_OPENSPACES_ADMIN = gql`
       latitude
       longitude
       name
+      street
+      shapeType
+      boundary
+      area
     }
   }
 `;
@@ -233,6 +240,9 @@ export const GET_ALL_OPENSPACES_USER = gql`
       district,
       status,
       street
+      shapeType
+      boundary
+      area
     }
   }
 `;

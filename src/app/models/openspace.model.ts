@@ -4,6 +4,9 @@ export interface OpenSpaceRegisterData{
   longitude: number,
   district: string,
   street: string,
+  shapeType: string,
+  boundary: string,
+  area: number,
 }
 
 export interface ToggleOpenSpaceResponse {

@@ -5,12 +5,13 @@ import { RegisterData, User } from '../models/openspace.model';
 import { Apollo } from 'apollo-angular';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Token } from 'graphql';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BookingService {
-  private resetUrl = 'https://kinodonibackend.ubunix.co.tz';
+  private resetUrl = environment.apiUrl;
 
   constructor(
     private apollo: Apollo,
@@ -97,7 +98,7 @@ export class BookingService {
 
   acceptBooking(bookingId: number, description: string): Observable<any> {
   const payload = { description };
-  const url = `https://kinodonibackend.ubunix.co.tz/api/v1/accept-and-forward-booking/${bookingId}/`;
+  const url = `${this.resetUrl}/api/v1/accept-and-forward-booking/${bookingId}/`;
   return this.http.post(url, payload);
 }
 

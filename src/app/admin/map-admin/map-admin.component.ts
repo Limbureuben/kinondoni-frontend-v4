@@ -1,14 +1,15 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, Output } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Map, Marker, config } from '@maptiler/sdk';
+import { Map, config } from '@maptiler/sdk';
 import '@maptiler/sdk/dist/maptiler-sdk.css';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { OpenSpaceRegisterData, OpenspaceService } from '../../service/openspace.service';
-import { error } from 'console';
 import { AuthService } from '../../service/auth.service';
 import { TranslateService } from '@ngx-translate/core';
+
+type ShapeType = 'polygon' | 'triangle' | 'square' | 'hexagon' | 'decagon';
 
 
 @Component({
@@ -24,7 +25,14 @@ export class MapAdminComponent implements OnInit {
   lng: string = '';
   region: string = '';
   district: string = '';
-  marker: Marker | null = null;
+  showShapePicker = false;
+  isDrawing = false;
+  selectedShape: ShapeType | null = null;
+  drawingPoints: [number, number][] = [];
+  boundaryCoordinates: [number, number][] = [];
+  shapeArea = 0;
+  registeredOpenSpaces: any[] = [];
+  private regularShapeCenter: [number, number] | null = null;
 
   clickedLat: number | null = null;
   clickedLng: number | null = null;
@@ -54,7 +62,8 @@ export class MapAdminComponent implements OnInit {
       latitude: ['', Validators.required],
       longitude: ['', Validators.required],
       district: ['', Validators.required],
-      street: ['', Validators.required]
+      street: ['', Validators.required],
+      boundary: ['', Validators.required]
     });
   }
 
@@ -104,77 +113,47 @@ export class MapAdminComponent implements OnInit {
       zoom: 17
     });
 
+    this.map.once('load', () => this.loadRegisteredOpenSpaces());
+
+    this.map.doubleClickZoom.disable();
+
     this.map.on('click', (event) => {
       const { lng, lat } = event.lngLat;
-      this.clickedLat = lat;
-      this.clickedLng = lng;
+      if (!this.isDrawing || !this.selectedShape) return;
 
-      // Approx. 15 meters in degrees
-      const offset = 0.000135;
-
-      const squareCoords = [
-        [
-          [lng - offset, lat + offset], // NW
-          [lng + offset, lat + offset], // NE
-          [lng + offset, lat - offset], // SE
-          [lng - offset, lat - offset], // SW
-          [lng - offset, lat + offset]
-        ]
-      ];
-
-      const polygonData = {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            geometry: {
-              type: 'Polygon',
-              coordinates: squareCoords
-            }
-          }
-        ]
-      };
-
-      ['square-layer', 'square-border'].forEach(layerId => {
-        if (this.map!.getLayer(layerId)) {
-          this.map!.removeLayer(layerId);
+      if (this.selectedShape === 'polygon') {
+        const point: [number, number] = [lng, lat];
+        if (this.drawingPoints.length >= 3 && this.isNearStartingPoint(point)) {
+          this.completeBoundary(this.drawingPoints);
+          return;
         }
-      });
-
-      if (this.map!.getSource('square')) {
-        this.map!.removeSource('square');
+        this.drawingPoints.push(point);
+        this.renderBoundary(this.drawingPoints, false);
+        return;
       }
 
-      // Add new GeoJSON source
-      this.map!.addSource('square', {
-        type: 'geojson',
-        data: polygonData as GeoJSON.FeatureCollection<GeoJSON.Geometry>
-      });
+      if (!this.regularShapeCenter) {
+        this.regularShapeCenter = [lng, lat];
+        this.drawingPoints = [[lng, lat]];
+        return;
+      }
 
-      // Add fill layer
-      this.map!.addLayer({
-        id: 'square-layer',
-        type: 'fill',
-        source: 'square',
-        layout: {},
-        paint: {
-          'fill-color': '#62CE5CFF',
-          'fill-opacity': 0.3
-        }
-      });
-
-      // Add border layer
-      this.map!.addLayer({
-        id: 'square-border',
-        type: 'line',
-        source: 'square',
-        layout: {},
-        paint: {
-          'line-color': '#000000',
-          'line-width': 2
-        }
-      });
+      const sides = this.shapeSides(this.selectedShape);
+      const coordinates = this.createRegularPolygon(this.regularShapeCenter, [lng, lat], sides);
+      this.completeBoundary(coordinates);
     });
+
+    this.map.on('mousemove', (event) => {
+      if (this.isDrawing && this.selectedShape === 'polygon' && this.drawingPoints.length) {
+        const cursor: [number, number] = [event.lngLat.lng, event.lngLat.lat];
+        this.renderBoundary([...this.drawingPoints, cursor], false, true);
+        return;
+      }
+      if (!this.isDrawing || !this.selectedShape || this.selectedShape === 'polygon' || !this.regularShapeCenter) return;
+      const edge: [number, number] = [event.lngLat.lng, event.lngLat.lat];
+      this.renderBoundary(this.createRegularPolygon(this.regularShapeCenter, edge, this.shapeSides(this.selectedShape)), true);
+    });
+
   }
 }
 
@@ -190,7 +169,10 @@ export class MapAdminComponent implements OnInit {
       latitude: parseFloat(this.addOpenspace.value.latitude),
       longitude: parseFloat(this.addOpenspace.value.longitude),
       district: this.addOpenspace.value.district,
-      street: this.addOpenspace.value.street
+      street: this.addOpenspace.value.street,
+      shapeType: this.selectedShape!,
+      boundary: this.addOpenspace.value.boundary,
+      area: this.shapeArea
     };
 
     this.openService.addSpace(openspaceData).subscribe({
@@ -199,6 +181,9 @@ export class MapAdminComponent implements OnInit {
         if (response.success) {
           this.toastr.success(response.message, this.translate.instant('AUTH.SUCCESS'), { positionClass: 'toast-top-right' });
           this.closeForm();
+          this.clearBoundary();
+          this.addOpenspace.reset();
+          this.loadRegisteredOpenSpaces();
         }
       },
       error: () => {
@@ -212,11 +197,268 @@ export class MapAdminComponent implements OnInit {
   }
 
   enableAddingMode() {
-    this.showForm = true;
+    this.showForm = false;
+    this.showShapePicker = false;
+    this.startDrawing('polygon');
   }
 
   closeForm() {
     this.showForm = false;
+  }
+
+  startDrawing(shape: ShapeType) {
+    this.clearBoundary();
+    this.selectedShape = shape;
+    this.showShapePicker = false;
+    this.isDrawing = true;
+    this.drawingPoints = [];
+    this.regularShapeCenter = null;
+    this.map?.getCanvas().classList.add('drawing-cursor');
+  }
+
+  cancelDrawing(clear = true) {
+    this.isDrawing = false;
+    this.selectedShape = null;
+    this.drawingPoints = [];
+    this.regularShapeCenter = null;
+    this.map?.getCanvas().classList.remove('drawing-cursor');
+    if (clear) this.clearBoundary();
+  }
+
+  undoLastPoint() {
+    if (this.selectedShape !== 'polygon' || !this.drawingPoints.length) return;
+    this.drawingPoints.pop();
+    this.renderBoundary(this.drawingPoints, false);
+  }
+
+  finishPolygon() {
+    if (this.selectedShape === 'polygon' && this.drawingPoints.length >= 3) {
+      this.completeBoundary(this.drawingPoints);
+    }
+  }
+
+  private completeBoundary(points: [number, number][]) {
+    if (points.length < 3) return;
+    this.boundaryCoordinates = [...points, points[0]];
+    this.renderBoundary(points, true);
+    const center = this.calculateCenter(points);
+    this.clickedLng = center[0];
+    this.clickedLat = center[1];
+    this.shapeArea = this.calculateArea(this.boundaryCoordinates);
+    this.addOpenspace.patchValue({
+      latitude: center[1],
+      longitude: center[0],
+      boundary: JSON.stringify({ type: 'Polygon', coordinates: [this.boundaryCoordinates] }, null, 2)
+    });
+    this.isDrawing = false;
+    this.map?.getCanvas().classList.remove('drawing-cursor');
+    this.showForm = true;
+  }
+
+  private shapeSides(shape: ShapeType): number {
+    return { triangle: 3, square: 4, hexagon: 6, decagon: 10, polygon: 0 }[shape];
+  }
+
+  private createRegularPolygon(center: [number, number], edge: [number, number], sides: number): [number, number][] {
+    const dx = edge[0] - center[0];
+    const dy = edge[1] - center[1];
+    const radius = Math.sqrt(dx * dx + dy * dy);
+    const startAngle = Math.atan2(dy, dx);
+    return Array.from({ length: sides }, (_, i) => {
+      const angle = startAngle + (i * Math.PI * 2) / sides;
+      return [center[0] + radius * Math.cos(angle), center[1] + radius * Math.sin(angle)] as [number, number];
+    });
+  }
+
+  private renderBoundary(points: [number, number][], closed: boolean, hasCursorPreview = false) {
+    if (!this.map) return;
+    const path = closed && points.length >= 3 ? [...points, points[0]] : points;
+    const boundaryFeature = points.length >= 2 ? {
+      type: 'Feature',
+      properties: {},
+      geometry: closed && points.length >= 3
+        ? { type: 'Polygon', coordinates: [path] }
+        : { type: 'LineString', coordinates: path }
+    } : null;
+    const fixedPoints = hasCursorPreview ? points.slice(0, -1) : points;
+    const vertexFeatures = fixedPoints.map((point, index) => ({
+      type: 'Feature',
+      properties: { vertex: true, first: index === 0 },
+      geometry: { type: 'Point', coordinates: point }
+    }));
+    const data: any = {
+      type: 'FeatureCollection',
+      features: [...(boundaryFeature ? [boundaryFeature] : []), ...vertexFeatures]
+    };
+    const source: any = this.map.getSource('openspace-boundary');
+    if (source) source.setData(data);
+    else {
+      this.map.addSource('openspace-boundary', { type: 'geojson', data });
+      this.map.addLayer({ id: 'openspace-fill', type: 'fill', source: 'openspace-boundary', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': '#19a974', 'fill-opacity': 0.35 } });
+      this.map.addLayer({ id: 'openspace-border', type: 'line', source: 'openspace-boundary', paint: { 'line-color': '#075d46', 'line-width': 3 } });
+      this.map.addLayer({
+        id: 'openspace-vertices',
+        type: 'circle',
+        source: 'openspace-boundary',
+        paint: {
+          'circle-radius': ['case', ['==', ['get', 'first'], true], 8, 5],
+          'circle-color': ['case', ['==', ['get', 'first'], true], '#f4b942', '#ffffff'],
+          'circle-stroke-color': '#075d46',
+          'circle-stroke-width': 3
+        }
+      });
+    }
+  }
+
+  private clearBoundary() {
+    if (this.map) {
+      ['openspace-fill', 'openspace-border', 'openspace-vertices'].forEach(id => { if (this.map!.getLayer(id)) this.map!.removeLayer(id); });
+      if (this.map.getSource('openspace-boundary')) this.map.removeSource('openspace-boundary');
+    }
+    this.boundaryCoordinates = [];
+    this.shapeArea = 0;
+    this.clickedLat = null;
+    this.clickedLng = null;
+    this.addOpenspace.patchValue({ latitude: '', longitude: '', boundary: '' });
+  }
+
+  redrawBoundary() {
+    this.showForm = false;
+    this.startDrawing('polygon');
+  }
+
+  private loadRegisteredOpenSpaces() {
+    this.openService.getAllOpenSpacesAdmin().subscribe({
+      next: spaces => {
+        this.registeredOpenSpaces = spaces;
+        this.renderRegisteredOpenSpaces();
+      },
+      error: err => console.error('Failed to load registered open spaces:', err)
+    });
+  }
+
+  private renderRegisteredOpenSpaces() {
+    if (!this.map || !this.map.loaded()) return;
+
+    this.registeredOpenSpaces.forEach(space => {
+      const geometry = this.parseBoundary(space.boundary);
+      if (!geometry) return;
+
+      const sourceId = `registered-space-${space.id}`;
+      const fillLayerId = `${sourceId}-fill`;
+      const borderLayerId = `${sourceId}-border`;
+      const markerSourceId = `${sourceId}-marker`;
+      const data: any = {
+        type: 'Feature',
+        properties: { id: space.id, name: space.name },
+        geometry
+      };
+      const source: any = this.map!.getSource(sourceId);
+
+      if (source) {
+        source.setData(data);
+        return;
+      }
+
+      this.map!.addSource(sourceId, { type: 'geojson', data });
+      this.map!.addLayer({
+        id: fillLayerId,
+        type: 'fill',
+        source: sourceId,
+        paint: { 'fill-color': '#0b7a5b', 'fill-opacity': 0.38 }
+      });
+      this.map!.addLayer({
+        id: borderLayerId,
+        type: 'line',
+        source: sourceId,
+        paint: { 'line-color': '#064b39', 'line-width': 3 }
+      });
+
+      if (!this.map!.getSource(markerSourceId)) {
+        this.map!.addSource(markerSourceId, {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            properties: { id: space.id, name: space.name },
+            geometry: { type: 'Point', coordinates: [space.longitude, space.latitude] }
+          } as any
+        });
+        this.map!.addLayer({
+          id: `${markerSourceId}-circle`,
+          type: 'circle',
+          source: markerSourceId,
+          maxzoom: 16,
+          paint: {
+            'circle-radius': 8,
+            'circle-color': '#d32f2f',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 3
+          }
+        });
+        this.map!.addLayer({
+          id: `${markerSourceId}-label`,
+          type: 'symbol',
+          source: markerSourceId,
+          maxzoom: 16,
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-size': 11,
+            'text-offset': [0, 1.5],
+            'text-anchor': 'top',
+            'text-allow-overlap': false
+          },
+          paint: {
+            'text-color': '#092c3f',
+            'text-halo-color': '#ffffff',
+            'text-halo-width': 2
+          }
+        });
+      }
+      this.map!.on('mouseenter', fillLayerId, () => { this.map!.getCanvas().style.cursor = 'pointer'; });
+      this.map!.on('mouseleave', fillLayerId, () => { this.map!.getCanvas().style.cursor = ''; });
+    });
+  }
+
+  private parseBoundary(rawBoundary: unknown): { type: 'Polygon'; coordinates: number[][][] } | null {
+    let boundary: any = rawBoundary;
+    try {
+      if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+      if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+    } catch {
+      return null;
+    }
+
+    if (boundary?.type !== 'Polygon' || !Array.isArray(boundary.coordinates?.[0]) || boundary.coordinates[0].length < 4) {
+      return null;
+    }
+    return boundary;
+  }
+
+  private calculateCenter(points: [number, number][]): [number, number] {
+    const sum = points.reduce((acc, point) => [acc[0] + point[0], acc[1] + point[1]] as [number, number], [0, 0]);
+    return [sum[0] / points.length, sum[1] / points.length];
+  }
+
+  private isNearStartingPoint(point: [number, number]): boolean {
+    if (!this.map || !this.drawingPoints.length) return false;
+    const start = this.map.project(this.drawingPoints[0]);
+    const current = this.map.project(point);
+    const dx = start.x - current.x;
+    const dy = start.y - current.y;
+    return Math.sqrt(dx * dx + dy * dy) <= 14;
+  }
+
+  private calculateArea(points: [number, number][]): number {
+    if (points.length < 4) return 0;
+    const meanLat = points.reduce((sum, p) => sum + p[1], 0) / points.length;
+    const metresLng = 111320 * Math.cos(meanLat * Math.PI / 180);
+    const metresLat = 110540;
+    let area = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      area += (points[i][0] * metresLng) * (points[i + 1][1] * metresLat) -
+        (points[i + 1][0] * metresLng) * (points[i][1] * metresLat);
+    }
+    return Math.abs(area / 2);
   }
 
   goBack() {

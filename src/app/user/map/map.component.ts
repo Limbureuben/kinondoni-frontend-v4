@@ -100,7 +100,9 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
 addMarkersToMap(): void {
-  this.map?.on('load', () => {
+  if (!this.map) return;
+
+  const renderSpaces = () => {
     // Load the icon image first
     (this.map as any).loadImage('assets/images/location.png')
       .then((image: any) => {
@@ -109,16 +111,7 @@ addMarkersToMap(): void {
         }
         // Now loop through open spaces and render each
         this.openSpaces.forEach(space => {
-          const size = 0.00025; // Approx 50m square
-          const coordinates = [
-            [
-              [space.longitude - size, space.latitude - size],
-              [space.longitude + size, space.latitude - size],
-              [space.longitude + size, space.latitude + size],
-              [space.longitude - size, space.latitude + size],
-              [space.longitude - size, space.latitude - size]
-            ]
-          ];
+          const coordinates = this.getBoundaryCoordinates(space);
 
           const polygonGeoJSON: GeoJSON.Feature<GeoJSON.Polygon> = {
             type: 'Feature',
@@ -131,10 +124,13 @@ addMarkersToMap(): void {
               latitude: space.latitude,
               longitude: space.longitude,
               street: space.street,
+              spaceId: space.id,
+              shapeType: space.shapeType,
+              area: space.area
             }
           };
 
-          const sourceId = `space-${space.name}-${space.latitude}`;
+          const sourceId = `space-${space.id}`;
           const iconSourceId = `${sourceId}-icon`;
 
           // Add polygon source/layers
@@ -221,7 +217,7 @@ addMarkersToMap(): void {
                   border-radius: 3px;
                   cursor: pointer;
                 " onmouseover="this.style.backgroundColor='#155fa0'" onmouseout="this.style.backgroundColor='#1976d2'">
-                  Report
+                  Report illegal use
                 </button>
               </div>
             </div>
@@ -254,9 +250,43 @@ addMarkersToMap(): void {
         });
       })
       .catch((error: any) => {
-        throw error;
+        console.error('Failed to load open-space map icon:', error);
       });
-  });
+  };
+
+  if (this.map.loaded()) renderSpaces();
+  else this.map.once('load', renderSpaces);
+}
+
+private getBoundaryCoordinates(space: any): number[][][] {
+  let boundary = space.boundary;
+
+  try {
+    if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+    // Support a JSON string returned inside GraphQL's JSONString scalar.
+    if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+  } catch {
+    boundary = null;
+  }
+
+  if (
+    boundary?.type === 'Polygon' &&
+    Array.isArray(boundary.coordinates) &&
+    Array.isArray(boundary.coordinates[0]) &&
+    boundary.coordinates[0].length >= 4
+  ) {
+    return boundary.coordinates;
+  }
+
+  // Backward compatibility for open spaces registered before boundaries existed.
+  const size = 0.00025;
+  return [[
+    [space.longitude - size, space.latitude - size],
+    [space.longitude + size, space.latitude - size],
+    [space.longitude + size, space.latitude + size],
+    [space.longitude - size, space.latitude + size],
+    [space.longitude - size, space.latitude - size]
+  ]];
 }
 
 
