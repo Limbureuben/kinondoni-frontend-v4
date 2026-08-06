@@ -801,6 +801,11 @@ body.dark-theme .homepage-language-menu .language-option.mat-mdc-menu-item:focus
   border-radius: 0 !important;
 }
 
+.homepage-profile-dialog .mat-mdc-dialog-surface {
+  overflow: hidden;
+  border-radius: 0 !important;
+}
+
 @media (max-width: 650px) {
   .report-status-dialog {
     width: calc(100vw - 20px) !important;

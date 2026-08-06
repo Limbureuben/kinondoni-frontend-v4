@@ -22,10 +22,13 @@ export class HeaderComponent {
   ) { }
 
   OnProfile() {
-    const dialogRef = this.dialog.open(SharingprofileComponent, {
-      width: '400px',
-      disableClose: false
-    })
+    this.dialog.open(SharingprofileComponent, {
+      width: '94vw',
+      maxWidth: '480px',
+      maxHeight: '90vh',
+      disableClose: false,
+      panelClass: 'homepage-profile-dialog'
+    });
   }
 
   OnLogout() {
