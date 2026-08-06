@@ -1,11 +1,19 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component, ViewChild } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { ToastrService } from 'ngx-toastr';
 import { BookingService } from '../../service/booking.service';
+
+interface ReportHistoryItem {
+  report_id: string;
+  space_name?: string | null;
+  description?: string | null;
+  district?: string | null;
+  street?: string | null;
+  created_at: string;
+}
 
 @Component({
   selector: 'app-my-report',
@@ -31,33 +39,48 @@ import { BookingService } from '../../service/booking.service';
     ]
 })
 export class MyReportComponent {
-    showReportHistory = true;
-
-
-  dataSource = new MatTableDataSource<any>([]);
+  readonly displayedColumns = ['report_id', 'space_name', 'description', 'created_at'];
+  dataSource = new MatTableDataSource<ReportHistoryItem>([]);
+  isLoading = true;
+  errorMessage = '';
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor(
     public dialogRef: MatDialogRef<MyReportComponent>,
-    private toastr: ToastrService,
-    private bookingservice: BookingService,
-    private dialog: MatDialog
-  ) {}
+    private bookingService: BookingService
+  ) {
+    this.dataSource.filterPredicate = (report, filter) => {
+      const searchableText = [
+        report.report_id,
+        report.space_name,
+        report.description,
+        report.district,
+        report.street
+      ].filter(Boolean).join(' ').toLowerCase();
 
-   ngOnInit(): void {
-      this.loadbooking();
+      return searchableText.includes(filter);
+    };
   }
 
-  loadbooking() {
-    this.bookingservice.getAllMyHistoryReporting().subscribe({
+  ngOnInit(): void {
+    this.loadReports();
+  }
+
+  loadReports(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.bookingService.getAllMyHistoryReporting().subscribe({
       next: (data) => {
-        this.dataSource.data = data;
-        this.dataSource.paginator = this.paginator;
+        this.dataSource.data = Array.isArray(data) ? data : [];
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error loading reporting history:', error);
+        this.errorMessage = 'Check your connection and try again.';
+        this.isLoading = false;
       }
     });
   }
@@ -67,17 +90,13 @@ export class MyReportComponent {
     this.dataSource.sort = this.sort;
   }
 
-  applyFilter(event: Event) {
+  applyFilter(event: Event): void {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
-  closeReportHistoryDialog() {
+  closeReportHistoryDialog(): void {
     this.dialogRef.close();
   }
-
-  closeTable() {
-    this.showReportHistory = false; // Hide when close button is clicked
-  }
-
 }

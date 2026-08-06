@@ -56,7 +56,10 @@ export class UserHeaderComponent implements OnInit {
   ========================== */
   onProfile(): void {
     this.dialog.open(ProfileComponent, {
-      width: '400px'
+      width: '94vw',
+      maxWidth: '480px',
+      maxHeight: '90vh',
+      panelClass: 'my-profile-dialog'
     });
   }
 
@@ -71,9 +74,11 @@ export class UserHeaderComponent implements OnInit {
 
   openReport(): void {
     this.dialog.open(MyReportComponent, {
-      width: '900px',
-      height: '500px',
-      panelClass: 'animated-dialog'
+      width: '96vw',
+      maxWidth: '1120px',
+      height: '560px',
+      maxHeight: '90vh',
+      panelClass: ['animated-dialog', 'my-reports-dialog']
     });
   }
 
@@ -114,10 +119,12 @@ export class UserHeaderComponent implements OnInit {
     localStorage.removeItem('role');
     localStorage.removeItem('anonymousUser');
 
-    this.toastr.success('Logout successful', 'Success', {
+    this.toastr.success('You have been signed out safely.', 'Signed out', {
       positionClass: 'toast-top-right',
       progressBar: true,
-      timeOut: 1500
+      closeButton: true,
+      timeOut: 1400,
+      extendedTimeOut: 500
     });
 
     setTimeout(() => {

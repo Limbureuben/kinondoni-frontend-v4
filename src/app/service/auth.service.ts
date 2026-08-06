@@ -73,10 +73,12 @@ export class AuthService {
       localStorage.removeItem('lastRoute');
     }
 
-    this.toast.success('Logout successful!', 'Success', {
+    this.toast.success('You have been signed out safely.', 'Signed out', {
       positionClass: 'toast-top-right',
-      timeOut: 1500,
-      progressBar: true
+      timeOut: 1400,
+      extendedTimeOut: 500,
+      progressBar: true,
+      closeButton: true
     });
     setTimeout(() => {
       this.router.navigate(['/']);

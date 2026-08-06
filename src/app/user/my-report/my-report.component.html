@@ -1,48 +1,117 @@
-<mat-dialog-content class="table-container" @popupAnimation>
-  <div class="header-container">
-    <h2 class="table-title">Reporting History</h2>
-    <div class="search-container">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Seach Report</mat-label>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Search booking">
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
+<section class="report-dialog" @popupAnimation aria-labelledby="report-history-title">
+  <header class="dialog-hero">
+    <div class="title-group">
+      <span class="title-icon" aria-hidden="true">
+        <mat-icon>assignment</mat-icon>
+      </span>
+      <div>
+        <span class="eyebrow">My activity</span>
+        <h2 id="report-history-title">Report history</h2>
+        <p>Review and search all the issues you have submitted.</p>
+      </div>
     </div>
-    <button class="close-btn" (click)="closeReportHistoryDialog()">✖</button>
+
+    <button mat-icon-button class="close-btn" type="button"
+      aria-label="Close report history" (click)="closeReportHistoryDialog()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="dialog-toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Search reports</mat-label>
+      <input matInput type="search" (keyup)="applyFilter($event)"
+        placeholder="Search by ID, open space, or description">
+    </mat-form-field>
+
+    <div class="report-count" aria-live="polite">
+      <span class="count-value">{{ dataSource.filteredData.length }}</span>
+      <span>{{ dataSource.filteredData.length === 1 ? 'report' : 'reports' }}</span>
+    </div>
   </div>
 
-  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 custom-table">
-    <thead>
-      <tr mat-header-row *matHeaderRowDef="['report_id', 'space_name', 'description', 'created_at']"></tr>
-    </thead>
-    <tbody>
-      <ng-container matColumnDef="report_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> USERNAME</th>
-        <td mat-cell *matCellDef="let booking"> {{ booking.report_id }} </td>
-      </ng-container>
+  <mat-dialog-content class="dialog-content">
+    <div class="loading-state" *ngIf="isLoading">
+      <span class="loading-icon"><mat-icon>hourglass_top</mat-icon></span>
+      <strong>Loading your reports</strong>
+      <p>Please wait a moment.</p>
+    </div>
 
+    <div class="error-state" *ngIf="!isLoading && errorMessage">
+      <span class="state-icon"><mat-icon>wifi_off</mat-icon></span>
+      <div>
+        <strong>We could not load your reports</strong>
+        <p>{{ errorMessage }}</p>
+      </div>
+      <button type="button" (click)="loadReports()">Try again</button>
+    </div>
 
-      <ng-container matColumnDef="space_name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> OPENSPACE</th>
-        <td mat-cell *matCellDef="let booking"> {{ booking.space_name }} </td>
-      </ng-container>
+    <div class="table-shell" [class.is-hidden]="isLoading || !!errorMessage">
+      <div class="table-scroll">
+        <table mat-table [dataSource]="dataSource" matSort class="reports-table">
+          <ng-container matColumnDef="report_id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Report ID</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="report-id">#{{ report.report_id || '—' }}</span>
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>DISCRIPTIONS</th>
-        <td mat-cell *matCellDef="let booking"> {{ booking.description }} </td>
-      </ng-container>
+          <ng-container matColumnDef="space_name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Open space</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="space-cell">
+                <span class="space-icon"><mat-icon>park</mat-icon></span>
+                <span>
+                  <strong>{{ report.space_name || 'Not specified' }}</strong>
+                  <small *ngIf="report.district || report.street">
+                    {{ report.street || report.district }}<ng-container *ngIf="report.street && report.district">, {{ report.district }}</ng-container>
+                  </small>
+                </span>
+              </span>
+            </td>
+          </ng-container>
 
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="description" [title]="report.description || ''">
+                {{ report.description || 'No description provided' }}
+              </span>
+            </td>
+          </ng-container>
 
-      <!-- Confirmed Time Column -->
-      <ng-container matColumnDef="created_at">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> DATE</th>
-        <td mat-cell *matCellDef="let booking"> {{ booking.created_at }} </td>
-      </ng-container>
+          <ng-container matColumnDef="created_at">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date submitted</th>
+            <td mat-cell *matCellDef="let report">
+              <span class="date-cell">
+                <mat-icon>calendar_today</mat-icon>
+                <span>
+                  <strong>{{ report.created_at | date:'d MMM y' }}</strong>
+                  <small>{{ report.created_at | date:'shortTime' }}</small>
+                </span>
+              </span>
+            </td>
+          </ng-container>
 
-      <tr mat-row *matRowDef="let row; columns: ['report_id', 'space_name', 'description', 'created_at'];" @rowAnimation></tr>
-    </tbody>
-  </table>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" @rowAnimation></tr>
 
-  <!-- Paginator -->
-  <mat-paginator #paginator [pageSizeOptions]="[4, 8, 16]" showFirstLastButtons></mat-paginator>
-</mat-dialog-content>
+          <tr class="mat-row empty-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+              <div class="empty-state">
+                <span class="state-icon"><mat-icon>manage_search</mat-icon></span>
+                <strong>No reports found</strong>
+                <p>Try another search, or submit a report to see it here.</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator #paginator [pageSize]="4" [pageSizeOptions]="[4, 8, 16]"
+        showFirstLastButtons aria-label="Select report history page">
+      </mat-paginator>
+    </div>
+  </mat-dialog-content>
+</section>

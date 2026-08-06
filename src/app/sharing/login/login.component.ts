@@ -81,7 +81,13 @@ OnSubmit() {
         this.toastr.success(
           this.translate.instant('AUTH.LOGIN_SUCCESS'),
           this.translate.instant('AUTH.SUCCESS'),
-          {positionClass: 'toast-top-right', progressBar: true, timeOut: 2000}
+          {
+            positionClass: 'toast-top-right',
+            progressBar: true,
+            closeButton: true,
+            timeOut: 1400,
+            extendedTimeOut: 500
+          }
         );
 
 
@@ -107,13 +113,13 @@ OnSubmit() {
         }
       } else {
           this.toastr.error(response.message || this.translate.instant('AUTH.LOGIN_FAILED'), this.translate.instant('AUTH.ERROR'), {
-            positionClass: 'toast-top-right', progressBar: true, timeOut: 1000
+            positionClass: 'toast-top-right', progressBar: true, closeButton: true, timeOut: 2200, extendedTimeOut: 700
           });
         }
     },
     error: (err) => {
         this.toastr.error(this.translate.instant('AUTH.SOMETHING_WRONG'), this.translate.instant('AUTH.ERROR'), {
-          positionClass: 'toast-top-right', progressBar: true, timeOut: 1000
+          positionClass: 'toast-top-right', progressBar: true, closeButton: true, timeOut: 2200, extendedTimeOut: 700
         });
       }
   })

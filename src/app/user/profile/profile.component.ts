@@ -1,5 +1,4 @@
 import { Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
-import { error } from 'console';
 import { AuthService } from '../../service/auth.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -22,7 +21,11 @@ import { animate, style, transition, trigger } from '@angular/animations';
 export class ProfileComponent implements OnInit{
   user: any;
   selectedFile: File | null = null;
-  defaultProfileImage: string = 'assets/images/profileicon.png'; // Place this image in your assets folder
+  defaultProfileImage = 'assets/images/profileicon.png';
+  isLoading = true;
+  isUploading = false;
+  errorMessage = '';
+  uploadError = '';
 
   @ViewChild('fileInput') fileInput!: ElementRef;
 
@@ -37,13 +40,23 @@ export class ProfileComponent implements OnInit{
     this.loadUserProfile();
   }
 
-  loadUserProfile() {
+  get roleLabel(): string {
+    return this.user?.role ? this.user.role.replace(/_/g, ' ') : 'Resident';
+  }
+
+  loadUserProfile(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
     this.userService.getProfile().subscribe({
       next: (data) => {
         this.user = data;
+        this.isLoading = false;
       },
       error: (err) => {
         console.error('Profile fetch error:', err);
+        this.errorMessage = 'Check your connection and try again.';
+        this.isLoading = false;
       }
     });
   }
@@ -52,27 +65,43 @@ export class ProfileComponent implements OnInit{
     this.fileInput.nativeElement.click();
   }
 
-  onFileSelected(event: any): void {
-    const file: File = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      this.uploadImage();
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.uploadError = '';
+
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.uploadError = 'Please choose a valid image file.';
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      this.uploadError = 'Please choose an image smaller than 5 MB.';
+      return;
+    }
+
+    this.selectedFile = file;
+    this.uploadImage();
   }
 
   uploadImage(): void {
     if (!this.selectedFile) return;
 
+    this.isUploading = true;
+    this.uploadError = '';
     const formData = new FormData();
     formData.append('profile_image', this.selectedFile);
 
     this.userService.uploadProfileImage(formData).subscribe({
       next: () => {
-        this.loadUserProfile(); // Refresh profile
         this.selectedFile = null;
+        this.isUploading = false;
+        this.loadUserProfile();
       },
       error: (err) => {
         console.error('Image upload failed:', err);
+        this.uploadError = 'The image could not be uploaded. Please try again.';
+        this.isUploading = false;
       }
     });
   }

@@ -1,25 +1,84 @@
-<div class="profile-dialog" [@dialogFadeIn]>
-  <div *ngIf="user" class="profile-info">
-
-    <!-- Profile Image Section -->
-    <div class="profile-image-container" (click)="triggerFileInput()">
-      <img
-        [src]="user.profileImageUrl || defaultProfileImage"
-        alt="Profile Image"
-        width="100"
-        height="100"
-        class="profile-image"
-      />
-      <input #fileInput type="file" hidden (change)="onFileSelected($event)" accept="image/*">
+<section class="profile-dialog" [@dialogFadeIn] aria-labelledby="profile-title">
+  <header class="profile-hero">
+    <div>
+      <span class="eyebrow">Account settings</span>
+      <h2 id="profile-title">My profile</h2>
+      <p>Manage your personal details and profile picture.</p>
     </div>
 
-    <!-- Username & Email -->
-    <p><strong>Username:</strong> {{ user.username }}</p>
-    <p><strong>Email:</strong> {{ user.email }}</p>
-  </div>
+    <button mat-icon-button class="close-icon" type="button"
+      aria-label="Close profile" (click)="closeDialog()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
 
-  <div class="dialog-actions">
-    <button mat-raised-button style="color: white; background-color: rgb(100, 100, 177);" (click)="closeDialog()">Close</button>
-    <button mat-raised-button color="warn" (click)="resetPassword()">Reset Password</button>
-  </div>
-</div>
+  <main class="profile-content">
+    <div class="loading-state" *ngIf="isLoading">
+      <span class="state-icon loading"><mat-icon>person</mat-icon></span>
+      <strong>Loading your profile</strong>
+      <p>Please wait a moment.</p>
+    </div>
+
+    <div class="error-state" *ngIf="!isLoading && errorMessage">
+      <span class="state-icon error"><mat-icon>person_off</mat-icon></span>
+      <strong>Profile unavailable</strong>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadUserProfile()">Try again</button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage && user">
+      <div class="identity-card">
+        <button class="profile-image-container" type="button" (click)="triggerFileInput()"
+          [disabled]="isUploading" aria-label="Change profile picture">
+          <img [src]="user.profile_image || user.profileImageUrl || defaultProfileImage"
+            [alt]="user.username + ' profile picture'" class="profile-image">
+          <span class="image-action">
+            <mat-icon>{{ isUploading ? 'hourglass_top' : 'photo_camera' }}</mat-icon>
+          </span>
+        </button>
+        <input #fileInput type="file" hidden (change)="onFileSelected($event)" accept="image/*">
+
+        <div class="identity-copy">
+          <span class="role-badge">{{ roleLabel }}</span>
+          <h3>{{ user.username || 'Kinondoni user' }}</h3>
+          <p>{{ isUploading ? 'Uploading your new picture…' : 'Click the photo to upload a new picture' }}</p>
+        </div>
+      </div>
+
+      <p class="upload-error" *ngIf="uploadError">
+        <mat-icon>error_outline</mat-icon>{{ uploadError }}
+      </p>
+
+      <div class="details-heading">
+        <span>Personal information</span>
+        <small>Your account details</small>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <span class="detail-icon"><mat-icon>person_outline</mat-icon></span>
+          <span>
+            <small>Username</small>
+            <strong>{{ user.username || 'Not provided' }}</strong>
+          </span>
+        </div>
+
+        <div class="detail-card">
+          <span class="detail-icon"><mat-icon>mail_outline</mat-icon></span>
+          <span>
+            <small>Email address</small>
+            <strong [title]="user.email || ''">{{ user.email || 'Not provided' }}</strong>
+          </span>
+        </div>
+      </div>
+    </ng-container>
+  </main>
+
+  <footer class="dialog-actions" *ngIf="!isLoading && !errorMessage && user">
+    <button class="secondary-action" type="button" (click)="resetPassword()">
+      <mat-icon>lock_reset</mat-icon>
+      Reset password
+    </button>
+    <button class="primary-action" type="button" (click)="closeDialog()">Done</button>
+  </footer>
+</section>
