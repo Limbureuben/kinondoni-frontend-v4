@@ -27,8 +27,21 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   locationName: string = '';
   selectedSpace: any = null;
   openSpaces: any[] = [];
+  currentMapStyle = 'streets';
   emailWarning: boolean = false;
   showConfirmationModal = false;
+  private openSpaceMarkers = new globalThis.Map<string, Marker>();
+  private layerHandlers = new globalThis.Map<string, {
+    click: (event: any) => void;
+    mouseenter: () => void;
+    mouseleave: () => void;
+  }>();
+  private readonly restoreOpenSpacesAfterStyleChange = (): void => {
+    // style.load is the safe point for adding custom sources and layers.
+    // Render immediately instead of checking isStyleLoaded(), which can still
+    // briefly return false while this event is being dispatched.
+    if (this.openSpaces.length) this.addMarkersToMap(true);
+  };
 
 
   message: string = '';
@@ -85,6 +98,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       center: [39.230099, -6.774133],
       zoom: 14
     });
+
+    // Base-map style changes remove custom sources and layers. Keep one
+    // permanent listener so every style reload restores all open-space shapes.
+    this.map.on('style.load', this.restoreOpenSpacesAfterStyleChange);
   }
 
   fetchOpenSpaces(): void {
@@ -99,18 +116,11 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-addMarkersToMap(): void {
+addMarkersToMap(styleLoadConfirmed = false): void {
   if (!this.map) return;
 
   const renderSpaces = () => {
-    // Load the icon image first
-    (this.map as any).loadImage('assets/images/location.png')
-      .then((image: any) => {
-        if (!this.map?.hasImage('space-icon')) {
-          this.map?.addImage('space-icon', image);
-        }
-        // Now loop through open spaces and render each
-        this.openSpaces.forEach(space => {
+    this.openSpaces.forEach(space => {
           const coordinates = this.getBoundaryCoordinates(space);
 
           const polygonGeoJSON: GeoJSON.Feature<GeoJSON.Polygon> = {
@@ -131,7 +141,7 @@ addMarkersToMap(): void {
           };
 
           const sourceId = `space-${space.id}`;
-          const iconSourceId = `${sourceId}-icon`;
+          const isSatellite = this.currentMapStyle === 'hybrid';
 
           // Add polygon source/layers
           if (!this.map?.getSource(sourceId)) {
@@ -145,8 +155,8 @@ addMarkersToMap(): void {
               type: 'fill',
               source: sourceId,
               paint: {
-                'fill-color': '#008000',
-                'fill-opacity': 0.5
+                'fill-color': '#0b7a5b',
+                'fill-opacity': isSatellite ? 0.58 : 0.42
               }
             });
 
@@ -155,107 +165,99 @@ addMarkersToMap(): void {
               type: 'line',
               source: sourceId,
               paint: {
-                'line-color': '#000000',
-                'line-width': 1
+                'line-color': isSatellite ? '#d7ffef' : '#07543f',
+                'line-width': isSatellite ? 3 : 2
               }
             });
           }
 
-          // Add icon marker (as symbol layer)
-          const pointGeoJSON: GeoJSON.Feature<GeoJSON.Point> = {
-            type: 'Feature',
-            geometry: {
-              type: 'Point',
-              coordinates: [space.longitude, space.latitude]
+          // DOM markers are independent from the base-map style, so they remain
+          // visible when switching between street, satellite, topo, and basic maps.
+          const markerId = String(space.id);
+          if (!this.openSpaceMarkers.has(markerId)) {
+            const markerElement = this.createOpenSpaceMarker(space);
+            const marker = new Marker({ element: markerElement, anchor: 'bottom' })
+              .setLngLat([space.longitude, space.latitude])
+              .addTo(this.map!);
+
+            this.openSpaceMarkers.set(markerId, marker);
+          }
+
+          const previousHandlers = this.layerHandlers.get(sourceId);
+          if (previousHandlers) {
+            this.map?.off('click', sourceId, previousHandlers.click);
+            this.map?.off('mouseenter', sourceId, previousHandlers.mouseenter);
+            this.map?.off('mouseleave', sourceId, previousHandlers.mouseleave);
+          }
+
+          const handlers = {
+            click: () => this.showSpacePopup(space),
+            mouseenter: () => {
+            this.map!.getCanvas().style.cursor = 'pointer';
             },
-            properties: {
-              title: space.name
+            mouseleave: () => {
+            this.map!.getCanvas().style.cursor = '';
             }
           };
 
-          if (!this.map?.getSource(iconSourceId)) {
-            this.map?.addSource(iconSourceId, {
-              type: 'geojson',
-              data: pointGeoJSON
-            });
-
-            this.map?.addLayer({
-              id: `${iconSourceId}-layer`,
-              type: 'symbol',
-              source: iconSourceId,
-              layout: {
-                'icon-image': 'space-icon',
-                'icon-size': 0.5, // adjust this if original image is not 50px
-                'icon-anchor': 'center',
-                'icon-allow-overlap': true
-              }
-            });
-          }
-
-
-          this.map?.on('click', sourceId, (e) => {
-            const popupContent = document.createElement('div');
-            popupContent.innerHTML = `
-            <div style="
-              font-family: sans-serif;
-              padding: 4px 6px;
-              font-size: 14px;
-              color: #333;
-              max-width: 240px;
-            ">
-              <div><strong>Name:</strong> ${space.name}</div>
-              <div><strong>Kata:</strong> ${space.district}</div>
-              <div><strong>Mtaa:</strong> ${space.street}</div>
-
-              <div style="margin-top: 8px;">
-                <button id="report-btn-${space.id}" style="
-                  background-color: #1976d2;
-                  color: #fff;
-                  border: none;
-                  padding: 5px 12px;
-                  font-size: 13px;
-                  border-radius: 3px;
-                  cursor: pointer;
-                " onmouseover="this.style.backgroundColor='#155fa0'" onmouseout="this.style.backgroundColor='#1976d2'">
-                  Report illegal use
-                </button>
-              </div>
-            </div>
-          `;
-            const popup = new Popup({ closeOnClick: true })
-              .setLngLat([space.longitude, space.latitude])
-              .setDOMContent(popupContent)
-              .addTo(this.map!);
-
-            setTimeout(() => {
-              const reportBtn = document.getElementById(`report-btn-${space.id}`);
-              if (reportBtn) {
-                reportBtn.addEventListener('click', () => {
-                  popup.remove(); // Close the popup
-                  this.openReportForm(space); // Your form method
-                });
-              }
-            }, 100);
-          });
-
-
-
-          this.map?.on('mouseenter', sourceId, () => {
-            this.map!.getCanvas().style.cursor = 'pointer';
-          });
-
-          this.map?.on('mouseleave', sourceId, () => {
-            this.map!.getCanvas().style.cursor = '';
-          });
+          this.map?.on('click', sourceId, handlers.click);
+          this.map?.on('mouseenter', sourceId, handlers.mouseenter);
+          this.map?.on('mouseleave', sourceId, handlers.mouseleave);
+          this.layerHandlers.set(sourceId, handlers);
         });
-      })
-      .catch((error: any) => {
-        console.error('Failed to load open-space map icon:', error);
-      });
   };
 
-  if (this.map.loaded()) renderSpaces();
-  else this.map.once('load', renderSpaces);
+  if (styleLoadConfirmed || (this.map as any).isStyleLoaded?.()) {
+    renderSpaces();
+  } else {
+    this.map.once('style.load', () => this.addMarkersToMap(true));
+  }
+}
+
+private createOpenSpaceMarker(space: any): HTMLElement {
+  const marker = document.createElement('button');
+  marker.type = 'button';
+  marker.className = 'open-space-marker';
+  marker.setAttribute('aria-label', `View ${space.name || 'open space'}`);
+  marker.innerHTML = `
+    <svg viewBox="0 0 48 58" role="img" aria-hidden="true">
+      <path class="marker-pin" d="M24 1.5C12.4 1.5 3 10.9 3 22.5c0 15.4 21 33.8 21 33.8s21-18.4 21-33.8C45 10.9 35.6 1.5 24 1.5Z"/>
+      <circle class="marker-center" cx="24" cy="22.5" r="11"/>
+      <path class="marker-tree" d="M24 13.5l-6.5 9h4v3.5h5v-3.5h4l-6.5-9Zm-2.5 14h5v4h-5v-4Z"/>
+    </svg>`;
+  marker.addEventListener('click', (event) => {
+    event.stopPropagation();
+    this.showSpacePopup(space);
+  });
+  return marker;
+}
+
+private showSpacePopup(space: any): void {
+  if (!this.map) return;
+
+  const popupContent = document.createElement('div');
+  popupContent.innerHTML = `
+    <div style="font-family: Poppins, sans-serif; padding: 5px 7px; font-size: 12px; color: #243f49; max-width: 250px;">
+      <div><strong>Name:</strong> ${space.name || 'Open space'}</div>
+      <div><strong>Kata:</strong> ${space.district || 'Not specified'}</div>
+      <div><strong>Mtaa:</strong> ${space.street || 'Not specified'}</div>
+      <div style="margin-top: 10px;">
+        <button type="button" id="report-btn-${space.id}" style="background:#0b7a5b;color:#fff;border:0;padding:7px 12px;font-size:11px;border-radius:6px;cursor:pointer;">
+          Report illegal use
+        </button>
+      </div>
+    </div>`;
+
+  const popup = new Popup({ closeOnClick: true, offset: 28 })
+    .setLngLat([space.longitude, space.latitude])
+    .setDOMContent(popupContent)
+    .addTo(this.map);
+
+  popupContent.querySelector<HTMLButtonElement>(`#report-btn-${space.id}`)
+    ?.addEventListener('click', () => {
+      popup.remove();
+      this.openReportForm(space);
+    });
 }
 
 private getBoundaryCoordinates(space: any): number[][][] {
@@ -293,6 +295,9 @@ private getBoundaryCoordinates(space: any): number[][][] {
 
 
   ngOnDestroy() {
+    this.openSpaceMarkers.forEach(marker => marker.remove());
+    this.openSpaceMarkers.clear();
+    this.map?.off('style.load', this.restoreOpenSpacesAfterStyleChange);
     this.map?.remove();
   }
 
@@ -472,8 +477,11 @@ cancelSubmission(): void {
     this.selectedSpace = null;
   }
 
-  changeMapStyle(styleName: string) {
+  changeMapStyle(styleName: string): void {
+    if (!this.map || styleName === this.currentMapStyle) return;
+
+    this.currentMapStyle = styleName;
     const styleUrl = `https://api.maptiler.com/maps/${styleName}/style.json?key=9rtSKNwbDOYAoeEEeW9B`;
-    this.map?.setStyle(styleUrl);
+    this.map.setStyle(styleUrl);
   }
 }

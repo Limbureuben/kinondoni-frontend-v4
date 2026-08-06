@@ -376,6 +376,48 @@ body.dark-theme .toast-container .toast-close-button { color: #afc4c0 !important
   .toast-container .ngx-toastr { transition: none; }
 }
 
+/* Persistent open-space markers sit above every MapTiler base-map style. */
+.open-space-marker {
+  width: 32px;
+  height: 40px;
+  padding: 0;
+  display: block;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  filter: drop-shadow(0 5px 6px rgba(4, 35, 27, .34));
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: transform .14s ease, filter .14s ease;
+}
+
+@media (max-width: 520px) {
+  .open-space-marker {
+    width: 29px;
+    height: 36px;
+  }
+}
+
+.open-space-marker:hover,
+.open-space-marker:focus-visible {
+  filter: drop-shadow(0 8px 8px rgba(4, 35, 27, .4));
+  transform: translateY(-3px) scale(1.08);
+}
+
+.open-space-marker:focus-visible {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0b7a5b;
+}
+
+.open-space-marker svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.open-space-marker .marker-pin { fill: #0b7a5b; stroke: #fff; stroke-width: 2.2; }
+.open-space-marker .marker-center { fill: #fff; }
+.open-space-marker .marker-tree { fill: #07543f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .open-space-marker { transition: none; }
+}
+
 html,
 body,
 app-root {
