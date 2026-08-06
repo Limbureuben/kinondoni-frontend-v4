@@ -392,10 +392,12 @@ export const GET_MY_STREET_LEADER = gql`
 export const GET_BOOKED_SPACES = gql`
   query MyQuery {
     bookedOpenspace {
-      date
+      id
+      spaceName
+      startdate
+      enddate
       district
-      duration
-      username
+      status
     }
   }
 `;

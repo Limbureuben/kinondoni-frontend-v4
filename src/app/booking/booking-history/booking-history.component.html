@@ -1,15 +1,123 @@
-<mat-dialog-content class="table-container" @popupAnimation>
-  <div class="header-container">
-    <div><h2 class="table-title">{{ 'BOOKING.HISTORY.TITLE' | translate }}</h2><p class="table-subtitle">{{ 'BOOKING.HISTORY.SUBTITLE' | translate }}</p></div>
-    <mat-form-field appearance="outline" class="search-field"><mat-label>{{ 'BOOKING.HISTORY.SEARCH' | translate }}</mat-label><input matInput (keyup)="applyFilter($event)" [placeholder]="'BOOKING.HISTORY.SEARCH_PLACEHOLDER' | translate"><mat-icon matSuffix>search</mat-icon></mat-form-field>
-    <button class="close-btn" (click)="closeReportHistoryDialog()" [attr.aria-label]="'BOOKING.HISTORY.CLOSE' | translate"><mat-icon>close</mat-icon></button>
-  </div>
-  <div class="table-scroll"><table mat-table [dataSource]="dataSource" matSort class="custom-table">
-    <ng-container matColumnDef="username"><th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BOOKING.FIELDS.USERNAME' | translate }}</th><td mat-cell *matCellDef="let booking">{{ booking.username }}</td></ng-container>
-    <ng-container matColumnDef="purpose"><th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BOOKING.FIELDS.PURPOSE' | translate }}</th><td mat-cell *matCellDef="let booking">{{ booking.purpose }}</td></ng-container>
-    <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>{{ 'BOOKING.FIELDS.STATUS' | translate }}</th><td mat-cell *matCellDef="let booking"><span class="status-badge" [ngClass]="'status-' + booking.status">{{ ('BOOKING.STATUS.' + (booking.status | uppercase)) | translate }}</span></td></ng-container>
-    <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>{{ 'BOOKING.HISTORY.ACTIONS' | translate }}</th><td mat-cell *matCellDef="let booking"><button mat-icon-button color="warn" (click)="deleteBooking(booking.id)" [matTooltip]="'BOOKING.HISTORY.DELETE' | translate"><mat-icon>delete_outline</mat-icon></button></td></ng-container>
-    <tr mat-header-row *matHeaderRowDef="['username','purpose','status','actions']"></tr><tr mat-row *matRowDef="let row; columns: ['username','purpose','status','actions'];" @rowAnimation></tr>
-  </table></div>
-  <mat-paginator #paginator [pageSizeOptions]="[4, 8, 16]" showFirstLastButtons></mat-paginator>
-</mat-dialog-content>
+<app-booking-header />
+
+<main class="history-page" @pageAnimation>
+  <section class="page-heading">
+    <div class="heading-copy">
+      <span class="eyebrow"><mat-icon>history</mat-icon>{{ 'BOOKING.HISTORY.EYEBROW' | translate }}</span>
+      <h1>{{ 'BOOKING.HISTORY.TITLE' | translate }}</h1>
+      <p>{{ 'BOOKING.HISTORY.SUBTITLE' | translate }}</p>
+    </div>
+    <button mat-flat-button class="new-booking" routerLink="/booking-map">
+      <mat-icon>add_location_alt</mat-icon>{{ 'BOOKING.DASHBOARD.NEW_BOOKING' | translate }}
+    </button>
+  </section>
+
+  <section class="records-panel">
+    <header class="panel-header">
+      <div class="panel-title">
+        <span><mat-icon>view_list</mat-icon></span>
+        <div>
+          <h2>{{ 'BOOKING.HISTORY.ALL_REQUESTS' | translate }}</h2>
+          <p>{{ 'BOOKING.HISTORY.ALL_REQUESTS_HELP' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="panel-tools">
+        <span class="result-count" *ngIf="!isLoading && !loadError">
+          {{ dataSource.filteredData.length }} {{ 'BOOKING.HISTORY.REQUESTS' | translate }}
+        </span>
+        <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>{{ 'BOOKING.HISTORY.SEARCH' | translate }}</mat-label>
+          <input matInput (keyup)="applyFilter($event)"
+            [placeholder]="'BOOKING.HISTORY.SEARCH_PLACEHOLDER' | translate">
+        </mat-form-field>
+      </div>
+    </header>
+
+    <div class="panel-body">
+      <div class="state-panel" *ngIf="isLoading">
+        <mat-spinner diameter="38"></mat-spinner>
+        <strong>{{ 'BOOKING.HISTORY.LOADING' | translate }}</strong>
+        <p>{{ 'BOOKING.HISTORY.LOADING_HELP' | translate }}</p>
+      </div>
+
+      <div class="state-panel error" *ngIf="!isLoading && loadError">
+        <span><mat-icon>cloud_off</mat-icon></span>
+        <strong>{{ 'BOOKING.HISTORY.ERROR' | translate }}</strong>
+        <p>{{ 'BOOKING.HISTORY.ERROR_HELP' | translate }}</p>
+        <button type="button" mat-flat-button (click)="loadbooking()">
+          <mat-icon>refresh</mat-icon>{{ 'BOOKING.HISTORY.RETRY' | translate }}
+        </button>
+      </div>
+
+      <div class="table-shell" *ngIf="!isLoading && !loadError && dataSource.data.length">
+        <div class="table-scroll">
+          <table mat-table [dataSource]="dataSource" matSort class="custom-table">
+            <ng-container matColumnDef="space">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BOOKING.HISTORY.SPACE' | translate }}</th>
+              <td mat-cell *matCellDef="let booking">
+                <div class="space-cell">
+                  <span><mat-icon>park</mat-icon></span>
+                  <div>
+                    <strong>{{ booking.space_name || ('BOOKING.HISTORY.OPEN_SPACE' | translate) }}</strong>
+                    <small>{{ booking.username }}</small>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="schedule">
+              <th mat-header-cell *matHeaderCellDef>{{ 'BOOKING.HISTORY.SCHEDULE' | translate }}</th>
+              <td mat-cell *matCellDef="let booking">
+                <div class="date-cell">
+                  <span><mat-icon>calendar_today</mat-icon>{{ booking.startdate | date:'mediumDate' }}</span>
+                  <small>{{ 'BOOKING.HISTORY.TO' | translate }} {{ booking.enddate | date:'mediumDate' }}</small>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="purpose">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BOOKING.FIELDS.PURPOSE' | translate }}</th>
+              <td mat-cell *matCellDef="let booking">
+                <span class="purpose-cell" [matTooltip]="booking.purpose">{{ booking.purpose }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'BOOKING.FIELDS.STATUS' | translate }}</th>
+              <td mat-cell *matCellDef="let booking">
+                <span class="status-badge" [ngClass]="'status-' + booking.status">
+                  <i></i>{{ ('BOOKING.STATUS.' + (booking.status | uppercase)) | translate }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>{{ 'BOOKING.HISTORY.ACTIONS' | translate }}</th>
+              <td mat-cell *matCellDef="let booking">
+                <button type="button" mat-icon-button class="delete-btn" (click)="deleteBooking(booking.id)"
+                  [matTooltip]="'BOOKING.HISTORY.DELETE' | translate">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" @rowAnimation></tr>
+          </table>
+        </div>
+        <mat-paginator #paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+      </div>
+
+      <div class="state-panel empty" *ngIf="!isLoading && !loadError && !dataSource.data.length">
+        <span><mat-icon>event_busy</mat-icon></span>
+        <strong>{{ 'BOOKING.HISTORY.EMPTY' | translate }}</strong>
+        <p>{{ 'BOOKING.HISTORY.EMPTY_HELP' | translate }}</p>
+        <button type="button" mat-flat-button routerLink="/booking-map">
+          <mat-icon>add_location_alt</mat-icon>{{ 'BOOKING.DASHBOARD.NEW_BOOKING' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+</main>

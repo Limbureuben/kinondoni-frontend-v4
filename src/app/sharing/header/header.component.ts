@@ -1,7 +1,5 @@
 import { SharingprofileComponent } from './../sharingprofile/sharingprofile.component';
 import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
-import { LanguageService } from '../../service/language.service';
-import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
@@ -17,8 +15,7 @@ export class HeaderComponent {
   constructor(
     private router: Router,
     public dialog: MatDialog,
-    private toastr: ToastrService,
-    private languageService: LanguageService
+    private toastr: ToastrService
   ) { }
 
   OnProfile() {
@@ -43,10 +40,6 @@ export class HeaderComponent {
     setTimeout(() => {
       this.router.navigate(['/user-home']);
     }, 1500);
-  }
-
-  switchLanguage(lang: string) {
-    this.languageService.changeLanguage(lang);
   }
 
 }

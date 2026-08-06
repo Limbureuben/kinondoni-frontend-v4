@@ -1,6 +1,92 @@
 <app-booking-header />
+
 <main class="calendar-page">
-  <section class="page-heading"><div><span>{{ 'BOOKING.CALENDAR.EYEBROW' | translate }}</span><h1>{{ 'BOOKING.CALENDAR.TITLE' | translate }}</h1><p>{{ 'BOOKING.CALENDAR.SUBTITLE' | translate }}</p></div><button mat-flat-button routerLink="/booking-map"><mat-icon>add_location_alt</mat-icon>{{ 'BOOKING.DASHBOARD.NEW_BOOKING' | translate }}</button></section>
-  <section class="calendar-card" *ngIf="calendarReady"><full-calendar [options]="calendarOptions"></full-calendar></section>
-  <section class="loading-card" *ngIf="!calendarReady"><mat-spinner diameter="34"></mat-spinner><span>{{ 'BOOKING.CALENDAR.LOADING' | translate }}</span></section>
+  <section class="page-heading">
+    <div>
+      <span class="eyebrow"><mat-icon>date_range</mat-icon>{{ 'BOOKING.CALENDAR.EYEBROW' | translate }}</span>
+      <h1>{{ 'BOOKING.CALENDAR.TITLE' | translate }}</h1>
+      <p>{{ 'BOOKING.CALENDAR.SUBTITLE' | translate }}</p>
+    </div>
+    <button mat-flat-button routerLink="/booking-map">
+      <mat-icon>add_location_alt</mat-icon>{{ 'BOOKING.DASHBOARD.NEW_BOOKING' | translate }}
+    </button>
+  </section>
+
+  <section class="tracker-toolbar">
+    <div class="tracker-title">
+      <span><mat-icon>event_available</mat-icon></span>
+      <div>
+        <strong>{{ 'BOOKING.CALENDAR.TRACKER' | translate }}</strong>
+        <small>{{ 'BOOKING.CALENDAR.TRACKER_HELP' | translate }}</small>
+      </div>
+    </div>
+
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'BOOKING.CALENDAR.FILTER_SPACE' | translate }}</mat-label>
+        <mat-select [(ngModel)]="selectedSpace" (selectionChange)="applyFilters()">
+          <mat-option value="all">{{ 'BOOKING.CALENDAR.ALL_SPACES' | translate }}</mat-option>
+          <mat-option *ngFor="let space of spaceOptions" [value]="space">{{ space }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'BOOKING.CALENDAR.FILTER_STATUS' | translate }}</mat-label>
+        <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()">
+          <mat-option value="all">{{ 'BOOKING.CALENDAR.ALL_STATUS' | translate }}</mat-option>
+          <mat-option value="accepted">{{ 'BOOKING.STATUS.ACCEPTED' | translate }}</mat-option>
+          <mat-option value="pending">{{ 'BOOKING.STATUS.PENDING' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button type="button" mat-icon-button class="refresh-btn" (click)="loadBookings()"
+        [matTooltip]="'BOOKING.CALENDAR.REFRESH' | translate"><mat-icon>refresh</mat-icon></button>
+    </div>
+  </section>
+
+  <section class="calendar-layout" *ngIf="calendarReady">
+    <div class="calendar-card">
+      <full-calendar [options]="calendarOptions"></full-calendar>
+    </div>
+
+    <aside class="tracking-panel">
+      <div class="legend-block">
+        <span class="side-label">{{ 'BOOKING.CALENDAR.LEGEND' | translate }}</span>
+        <div><i class="accepted"></i><span><strong>{{ 'BOOKING.STATUS.ACCEPTED' | translate }}</strong><small>{{ 'BOOKING.CALENDAR.RESERVED_HELP' | translate }}</small></span></div>
+        <div><i class="pending"></i><span><strong>{{ 'BOOKING.STATUS.PENDING' | translate }}</strong><small>{{ 'BOOKING.CALENDAR.PENDING_HELP' | translate }}</small></span></div>
+      </div>
+
+      <div class="booking-detail" *ngIf="selectedBooking; else selectPrompt">
+        <span class="side-label">{{ 'BOOKING.CALENDAR.SELECTED_BOOKING' | translate }}</span>
+        <span class="detail-icon"><mat-icon>park</mat-icon></span>
+        <h3>{{ selectedBooking.spaceName }}</h3>
+        <p><mat-icon>location_on</mat-icon>{{ selectedBooking.district }}</p>
+        <dl>
+          <div><dt>{{ 'BOOKING.FIELDS.START_DATE' | translate }}</dt><dd>{{ selectedBooking.startdate | date:'mediumDate' }}</dd></div>
+          <div><dt>{{ 'BOOKING.FIELDS.END_DATE' | translate }}</dt><dd>{{ selectedBooking.enddate | date:'mediumDate' }}</dd></div>
+          <div><dt>{{ 'BOOKING.FIELDS.STATUS' | translate }}</dt><dd><span [class]="'detail-status ' + selectedBooking.status">{{ ('BOOKING.STATUS.' + (selectedBooking.status | uppercase)) | translate }}</span></dd></div>
+        </dl>
+      </div>
+
+      <ng-template #selectPrompt>
+        <div class="select-prompt">
+          <span><mat-icon>touch_app</mat-icon></span>
+          <strong>{{ 'BOOKING.CALENDAR.SELECT_PROMPT' | translate }}</strong>
+          <p>{{ 'BOOKING.CALENDAR.SELECT_PROMPT_HELP' | translate }}</p>
+        </div>
+      </ng-template>
+    </aside>
+  </section>
+
+  <section class="loading-card" *ngIf="!calendarReady && !loadError">
+    <mat-spinner diameter="38"></mat-spinner>
+    <strong>{{ 'BOOKING.CALENDAR.LOADING' | translate }}</strong>
+  </section>
+
+  <section class="loading-card error" *ngIf="loadError">
+    <span><mat-icon>cloud_off</mat-icon></span>
+    <strong>{{ 'BOOKING.CALENDAR.ERROR' | translate }}</strong>
+    <p>{{ 'BOOKING.CALENDAR.ERROR_HELP' | translate }}</p>
+    <button mat-flat-button type="button" (click)="loadBookings()"><mat-icon>refresh</mat-icon>{{ 'BOOKING.CALENDAR.RETRY' | translate }}</button>
+  </section>
 </main>

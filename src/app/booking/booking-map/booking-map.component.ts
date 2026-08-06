@@ -1,19 +1,14 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, PLATFORM_ID, Inject } from '@angular/core';
 import { Map, MapStyle } from '@maptiler/sdk';
 import { isPlatformBrowser } from '@angular/common';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { OpenspaceService } from '../../service/openspace.service';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../service/auth.service';
-import Swal from 'sweetalert2';
 import { Marker, Popup } from '@maptiler/sdk';
-import { response } from 'express';
-import { switchMap } from 'rxjs/operators';
 import { BookingService } from '../../service/booking.service';
 
-import jsPDF from 'jspdf';
 const config: any = {}; // Store map API key config
-import QRCode from 'qrcode';
 
 @Component({
   selector: 'app-booking-map',
@@ -28,6 +23,23 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedSpace: any = null;
   openSpaces: any[] = [];
   submitting = false;
+  readonly minimumStartDate = (() => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + 4);
+    return date;
+  })();
+  currentMapStyle = 'streets';
+  private spaceMarkers = new globalThis.Map<string, Marker>();
+  private activePopup?: Popup;
+  private layerHandlers = new globalThis.Map<string, {
+    click: () => void;
+    mouseenter: () => void;
+    mouseleave: () => void;
+  }>();
+  private readonly restoreSpacesAfterStyleChange = (): void => {
+    if (this.openSpaces.length) this.addMarkersToMap(true);
+  };
 
   districts: string[] = [
     'Bunju', 'Hananasif', 'Kawe', 'Kigogo', 'Kijitonyama', 'Kinondoni',
@@ -39,12 +51,7 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('map') private mapContainer!: ElementRef<HTMLElement>;
 
   reportForm: FormGroup;
-
-  selectedFile: File | null = null;
-  selectedFileName: string = '';
-  pdfBlob: Blob | null = null;
-  pdfUrl: any = null;
-  showPreview: boolean = false;
+  private loggedInUsername = '';
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -55,18 +62,57 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     private bookingService: BookingService
   ) {
     this.reportForm = this.fb.group({
-      username: ['', Validators.required],
-      contact: ['', Validators.required],
+      username: ['', [Validators.required, Validators.minLength(2)]],
+      contact: ['', [Validators.required, Validators.pattern(/^[+0-9][0-9\s-]{8,15}$/)]],
       startdate: ['', Validators.required],
       enddate: ['', Validators.required],
       district: ['', Validators.required],
-      purpose: ['', Validators.required],
-      pdfFile: [null]
-    });
+      purpose: ['', [Validators.required, Validators.minLength(10)]]
+    }, { validators: this.dateRangeValidator });
+  }
+
+  get endDateMin(): Date {
+    const selectedStartDate = this.reportForm.get('startdate')?.value;
+    if (!selectedStartDate) return this.minimumStartDate;
+
+    const minimumEndDate = new Date(selectedStartDate);
+    minimumEndDate.setHours(0, 0, 0, 0);
+    minimumEndDate.setDate(minimumEndDate.getDate() + 1);
+    return minimumEndDate;
+  }
+
+  private dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const startDate = control.get('startdate')?.value;
+    const endDate = control.get('enddate')?.value;
+    if (!startDate || !endDate) return null;
+    return new Date(endDate).getTime() <= new Date(startDate).getTime() ? { dateRange: true } : null;
   }
 
   ngOnInit(): void {
     config.apiKey = '9rtSKNwbDOYAoeEEeW9B';
+    this.prefillLoggedInUser();
+  }
+
+  private prefillLoggedInUser(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    try {
+      const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+      this.setLoggedInUsername(storedUser?.username);
+    } catch {
+      // Fall back to the authenticated profile endpoint below.
+    }
+
+    this.authservice.getProfile().subscribe({
+      next: (profile) => this.setLoggedInUsername(profile?.username),
+      error: () => undefined
+    });
+  }
+
+  private setLoggedInUsername(username: unknown): void {
+    if (typeof username !== 'string' || !username.trim()) return;
+    this.loggedInUsername = username.trim();
+    this.reportForm.patchValue({ username: this.loggedInUsername });
   }
 
   ngAfterViewInit() {
@@ -84,6 +130,7 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
       center: [39.230099, -6.774133],
       zoom: 14
     });
+    this.map.on('style.load', this.restoreSpacesAfterStyleChange);
   }
 
   fetchOpenSpaces(): void {
@@ -96,69 +143,170 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  addMarkersToMap(): void {
+  addMarkersToMap(styleLoadConfirmed = false): void {
     if (!this.map) return;
 
-    this.map.on('load', () => {
+    const renderSpaces = () => {
       this.openSpaces.forEach(space => {
-        const size = 0.00025;
-        const coordinates = [[
-          [space.longitude - size, space.latitude - size],
-          [space.longitude + size, space.latitude - size],
-          [space.longitude + size, space.latitude + size],
-          [space.longitude - size, space.latitude + size],
-          [space.longitude - size, space.latitude - size]
-        ]];
+        const markerId = String(space.id);
+        const isAvailable = space.status === 'available';
+        let spaceMarker = this.spaceMarkers.get(markerId);
+        if (!spaceMarker) {
+          const markerElement = this.createSpaceMarker(space);
+          spaceMarker = new Marker({ element: markerElement, anchor: 'bottom' })
+            .setLngLat([space.longitude, space.latitude])
+            .addTo(this.map!);
+          this.spaceMarkers.set(markerId, spaceMarker);
+        }
 
-        const sourceId = `space-${space.name}-${space.latitude}`;
+        const markerElement = spaceMarker.getElement();
+        markerElement.classList.toggle('available', isAvailable);
+        markerElement.classList.toggle('unavailable', !isAvailable);
+        markerElement.setAttribute(
+          'aria-label',
+          `${space.name || 'Open space'} - ${space.status || 'status unknown'}`
+        );
+
+        const coordinates = this.getBoundaryCoordinates(space.boundary);
+        if (!coordinates) return;
+
+        const sourceId = `booking-space-${space.id}`;
         const polygonGeoJSON: GeoJSON.Feature<GeoJSON.Polygon> = {
-          type: "Feature",
-          geometry: { type: "Polygon", coordinates },
-          properties: { name: space.name, latitude: space.latitude, longitude: space.longitude, status: space.status }
+          type: 'Feature',
+          geometry: { type: 'Polygon', coordinates },
+          properties: {
+            id: space.id,
+            name: space.name,
+            status: space.status,
+            shapeType: space.shapeType
+          }
         };
 
         if (!this.map!.getSource(sourceId)) {
+          const isSatellite = this.currentMapStyle === 'hybrid';
           this.map!.addSource(sourceId, { type: 'geojson', data: polygonGeoJSON });
           this.map!.addLayer({
             id: sourceId,
             type: 'fill',
             source: sourceId,
             paint: {
-              'fill-color': space.status === 'available' ? '#00cc00' : '#cc0000',
-              'fill-opacity': 0.5
+              'fill-color': isAvailable ? '#0b7a5b' : '#c75043',
+              'fill-opacity': isSatellite ? 0.58 : 0.42
             }
           });
-
           this.map!.addLayer({
             id: `${sourceId}-border`,
             type: 'line',
             source: sourceId,
             paint: {
-              'line-color': '#000',
-              'line-width': 1
+              'line-color': isSatellite ? '#ffffff' : (isAvailable ? '#07543f' : '#91372e'),
+              'line-width': isSatellite ? 3 : 2
             }
           });
-
-          this.map!.on('click', sourceId, () => {
-            new Popup({ offset: 10 })
-              .setLngLat([space.longitude, space.latitude])
-              .setHTML(`<div><h3>${space.name}</h3><p>Status: ${space.status}</p></div>`)
-              .addTo(this.map!);
-
-            space.status === 'available'
-              ? this.openBookingForm(space)
-              : this.toastr.warning('This space is currently booked.', 'Not Available');
-          });
-
-          this.map!.on('mouseenter', sourceId, () => this.map!.getCanvas().style.cursor = 'pointer');
-          this.map!.on('mouseleave', sourceId, () => this.map!.getCanvas().style.cursor = '');
+        } else {
+          (this.map!.getSource(sourceId) as any).setData(polygonGeoJSON);
         }
+
+        if (this.map!.getLayer(sourceId)) {
+          this.map!.setPaintProperty(sourceId, 'fill-color', isAvailable ? '#0b7a5b' : '#c75043');
+          this.map!.setPaintProperty(
+            sourceId,
+            'fill-opacity',
+            this.currentMapStyle === 'hybrid' ? 0.58 : 0.42
+          );
+        }
+        if (this.map!.getLayer(`${sourceId}-border`)) {
+          this.map!.setPaintProperty(
+            `${sourceId}-border`,
+            'line-color',
+            this.currentMapStyle === 'hybrid' ? '#ffffff' : (isAvailable ? '#07543f' : '#91372e')
+          );
+        }
+
+        const previousHandlers = this.layerHandlers.get(sourceId);
+        if (previousHandlers) {
+          this.map!.off('click', sourceId, previousHandlers.click);
+          this.map!.off('mouseenter', sourceId, previousHandlers.mouseenter);
+          this.map!.off('mouseleave', sourceId, previousHandlers.mouseleave);
+        }
+
+        const handlers = {
+          click: () => this.selectSpace(space),
+          mouseenter: () => { this.map!.getCanvas().style.cursor = 'pointer'; },
+          mouseleave: () => { this.map!.getCanvas().style.cursor = ''; }
+        };
+        this.map!.on('click', sourceId, handlers.click);
+        this.map!.on('mouseenter', sourceId, handlers.mouseenter);
+        this.map!.on('mouseleave', sourceId, handlers.mouseleave);
+        this.layerHandlers.set(sourceId, handlers);
       });
+    };
+
+    if (styleLoadConfirmed || (this.map as any).isStyleLoaded?.()) {
+      renderSpaces();
+    } else {
+      this.map.once('style.load', () => this.addMarkersToMap(true));
+    }
+  }
+
+  private getBoundaryCoordinates(rawBoundary: unknown): number[][][] | null {
+    let boundary: any = rawBoundary;
+
+    try {
+      if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+      if (typeof boundary === 'string') boundary = JSON.parse(boundary);
+    } catch {
+      return null;
+    }
+
+    if (
+      boundary?.type !== 'Polygon' ||
+      !Array.isArray(boundary.coordinates?.[0]) ||
+      boundary.coordinates[0].length < 4
+    ) {
+      return null;
+    }
+
+    return boundary.coordinates;
+  }
+
+  private createSpaceMarker(space: any): HTMLElement {
+    const isAvailable = space.status === 'available';
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = `booking-space-marker ${isAvailable ? 'available' : 'unavailable'}`;
+    marker.setAttribute('aria-label', `${space.name || 'Open space'} — ${space.status || 'status unknown'}`);
+    marker.innerHTML = `
+      <svg viewBox="0 0 48 58" aria-hidden="true">
+        <path class="marker-pin" d="M24 1.5C12.4 1.5 3 10.9 3 22.5c0 15.4 21 33.8 21 33.8s21-18.4 21-33.8C45 10.9 35.6 1.5 24 1.5Z"/>
+        <circle class="marker-center" cx="24" cy="22.5" r="10"/>
+        <path class="marker-symbol" d="M18 21.5h12v3H18zm4-6h4v15h-4z"/>
+      </svg>`;
+    marker.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const latestSpace = this.openSpaces.find(item => String(item.id) === String(space.id)) || space;
+      this.selectSpace(latestSpace);
     });
+    return marker;
+  }
+
+  private selectSpace(space: any): void {
+    if (!this.map) return;
+
+    this.activePopup?.remove();
+    this.activePopup = new Popup({ offset: 24 })
+      .setLngLat([space.longitude, space.latitude])
+      .setHTML(`<div><h3>${space.name}</h3><p>Status: ${space.status}</p></div>`)
+      .addTo(this.map);
+
+    space.status === 'available'
+      ? this.openBookingForm(space)
+      : this.toastr.warning('This space is currently booked.', 'Not Available');
   }
 
   openBookingForm(space: any) {
     this.selectedSpace = space;
+    this.reportForm.patchValue({ district: space.district || '' });
     const formContainer = document.getElementById('detailsForm') as HTMLElement;
     const locationName = document.getElementById('location-name') as HTMLElement;
     if (locationName) locationName.textContent = space.name;
@@ -177,216 +325,122 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
         formContainer.style.display = 'none';
       }, 300);
     }
-    this.closePreview();
   }
 
-  triggerFileInput() {
-    document.getElementById('file-upload')?.click();
-  }
+  submitBook(): void {
+    if (this.submitting) return;
 
-  onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      this.selectedFileName = file.name;
-    }
-  }
-
-submitBook() {
-  if (!this.reportForm.valid || !this.selectedSpace) {
-    return;
-  }
-
-  this.submitting = true;
-
-  const {
-    username,
-    contact,
-    startdate,
-    enddate,
-    district,
-    purpose
-  } = this.reportForm.value;
-
-  const space = this.selectedSpace;
-
-  const doc = new jsPDF();
-  let currentY = 60; // Header ends at ~60
-  const leftColX = 20;
-  const rightColX = 80;
-
-  const qrData = `Booking for ${username} at ${space.name}, from ${new Date(startdate).toLocaleDateString()} to ${new Date(enddate).toLocaleDateString()}`;
-
-  // Load QR Code + Logo before continuing
-  Promise.all([
-    QRCode.toDataURL(qrData),
-    this.loadImageAsBase64('/assets/images/emblem.png')
-  ]).then(([qrCodeDataUrl, logoBase64]) => {
-
-    // Set custom color
-    const r = 100, g = 100, b = 177;
-
-    // Logo (smaller)
-    doc.addImage(logoBase64, 'PNG', 15, 15, 20, 20);
-
-    // QR Code (smaller)
-    doc.addImage(qrCodeDataUrl, 'PNG', doc.internal.pageSize.getWidth() - 35, 15, 20, 20);
-
-    // Title (centered between logo and QR)
-    doc.setFontSize(16);
-    doc.setTextColor(r, g, b);
-    doc.setFont("helvetica", "bold");
-    doc.text("Kinondoni Municipal Open Space Booking", doc.internal.pageSize.getWidth() / 2, 25, { align: "center" });
-
-    // Line under header
-    doc.setDrawColor(0);
-    doc.setLineWidth(0.5);
-    doc.line(15, 40, doc.internal.pageSize.getWidth() - 15, 40);
-
-    doc.setTextColor(0, 0, 0); // Reset to black for body
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-
-    const addField = (label: string, value: string | number) => {
-      doc.text(label, leftColX, currentY);
-      doc.setFont("helvetica", "normal");
-      doc.text(String(value), rightColX, currentY);
-      doc.setFont("helvetica", "bold");
-      currentY += 10;
-    };
-
-    addField("Username:", username);
-    addField("Contact:", contact);
-    addField("District:", district);
-    addField("Purpose:", purpose);
-
-    const durationDays = Math.ceil((new Date(enddate).getTime() - new Date(startdate).getTime()) / (1000 * 60 * 60 * 24));
-    addField("Duration:", `${durationDays} day(s)`);
-    addField("Start Date:", new Date(startdate).toLocaleDateString());
-    addField("End Date:", new Date(enddate).toLocaleDateString());
-
-    addField("Location:", space.name || space.address || '');
-    if (space.latitude && space.longitude) {
-      addField("Latitude:", space.latitude.toString());
-      addField("Longitude:", space.longitude.toString());
+    if (!this.reportForm.valid || !this.selectedSpace) {
+      this.reportForm.markAllAsTouched();
+      this.toastr.warning('Please complete all required booking details.', 'Check the form');
+      return;
     }
 
+    this.submitting = true;
+    this.sendBookingRequest(this.selectedSpace);
+  }
 
-    // Draw agreement section title
-    currentY += 10;
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(100, 100, 177);
-    doc.text("Conditions & Agreement with Kinondoni Municipal", leftColX, currentY);
-
-    currentY += 5;
-    doc.setDrawColor(150);
-    doc.line(leftColX, currentY, doc.internal.pageSize.getWidth() - leftColX, currentY);
-
-    currentY += 10;
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(0, 0, 0);
-
-    // Agreement text
-    const agreementText = `
-    1. The open space must be used only for the stated purpose and within the approved time.
-    2. The applicant shall ensure cleanliness and is liable for any damage caused to public property.
-    3. No unauthorized construction or permanent installations are allowed.
-    4. Sound levels must comply with municipal noise regulations.
-    5. The municipal authority reserves the right to revoke the booking without prior notice in case of violations.
-    6. By proceeding, the applicant agrees to abide by all applicable municipal regulations and accept full responsibility for the space during the booked period.
-    `;
-
-    // Wrap the agreement text
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const textWidth = pageWidth - 2 * leftColX;
-    const wrappedText = doc.splitTextToSize(agreementText, textWidth);
-    doc.text(wrappedText, leftColX, currentY);
-    currentY += wrappedText.length * 6;
-
-
-    // Generate blob
-    const pdfBlob = doc.output("blob");
-
-    // Trigger download
-    const pdfURL = URL.createObjectURL(pdfBlob);
-    const a = document.createElement('a');
-    a.href = pdfURL;
-    a.download = `booking_${new Date().getTime()}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-
-    // Submit to backend
+  private sendBookingRequest(space: any): void {
+    const { username, contact, startdate, enddate, district, purpose } = this.reportForm.value;
     const formData = new FormData();
     formData.append('username', username);
     formData.append('contact', contact);
-    formData.append('startdate', new Date(startdate).toISOString().split('T')[0]);
-    formData.append('enddate', new Date(enddate).toISOString().split('T')[0]);
+    formData.append('startdate', this.formatDateForApi(startdate));
+    formData.append('enddate', this.formatDateForApi(enddate));
     formData.append('district', district);
     formData.append('purpose', purpose);
     formData.append('location', space.name || space.address || '');
     if (space.latitude) formData.append('latitude', space.latitude.toString());
     if (space.longitude) formData.append('longitude', space.longitude.toString());
-    formData.append('file', pdfBlob, `booking_${new Date().getTime()}.pdf`);
     formData.append('space_id', space.id.toString());
 
     this.bookingService.bookOpenSpace(formData).subscribe({
-      next: () => {
+      next: (booking) => {
         this.submitting = false;
-        this.toastr.success('Booking Successfully');
-        this.reportForm.reset();
+        this.markSpaceUnavailable(space);
+        if (booking?.already_submitted) {
+          this.toastr.info(
+            'Your booking request for this space was already submitted.',
+            'Booking already received'
+          );
+        } else {
+          this.toastr.success(
+            'Your booking request was submitted successfully.',
+            'Booking successful'
+          );
+        }
+        this.reportForm.reset({ username: this.loggedInUsername });
+        this.closeForm();
+        this.selectedSpace = null;
       },
       error: (err) => {
         console.error('Booking error:', err);
         this.submitting = false;
-        this.toastr.error('Failed to book an openspace');
+        const message = this.extractBookingError(err);
+        if (err?.status === 409 || message.toLowerCase().includes('unavailable')) {
+          this.markSpaceUnavailable(space);
+          this.closeForm();
+          this.selectedSpace = null;
+        }
+        this.toastr.error(message, 'Booking not completed');
       }
     });
+  }
 
-  }).catch(err => {
-    console.error('Error generating QR or logo:', err);
-    this.toastr.error('Failed to generate booking PDF');
-    this.submitting = false;
-  });
-}
+  private extractBookingError(error: any): string {
+    const payload = error?.error;
+    if (typeof payload === 'string' && payload.trim()) return payload;
 
-
-loadImageAsBase64(url: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'Anonymous';
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject("Failed to create canvas");
-      ctx.drawImage(img, 0, 0);
-      resolve(canvas.toDataURL('../../../assets/images/emblem.png'));
-    };
-    img.onerror = () => reject('Failed to load image');
-    img.src = url;
-  });
-}
-
-
-
-
-
-
-  closePreview() {
-    this.showPreview = false;
-    if (this.pdfUrl) {
-      URL.revokeObjectURL(this.pdfUrl);
-      this.pdfUrl = null;
+    const preferredKeys = ['space', 'startdate', 'enddate', 'contact', 'purpose', 'detail', 'non_field_errors'];
+    for (const key of preferredKeys) {
+      const value = payload?.[key];
+      if (Array.isArray(value) && value.length) return String(value[0]);
+      if (typeof value === 'string' && value.trim()) return value;
     }
-    this.pdfBlob = null;
+
+    return 'The booking request could not be completed. Please check the details and try again.';
+  }
+
+  private markSpaceUnavailable(space: any): void {
+    space.status = 'unavailable';
+    this.activePopup?.remove();
+    this.activePopup = undefined;
+
+    const marker = this.spaceMarkers.get(String(space.id));
+    const markerElement = marker?.getElement();
+    if (markerElement) {
+      markerElement.classList.remove('available');
+      markerElement.classList.add('unavailable');
+      markerElement.setAttribute('aria-label', `${space.name || 'Open space'} - unavailable`);
+    }
+
+    const sourceId = `booking-space-${space.id}`;
+    if (this.map?.getLayer(sourceId)) {
+      this.map.setPaintProperty(sourceId, 'fill-color', '#c75043');
+    }
+    if (this.map?.getLayer(`${sourceId}-border`)) {
+      this.map.setPaintProperty(
+        `${sourceId}-border`,
+        'line-color',
+        this.currentMapStyle === 'hybrid' ? '#ffffff' : '#91372e'
+      );
+    }
+  }
+
+  private formatDateForApi(value: Date | string): string {
+    const date = new Date(value);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   ngOnDestroy() {
-    if (this.pdfUrl) URL.revokeObjectURL(this.pdfUrl);
+    this.activePopup?.remove();
+    this.spaceMarkers.forEach(marker => marker.remove());
+    this.spaceMarkers.clear();
+    this.map?.off('style.load', this.restoreSpacesAfterStyleChange);
+    this.map?.remove();
   }
 
   fetchSuggestions() {
@@ -425,9 +479,12 @@ loadImageAsBase64(url: string): Promise<string> {
     this.suggestions = [];
   }
 
-  changeMapStyle(styleName: string) {
+  changeMapStyle(styleName: string): void {
+    if (!this.map || styleName === this.currentMapStyle) return;
+
+    this.currentMapStyle = styleName;
     const styleUrl = `https://api.maptiler.com/maps/${styleName}/style.json?key=${config.apiKey}`;
-    this.map?.setStyle(styleUrl);
+    this.map.setStyle(styleUrl);
   }
 }
 

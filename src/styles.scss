@@ -418,6 +418,43 @@ body.dark-theme .toast-container .toast-close-button { color: #afc4c0 !important
   .open-space-marker { transition: none; }
 }
 
+/* Booking map markers are pins; polygons use the registered boundary exactly. */
+.booking-space-marker {
+  width: 30px;
+  height: 37px;
+  padding: 0;
+  display: block;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  filter: drop-shadow(0 4px 5px rgba(4, 35, 27, .3));
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: transform .12s ease, filter .12s ease;
+}
+
+.booking-space-marker:hover,
+.booking-space-marker:focus-visible {
+  filter: drop-shadow(0 6px 7px rgba(4, 35, 27, .38));
+  transform: translateY(-2px) scale(1.07);
+}
+
+.booking-space-marker svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.booking-space-marker .marker-pin { fill: #0b7a5b; stroke: #fff; stroke-width: 2.2; }
+.booking-space-marker .marker-center { fill: #fff; }
+.booking-space-marker .marker-symbol { fill: #07543f; }
+.booking-space-marker.unavailable .marker-pin { fill: #c75043; }
+.booking-space-marker.unavailable .marker-symbol { fill: #91372e; }
+
+.booking-space-marker:focus-visible {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0b7a5b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-space-marker { transition: none; }
+}
+
 html,
 body,
 app-root {
@@ -781,7 +818,7 @@ body.dark-theme .homepage-language-menu .language-option.mat-mdc-menu-item:focus
 
 /* Keep application dialogs above fixed page headers. */
 .cdk-overlay-container {
-  z-index: 3000;
+  z-index: 5000;
 }
 
 .report-status-dialog .mat-mdc-dialog-surface {

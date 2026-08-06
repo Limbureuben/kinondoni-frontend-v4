@@ -40,9 +40,5 @@
         <div class="empty-state" *ngIf="!bookings.length"><mat-icon>event_busy</mat-icon><h3>{{ 'BOOKING.DASHBOARD.EMPTY' | translate }}</h3><p>{{ 'BOOKING.DASHBOARD.EMPTY_HELP' | translate }}</p></div>
       </div>
     </div>
-    <aside class="quick-actions"><div class="section-heading"><div><h2>{{ 'BOOKING.DASHBOARD.QUICK_ACTIONS' | translate }}</h2><p>{{ 'BOOKING.DASHBOARD.QUICK_HELP' | translate }}</p></div></div>
-      <button routerLink="/booking-map"><span><mat-icon>travel_explore</mat-icon></span><div><strong>{{ 'BOOKING.DASHBOARD.FIND_SPACE' | translate }}</strong><small>{{ 'BOOKING.DASHBOARD.FIND_SPACE_HELP' | translate }}</small></div><mat-icon>chevron_right</mat-icon></button>
-      <button routerLink="/calender"><span><mat-icon>date_range</mat-icon></span><div><strong>{{ 'BOOKING.DASHBOARD.CHECK_CALENDAR' | translate }}</strong><small>{{ 'BOOKING.DASHBOARD.CHECK_HELP' | translate }}</small></div><mat-icon>chevron_right</mat-icon></button>
-    </aside>
   </section>
 </main>

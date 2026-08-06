@@ -3,9 +3,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BookingService } from '../../service/booking.service';
-import { error } from 'console';
-import { MatDialog } from '@angular/material/dialog';
-import { BookingHistoryComponent } from '../booking-history/booking-history.component';
 
 @Component({
   selector: 'app-bookingdashboard',
@@ -32,35 +29,39 @@ export class BookingdashboardComponent implements OnInit {
     displayedColumns: string[] = ['username', 'startdate', 'enddate', 'purpose', 'status'];
 
     constructor(
-      private router: Router,
       private toastr: ToastrService,
       private mybooking: BookingService,
-      private dialog: MatDialog
+      private router: Router
     ) {}
 
     ngOnInit(): void {
       this.loadmyBooking();
-      this.loadBookingNumber();
     }
 
-    loadmyBooking() {
+    loadmyBooking(): void {
       this.mybooking.getAllMyBookings().subscribe({
         next: (data) => {
-          const bookings = data.results ? data.results : data;
-          this.bookings = bookings.slice(0, 3);
-
-          console.log('5 most recent bookings:', this.bookings);
+          const userBookings = Array.isArray(data) ? data : (data?.results || []);
+          this.bookingStats = {
+            total: userBookings.length,
+            accepted: this.countByStatus(userBookings, 'accepted'),
+            pending: this.countByStatus(userBookings, 'pending')
+          };
+          this.bookings = userBookings.slice(0, 3);
         },
         error: (error) => {
           console.error('Error loading bookings:', error);
+          this.bookings = [];
+          this.bookingStats = { total: 0, accepted: 0, pending: 0 };
+          this.toastr.error('Could not load your booking summary.', 'Dashboard unavailable');
         }
       });
     }
 
-    loadBookingNumber() {
-      this.mybooking.getUserBookingStats().subscribe(data => {
-        this.bookingStats = data;
-      });
+    private countByStatus(bookings: any[], status: string): number {
+      return bookings.filter(
+        booking => String(booking?.status || '').trim().toLowerCase() === status
+      ).length;
     }
 
     deleteBooking(id: any) {
@@ -68,6 +69,6 @@ export class BookingdashboardComponent implements OnInit {
     }
 
     openHistory() {
-      this.dialog.open(BookingHistoryComponent, { width: 'min(1100px, 96vw)', maxHeight: '86vh' });
+      this.router.navigate(['/my-bookings']);
     }
 }

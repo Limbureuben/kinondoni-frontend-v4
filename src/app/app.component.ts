@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ThemeService } from '../theme/theme.service';
+import { LanguageService } from './service/language.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,7 @@ export class AppComponent implements OnInit {
   constructor(
     private router: Router,
     private themeService: ThemeService,
+    private languageService: LanguageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -23,6 +25,9 @@ export class AppComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
 
     this.themeService.enableDarkTheme(this.themeService.getCurrentTheme());
+    // Initialize translations globally so direct visits and browser refreshes
+    // use the language selected on the landing page.
+    this.languageService.initializeLanguage();
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))

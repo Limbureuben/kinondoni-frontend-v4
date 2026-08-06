@@ -7,10 +7,7 @@
 .brand-copy strong { font-size: 13px; }
 .brand-copy small, .profile-copy small { margin-top: 2px; color: #71848d; font-size: 9px; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
-.language-btn { color: #29434e !important; border-radius: 10px; }
-.language-btn > mat-icon:first-child { color: #0b7a5b; }
 .chevron { color: #71848d; font-size: 17px; width: 17px; height: 17px; }
-.header-divider { width: 1px; height: 29px; margin: 0 5px; background: #dce6e7; }
 .profile-btn { padding: 5px 7px 5px 5px; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 12px; color: #102a38; background: transparent; cursor: pointer; transition: background .2s; }
 .profile-btn:hover { background: #eef8f4; }
 .avatar { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 11px; color: white; background: #0b7a5b; }
@@ -19,13 +16,12 @@
 .profile-copy strong { font-size: 11px; }
 
 :host-context(body.dark-theme) .user-header { color: #edf7f4; background: #0c2c35; border-color: #284b51; }
-:host-context(body.dark-theme) .language-btn, :host-context(body.dark-theme) .profile-btn { color: #edf7f4 !important; }
+:host-context(body.dark-theme) .profile-btn { color: #edf7f4 !important; }
 :host-context(body.dark-theme) .profile-btn:hover { background: #163b43; }
 
 @media (max-width: 600px) {
   .user-header { height: 72px; padding-inline: 14px; }
   .brand-mark { width: 42px; height: 42px; }
   .brand-mark img { width: 35px; height: 35px; }
-  .brand-copy small, .language-btn span, .language-btn .chevron, .profile-copy, .profile-btn > .chevron, .header-divider { display: none; }
-  .language-btn { min-width: 42px; padding: 0 8px; }
+  .brand-copy small, .profile-copy, .profile-btn > .chevron { display: none; }
 }

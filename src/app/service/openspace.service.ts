@@ -47,10 +47,11 @@ export class OpenspaceService {
 
   getAllOpenSpacesUser(): Observable<any[]> {
     return this.apollo
-      .watchQuery<{ allOpenSpacesUser: any[] }>({
+      .query<{ allOpenSpacesUser: any[] }>({
         query: GET_ALL_OPENSPACES_USER,
+        fetchPolicy: 'network-only'
       })
-      .valueChanges.pipe(map((result) => result.data.allOpenSpacesUser));
+      .pipe(map((result) => result.data.allOpenSpacesUser));
   }
 
   getAllOpenSpacesAdmin(): Observable<any[]> {

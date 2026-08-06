@@ -19,11 +19,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatDialogModule } from '@angular/material/dialog';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
+import { MatSortModule } from '@angular/material/sort';
 import { BookingMapComponent } from './booking-map/booking-map.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -64,10 +64,10 @@ import { TranslateModule } from '@ngx-translate/core';
     MatFormFieldModule,
     MatProgressSpinnerModule,
     MatListModule,
-    MatDialogModule,
     MatGridListModule,
     MatPaginatorModule,
     MatTableModule,
+    MatSortModule,
     FullCalendarModule,
     MatBadgeModule,
     MatTooltipModule,

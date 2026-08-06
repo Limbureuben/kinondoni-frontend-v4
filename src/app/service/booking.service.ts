@@ -58,7 +58,8 @@ export class BookingService {
     getBookedSpaces() {
     return this.apollo
       .watchQuery<any>({
-        query: GET_BOOKED_SPACES
+        query: GET_BOOKED_SPACES,
+        fetchPolicy: 'network-only'
       })
       .valueChanges.pipe(
         map(result => result.data.bookedOpenspace)

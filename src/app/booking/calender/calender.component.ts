@@ -13,15 +13,28 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class CalenderComponent implements OnInit {
   calendarReady = false;
+  loadError = false;
+  bookings: any[] = [];
+  spaceOptions: string[] = [];
+  selectedSpace = 'all';
+  selectedStatus = 'all';
+  selectedBooking: any = null;
 
   calendarOptions: CalendarOptions = {
-    // statically assign plugins here, since dynamic import causes viewType errors
     plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: ''
+    },
     events: [],
     eventClick: this.handleEventClick.bind(this),
     eventDidMount: this.handleEventTooltip.bind(this),
-    height: 500,
+    dayMaxEvents: 3,
+    fixedWeekCount: false,
+    displayEventTime: false,
+    height: 'auto'
   };
 
   constructor(
@@ -30,55 +43,71 @@ export class CalenderComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.bookingService.getBookedSpaces().subscribe(bookings => {
-        const groupedByDate: { [key: string]: any[] } = {};
+    if (isPlatformBrowser(this.platformId)) this.loadBookings();
+  }
 
-        bookings.forEach(b => {
-          if (!groupedByDate[b.date]) {
-            groupedByDate[b.date] = [];
-          }
-          groupedByDate[b.date].push(b);
-        });
+  loadBookings(): void {
+    this.calendarReady = false;
+    this.loadError = false;
 
-        const events = Object.entries(groupedByDate).map(([date, bookingsOnDate]) => ({
-          title: '',
-          date,
-          color: '#4CAF50',
-          extendedProps: {
-            bookings: bookingsOnDate
-          }
-        }));
+    this.bookingService.getBookedSpaces().subscribe({
+      next: (bookings) => {
+        this.bookings = Array.isArray(bookings) ? bookings : [];
+        this.spaceOptions = Array.from(new Set(
+          this.bookings.map(booking => booking.spaceName).filter(Boolean)
+        )).sort((a, b) => a.localeCompare(b));
+        this.applyFilters();
+        this.calendarReady = true;
+      },
+      error: (error) => {
+        console.error('Error loading booking calendar:', error);
+        this.bookings = [];
+        this.calendarReady = false;
+        this.loadError = true;
+      }
+    });
+  }
 
-        this.calendarOptions = {
-          ...this.calendarOptions,
-          events,
-        };
+  applyFilters(): void {
+    const filteredBookings = this.bookings.filter(booking => {
+      const matchesSpace = this.selectedSpace === 'all' || booking.spaceName === this.selectedSpace;
+      const matchesStatus = this.selectedStatus === 'all' || booking.status === this.selectedStatus;
+      return matchesSpace && matchesStatus;
+    });
 
-        this.calendarReady = true; // show calendar only after events load
-      });
+    const events = filteredBookings.map(booking => {
+      const isAccepted = booking.status === 'accepted';
+      return {
+        id: String(booking.id),
+        title: booking.spaceName || 'Open space',
+        start: booking.startdate,
+        end: this.addOneDay(booking.enddate || booking.startdate),
+        backgroundColor: isAccepted ? '#c75043' : '#d99125',
+        borderColor: isAccepted ? '#a63f35' : '#b77518',
+        textColor: '#ffffff',
+        extendedProps: { booking }
+      };
+    });
+
+    this.calendarOptions = { ...this.calendarOptions, events };
+    if (this.selectedBooking && !filteredBookings.some(item => item.id === this.selectedBooking.id)) {
+      this.selectedBooking = null;
     }
   }
 
-  handleEventClick(info: any) {
-    const { start, extendedProps } = info.event;
-    const bookings = extendedProps.bookings || [];
-
-    const message = bookings.map((b: any, i: number) => (
-      `${i + 1}. ${b.username} (Contact: ${b.contact}, Purpose: ${b.purpose})`
-    )).join('\n');
-
-    alert(
-      `Bookings on ${start.toDateString()}:\n\n${message || 'No details available.'}`
-    );
+  handleEventClick(info: any): void {
+    this.selectedBooking = info.event.extendedProps.booking;
   }
 
-  handleEventTooltip(info: any) {
-    if (isPlatformBrowser(this.platformId)) {
-      const tooltip = document.createElement('div');
-      tooltip.innerHTML = 'Booked';
-      tooltip.className = 'fc-tooltip';
-      info.el.setAttribute('title', tooltip.textContent || '');
-    }
+  handleEventTooltip(info: any): void {
+    const booking = info.event.extendedProps.booking;
+    info.el.setAttribute('title', `${booking.spaceName || 'Open space'} — ${booking.status}`);
+  }
+
+  private addOneDay(value: string): string {
+    if (!value) return value;
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day + 1));
+    return date.toISOString().split('T')[0];
   }
 }

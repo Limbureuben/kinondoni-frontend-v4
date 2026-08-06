@@ -19,23 +19,13 @@
   <nav class="sidebar-nav">
     <a routerLink="/booking-dashboard" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>space_dashboard</mat-icon><span>{{ 'BOOKING.NAV.DASHBOARD' | translate }}</span></a>
     <a routerLink="/booking-map" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>map</mat-icon><span>{{ 'BOOKING.NAV.SPACES' | translate }}</span></a>
-    <button (click)="openReportHistoryDialog(); closeSidebar()"><mat-icon>history</mat-icon><span>{{ 'BOOKING.NAV.MY_BOOKINGS' | translate }}</span></button>
+    <a routerLink="/my-bookings" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>history</mat-icon><span>{{ 'BOOKING.NAV.MY_BOOKINGS' | translate }}</span></a>
     <a routerLink="/calender" routerLinkActive="active" (click)="closeSidebar()"><mat-icon>calendar_month</mat-icon><span>{{ 'BOOKING.NAV.CALENDAR' | translate }}</span></a>
   </nav>
 
   <div class="sidebar-spacer"></div>
 
-  <section class="language-panel">
-    <div class="setting-heading"><mat-icon>translate</mat-icon><span>{{ 'BOOKING.HEADER.LANGUAGE' | translate }}</span></div>
-    <div class="language-switch" role="group" [attr.aria-label]="'BOOKING.HEADER.LANGUAGE' | translate">
-      <button [class.active]="activeLanguage === 'en'" (click)="switchLanguage('en')"><span>EN</span>English<mat-icon *ngIf="activeLanguage === 'en'">check</mat-icon></button>
-      <button [class.active]="activeLanguage === 'sw'" (click)="switchLanguage('sw')"><span>SW</span>Kiswahili<mat-icon *ngIf="activeLanguage === 'sw'">check</mat-icon></button>
-    </div>
-  </section>
-
   <div class="sidebar-tools">
-    <button (click)="toggleTheme()"><mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon><span>{{ 'BOOKING.HEADER.THEME' | translate }}</span></button>
-    <button (click)="NavigateBack()"><mat-icon>home</mat-icon><span>{{ 'BOOKING.NAV.MAIN_SITE' | translate }}</span></button>
     <button class="logout" (click)="NavigateToLogout()"><mat-icon>logout</mat-icon><span>{{ 'BOOKING.NAV.LOGOUT' | translate }}</span></button>
   </div>
 </aside>

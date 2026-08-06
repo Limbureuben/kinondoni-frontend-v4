@@ -8,35 +8,6 @@
   </a>
 
   <nav class="header-actions" aria-label="User navigation">
-    <button mat-button [matMenuTriggerFor]="langMenu" class="language-btn" aria-label="Change language">
-      <mat-icon>language</mat-icon>
-      <span>Language</span>
-      <mat-icon class="chevron">expand_more</mat-icon>
-    </button>
-
-    <mat-menu #langMenu="matMenu" class="homepage-language-menu" xPosition="before">
-      <div class="language-menu-heading" (click)="$event.stopPropagation()">
-        <span class="language-menu-icon"><mat-icon>translate</mat-icon></span>
-        <span>
-          <strong>Choose language</strong>
-          <small>Select your preferred language</small>
-        </span>
-      </div>
-      <div class="language-menu-separator"></div>
-      <button mat-menu-item class="language-option" (click)="switchLanguage('en')">
-        <span class="language-code">EN</span>
-        <span class="language-name"><strong>English</strong><small>English</small></span>
-        <mat-icon class="language-arrow">chevron_right</mat-icon>
-      </button>
-      <button mat-menu-item class="language-option" (click)="switchLanguage('sw')">
-        <span class="language-code">SW</span>
-        <span class="language-name"><strong>Kiswahili</strong><small>Swahili</small></span>
-        <mat-icon class="language-arrow">chevron_right</mat-icon>
-      </button>
-    </mat-menu>
-
-    <span class="header-divider"></span>
-
     <button class="profile-btn" type="button" [matMenuTriggerFor]="profileMenu" aria-label="Open profile menu">
       <span class="avatar"><mat-icon>person</mat-icon></span>
       <span class="profile-copy"><strong>My account</strong><small>Citizen</small></span>
