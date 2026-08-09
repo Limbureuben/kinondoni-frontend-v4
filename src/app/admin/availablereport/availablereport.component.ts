@@ -70,6 +70,7 @@ export class AvailablereportComponent implements OnInit{
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.paginator?.firstPage();
   }
 
   // confirmReport(reportId: string): void {
@@ -220,6 +221,13 @@ export class AvailablereportComponent implements OnInit{
     return date.toLocaleDateString();
   }
 
+  getDisplayId(rowIndex: number): number {
+    const paginator = this.dataSource.paginator;
+    const pageIndex = paginator?.pageIndex ?? 0;
+    const pageSize = paginator?.pageSize ?? 10;
+    return (pageIndex * pageSize) + rowIndex + 1;
+  }
+
   getUniqueDistricts(): string[] {
     const districts = this.originalData.map(report => report.district).filter(Boolean);
     return [...new Set(districts)];
@@ -243,6 +251,7 @@ export class AvailablereportComponent implements OnInit{
         return reportDate >= oneWeekAgo;
       });
     }
+    this.dataSource.paginator?.firstPage();
     this.dataSource._updateChangeSubscription();
   }
 
@@ -252,6 +261,7 @@ export class AvailablereportComponent implements OnInit{
     } else {
       this.dataSource.data = this.originalData.filter(report => report.district === district);
     }
+    this.dataSource.paginator?.firstPage();
     this.dataSource._updateChangeSubscription();
   }
 

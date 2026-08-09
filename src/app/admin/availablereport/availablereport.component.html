@@ -93,15 +93,14 @@
 
         <!-- ID Column -->
         <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          <th mat-header-cell *matHeaderCellDef>
             <div class="header-cell">
-              <mat-icon>tag</mat-icon>
               <span>ID</span>
             </div>
           </th>
-          <td mat-cell *matCellDef="let report">
+          <td mat-cell *matCellDef="let report; let rowIndex = index">
             <div class="cell-content">
-              <div class="primary-text">{{ report.id }}</div>
+              <div class="primary-text">{{ getDisplayId(rowIndex) }}</div>
             </div>
           </td>
         </ng-container>

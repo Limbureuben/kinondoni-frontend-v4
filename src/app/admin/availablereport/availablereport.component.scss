@@ -218,6 +218,20 @@
   background: white;
 }
 
+.modern-table .mat-column-id {
+  width: 52px;
+  min-width: 52px;
+  max-width: 52px;
+  padding-left: 16px !important;
+  padding-right: 8px !important;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.modern-table .mat-column-id .header-cell {
+  gap: 0;
+}
+
 .modern-table .mat-header-cell {
   background: #f8f9fa;
   border-bottom: 2px solid #e9ecef;
@@ -531,6 +545,14 @@
   .modern-table .mat-header-cell,
   .modern-table .mat-cell {
     padding: 15px 12px;
+  }
+
+  .modern-table .mat-column-id {
+    width: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    padding-left: 12px !important;
+    padding-right: 6px !important;
   }
 
   .action-buttons {
