@@ -31,6 +31,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   emailWarning: boolean = false;
   showConfirmationModal = false;
   private mapStyleReady = false;
+  private resizeObserver?: ResizeObserver;
   private openSpaceMarkers = new globalThis.Map<string, Marker>();
   private layerHandlers = new globalThis.Map<string, {
     click: (event: any) => void;
@@ -99,6 +100,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
       center: [39.230099, -6.774133],
       zoom: 14
     });
+
+    this.resizeObserver = new ResizeObserver(() => this.map?.resize());
+    this.resizeObserver.observe(this.mapContainer.nativeElement);
+    requestAnimationFrame(() => this.map?.resize());
 
     // Base-map style changes remove custom sources and layers. Keep one
     // permanent listener so every style reload restores all open-space shapes.
@@ -292,6 +297,7 @@ private getBoundaryCoordinates(space: any): number[][][] {
 
 
   ngOnDestroy() {
+    this.resizeObserver?.disconnect();
     this.openSpaceMarkers.forEach(marker => marker.remove());
     this.openSpaceMarkers.clear();
     this.map?.off('style.load', this.restoreOpenSpacesAfterStyleChange);

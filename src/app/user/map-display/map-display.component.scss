@@ -1,4 +1,43 @@
-:host { display: block; min-height: 100vh; background: #edf5f2; }
-.map-page { min-height: 100vh; display: flex; flex-direction: column; }
-.map-content { flex: 1; min-height: 0; position: relative; }
-app-map { display: block; height: 100%; }
+:host {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #edf5f2;
+}
+
+.map-page {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+app-user-header {
+  display: block;
+  flex: 0 0 72px;
+  height: 72px;
+}
+
+.map-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+app-map {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
