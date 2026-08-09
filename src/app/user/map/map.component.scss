@@ -19,6 +19,57 @@ button, input, select, textarea { font: inherit; }
 :host ::ng-deep .maplibregl-canvas-container,
 :host ::ng-deep .maplibregl-canvas { width: 100% !important; height: 100% !important; }
 
+:host ::ng-deep .community-report-popup {
+  z-index: 20;
+  max-width: min(280px, calc(100vw - 28px)) !important;
+}
+:host ::ng-deep .community-report-popup .maplibregl-popup-content {
+  min-width: 220px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(9, 44, 63, .12);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 38px rgba(9, 44, 63, .22);
+}
+:host ::ng-deep .community-report-popup .maplibregl-popup-close-button {
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #617582;
+  background: #eef5f2;
+  font-size: 18px;
+}
+:host ::ng-deep .community-report-popup .maplibregl-popup-tip {
+  border-top-color: #fff;
+  border-bottom-color: #fff;
+}
+:host ::ng-deep .open-space-popup__content {
+  padding: 17px 38px 15px 17px;
+  color: #243f49;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.65;
+}
+:host ::ng-deep .open-space-popup__actions { margin-top: 11px; }
+:host ::ng-deep .open-space-popup__actions button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--green);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+:host ::ng-deep .open-space-popup__actions button:hover { background: var(--green-dark); }
+
 .map-tools { position: absolute; z-index: 10; top: 22px; left: clamp(16px, 3vw, 40px); right: clamp(16px, 3vw, 40px); display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; pointer-events: none; }
 .search-box, .map-style-toggle { pointer-events: auto; color: var(--ink); background: rgba(255,255,255,.97); border: 1px solid rgba(9,44,63,.1); box-shadow: 0 12px 32px rgba(9,44,63,.16); backdrop-filter: blur(10px); }
 .search-box { width: min(430px, 55vw); min-height: 54px; padding: 6px 7px 6px 15px; display: flex; align-items: center; gap: 9px; position: relative; border-radius: 15px; }

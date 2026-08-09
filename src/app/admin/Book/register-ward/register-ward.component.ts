@@ -39,7 +39,7 @@ export class RegisterWardComponent {
       username: ['', Validators.required],
       password: ['', [Validators.required, this.passwordStrengthValidator]],
       passwordConfirm: ['', [Validators.required]],
-      role: [''],
+      role: ['ward_executive', Validators.required],
       email: [''],
       ward: ['']
     });

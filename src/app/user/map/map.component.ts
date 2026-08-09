@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Map, config, Marker, Popup } from '@maptiler/sdk';
-import '@maptiler/sdk/dist/maptiler-sdk.css';
 import { OpenspaceService } from '../../service/openspace.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { response } from 'express';
@@ -238,19 +237,20 @@ private showSpacePopup(space: any): void {
   if (!this.map) return;
 
   const popupContent = document.createElement('div');
+  popupContent.className = 'open-space-popup';
   popupContent.innerHTML = `
-    <div style="font-family: Poppins, sans-serif; padding: 5px 7px; font-size: 12px; color: #243f49; max-width: 250px;">
+    <div class="open-space-popup__content">
       <div><strong>Name:</strong> ${space.name || 'Open space'}</div>
       <div><strong>Kata:</strong> ${space.district || 'Not specified'}</div>
       <div><strong>Mtaa:</strong> ${space.street || 'Not specified'}</div>
-      <div style="margin-top: 10px;">
-        <button type="button" id="report-btn-${space.id}" style="background:#0b7a5b;color:#fff;border:0;padding:7px 12px;font-size:11px;border-radius:6px;cursor:pointer;">
+      <div class="open-space-popup__actions">
+        <button type="button" id="report-btn-${space.id}">
           Report illegal use
         </button>
       </div>
     </div>`;
 
-  const popup = new Popup({ closeOnClick: true, offset: 28 })
+  const popup = new Popup({ closeOnClick: true, offset: 28, maxWidth: '280px', className: 'community-report-popup' })
     .setLngLat([space.longitude, space.latitude])
     .setDOMContent(popupContent)
     .addTo(this.map);

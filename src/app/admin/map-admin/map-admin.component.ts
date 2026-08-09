@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, Output } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Map, config } from '@maptiler/sdk';
-import '@maptiler/sdk/dist/maptiler-sdk.css';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
