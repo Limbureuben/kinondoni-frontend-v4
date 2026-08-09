@@ -345,6 +345,26 @@ getWards(): Observable<any> {
     return this.http.post(`${this.resetUrl}/reports/${reportId}/forward/`, {}, { headers });
   }
 
+  updateReportWorkflow(
+    reportId: number,
+    action: string,
+    publicComment: string = ''
+  ): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.post(
+      `${this.resetUrl}/reports/${reportId}/actions/`,
+      { action, public_comment: publicComment },
+      { headers }
+    );
+  }
+
+  getReportTimeline(reportId: number): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.get(`${this.resetUrl}/reports/${reportId}/timeline/`, { headers });
+  }
+
 
 
   replyToReport(reportId: string, message: string): Observable<any> {

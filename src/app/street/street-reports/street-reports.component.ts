@@ -48,7 +48,7 @@ import { ReplyDialogComponent } from '../reply-dialog/reply-dialog.component';
 })
 export class StreetReportsComponent {
    dataSource = new MatTableDataSource<any>([]);
-  displayedColumns: string[] = ['space_name', 'district', 'street', 'created_at', 'actions'];
+  displayedColumns: string[] = ['space_name', 'district', 'street', 'status', 'created_at', 'actions'];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -57,6 +57,8 @@ export class StreetReportsComponent {
   showPopup: boolean = false;
   backendUrl = 'https://kinodonibackend.ubunix.co.tz';
   isLoading: boolean = false;
+  confirmingReportId: number | null = null;
+  forwardingReportId: number | null = null;
 
   constructor(
     private bookingService: BookingService,
@@ -105,20 +107,101 @@ export class StreetReportsComponent {
   }
 
 
-  confirmReport(reportId: number): void {
-    console.log('Confirming booking:', reportId);
+  getReportId(row: any): number {
+    return Number(row?.report?.id || row?.id);
   }
 
-forwardReport(row: any) {
-    this.reportService.forwardReportToWard(row.id).subscribe({
+  formatLabel(value: string | null | undefined, fallback: string): string {
+    const text = (value || fallback).replace(/_/g, ' ');
+    return text.replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+
+  isConfirmed(row: any): boolean {
+    const report = row?.report || row;
+    return !!report?.status && report.status !== 'submitted';
+  }
+
+  isForwarded(row: any): boolean {
+    const report = row?.report || row;
+    return report?.current_level === 'ward'
+      || report?.current_level === 'municipal'
+      || report?.current_level === 'completed'
+      || ['forwarded_to_ward', 'forwarded_to_municipal', 'resolved', 'closed'].includes(report?.status)
+      || !!row?.forwarded_to_admin;
+  }
+
+  canForward(row: any): boolean {
+    const id = this.getReportId(row);
+    const report = row?.report || row;
+    return report?.current_level === 'street'
+      && ['under_review', 'clarification_requested', 'verified'].includes(report?.status)
+      && !this.isForwarded(row)
+      && this.forwardingReportId !== id;
+  }
+
+  confirmReport(row: any): void {
+    if (this.isConfirmed(row)) return;
+
+    Swal.fire({
+      title: 'Confirm this report?',
+      text: 'This confirms that the street office has received and reviewed the report.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, confirm',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#0b7a5b'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+      const reportId = this.getReportId(row);
+      this.confirmingReportId = reportId;
+      this.reportService.updateReportWorkflow(
+        reportId,
+        'accept',
+        'The street office has confirmed and accepted your report for review.'
+      ).subscribe({
+        next: (res) => {
+          Object.assign(row, res.report || { status: 'under_review', current_level: 'street' });
+          this.dataSource.data = [...this.dataSource.data];
+          this.snackBar.open('Report confirmed successfully', 'Close', { duration: 3000 });
+          this.confirmingReportId = null;
+        },
+        error: (err) => {
+          this.snackBar.open(err.error?.error || 'Failed to confirm report', 'Close', { duration: 4000 });
+          this.confirmingReportId = null;
+        }
+      });
+    });
+  }
+
+  forwardReport(row: any): void {
+    if (!this.canForward(row)) return;
+
+    Swal.fire({
+      title: 'Forward to ward office?',
+      text: 'The ward executive will receive the report and continue updating its timeline.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Forward report',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#0b7a5b'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+      const reportId = this.getReportId(row);
+      this.forwardingReportId = reportId;
+      this.reportService.forwardReportToWard(reportId).subscribe({
       next: (res) => {
-        this.snackBar.open(res.message || 'Report forwarded', 'Close', { duration: 3000 });
-        // Mark as forwarded to disable button
+        row.status = 'forwarded_to_ward';
+        row.current_level = 'ward';
         row.forwarded_to_admin = true;
+        this.dataSource.data = [...this.dataSource.data];
+        this.snackBar.open(res.success || res.message || 'Report forwarded to the ward office', 'Close', { duration: 3500 });
+        this.forwardingReportId = null;
       },
       error: (err) => {
         this.snackBar.open(err.error?.error || 'Failed to forward report', 'Close', { duration: 4000 });
+        this.forwardingReportId = null;
       }
+      });
     });
   }
 
@@ -174,14 +257,14 @@ private performForwardReport(forwardId: number, message: string = ''): void {
 }
 
 
-viewReportDetails(report: any) {
+viewReportDetails(report: any, showTimeline: boolean = false) {
    const normalized = report.report ? report.report : report;
 
     this.dialog.open(ReportDialogComponent, {
       width: '680px',
       maxWidth: '94vw',
       maxHeight: '92vh',
-      data: normalized
+      data: { ...normalized, showTimeline }
     });
   }
 

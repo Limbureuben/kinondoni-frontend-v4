@@ -1,29 +1,119 @@
 <article class="report-dialog">
   <header class="dialog-header">
     <span class="header-icon"><mat-icon>description</mat-icon></span>
-    <div><span class="eyebrow">Community submission</span><h2>Report Details</h2><p>Review the complete information provided by the reporter.</p></div>
-    <button mat-icon-button type="button" class="close-button" (click)="closeForm()" aria-label="Close report"><mat-icon>close</mat-icon></button>
+    <div>
+      <span class="eyebrow">Community submission</span>
+      <h2>Report Details & Timeline</h2>
+      <p>Review the report and follow its progress across every office.</p>
+    </div>
+    <button mat-icon-button type="button" class="close-button" (click)="closeForm()" aria-label="Close report">
+      <mat-icon>close</mat-icon>
+    </button>
   </header>
+
   <mat-dialog-content class="dialog-content">
     <div class="summary-grid">
-      <div class="detail-card"><span class="detail-icon"><mat-icon>tag</mat-icon></span><div><small>Report ID</small><strong>#{{data.report_id || 'Not available'}}</strong></div></div>
-      <div class="detail-card"><span class="detail-icon"><mat-icon>landscape</mat-icon></span><div><small>Open Space</small><strong>{{data.space_name || 'Not provided'}}</strong></div></div>
-      <div class="detail-card wide"><span class="detail-icon"><mat-icon>mail</mat-icon></span><div><small>Reporter email</small><strong>{{data.email || 'Not provided'}}</strong></div></div>
+      <div class="detail-card">
+        <span class="detail-icon"><mat-icon>tag</mat-icon></span>
+        <div><small>Report ID</small><strong>#{{data.report_id || 'Not available'}}</strong></div>
+      </div>
+      <div class="detail-card">
+        <span class="detail-icon"><mat-icon>landscape</mat-icon></span>
+        <div><small>Open Space</small><strong>{{data.space_name || 'Not provided'}}</strong></div>
+      </div>
+      <div class="detail-card status-card">
+        <span class="detail-icon"><mat-icon>pending_actions</mat-icon></span>
+        <div><small>Current status</small><strong>{{formatLabel(data.status_label || data.status, 'Submitted')}}</strong></div>
+      </div>
+      <div class="detail-card status-card">
+        <span class="detail-icon"><mat-icon>account_balance</mat-icon></span>
+        <div><small>Current office</small><strong>{{formatLabel(data.level_label || data.current_level, 'Street office')}}</strong></div>
+      </div>
+      <div class="detail-card wide">
+        <span class="detail-icon"><mat-icon>mail</mat-icon></span>
+        <div><small>Reporter email</small><strong>{{data.email || 'Not provided'}}</strong></div>
+      </div>
     </div>
-    <section class="description-section"><span class="section-label">Report description</span><p>{{data.description || 'No description was provided.'}}</p></section>
-    <section class="location-section">
-      <div><span class="section-label">Reported location</span><p *ngIf="data.latitude && data.longitude">{{data.latitude}}, {{data.longitude}}</p><p *ngIf="!data.latitude || !data.longitude">Location was not provided.</p></div>
-      <button *ngIf="data.latitude && data.longitude" mat-stroked-button type="button" class="map-button" (click)="openMapDirections(data.latitude,data.longitude)"><mat-icon>map</mat-icon>Open map</button>
+
+    <section class="description-section">
+      <span class="section-label">Report description</span>
+      <p>{{data.description || 'No description was provided.'}}</p>
     </section>
+
+    <section class="location-section">
+      <div>
+        <span class="section-label">Reported location</span>
+        <p *ngIf="data.latitude && data.longitude">{{data.latitude}}, {{data.longitude}}</p>
+        <p *ngIf="!data.latitude || !data.longitude">Location was not provided.</p>
+      </div>
+      <button *ngIf="data.latitude && data.longitude" mat-stroked-button type="button" class="map-button" (click)="openMapDirections(data.latitude,data.longitude)">
+        <mat-icon>map</mat-icon>Open map
+      </button>
+    </section>
+
     <section class="attachment-section" *ngIf="data.file">
       <span class="section-label">Attached evidence</span>
-      <ng-container *ngIf="isVideoFile(getFileUrl());else imageTemplate"><video controls (click)="openMediaModal(getFileUrl())"><source [src]="getFileUrl()" type="video/mp4">Your browser does not support this video.</video></ng-container>
-      <ng-template #imageTemplate><img [src]="getFileUrl()" (click)="openMediaModal(getFileUrl())" class="thumbnail" alt="Report attachment"></ng-template>
+      <ng-container *ngIf="isVideoFile(getFileUrl()); else imageTemplate">
+        <video controls (click)="openMediaModal(getFileUrl())">
+          <source [src]="getFileUrl()" type="video/mp4">Your browser does not support this video.
+        </video>
+      </ng-container>
+      <ng-template #imageTemplate>
+        <img [src]="getFileUrl()" (click)="openMediaModal(getFileUrl())" class="thumbnail" alt="Report attachment">
+      </ng-template>
       <small>Click the attachment to open a larger preview.</small>
     </section>
+
+    <section class="timeline-section">
+      <div class="timeline-heading">
+        <div><span class="section-label">Report journey</span><h3>Progress timeline</h3></div>
+        <span class="live-status" *ngIf="data.current_level && data.current_level !== 'completed'">
+          <span></span>At {{formatLabel(data.level_label || data.current_level, 'Street office')}}
+        </span>
+      </div>
+
+      <div class="timeline-loading" *ngIf="isTimelineLoading">
+        <mat-spinner diameter="28"></mat-spinner><span>Loading timeline...</span>
+      </div>
+      <div class="timeline-error" *ngIf="!isTimelineLoading && timelineError">
+        <mat-icon>error_outline</mat-icon><span>{{timelineError}}</span>
+      </div>
+      <div class="timeline-empty" *ngIf="!isTimelineLoading && !timelineError && !data.timeline?.length">
+        <mat-icon>hourglass_empty</mat-icon><span>No timeline updates are available yet.</span>
+      </div>
+
+      <div class="timeline" *ngIf="!isTimelineLoading && data.timeline?.length">
+        <article class="timeline-event" *ngFor="let event of data.timeline; let last = last" [class.latest]="last">
+          <div class="timeline-rail">
+            <span class="timeline-icon"><mat-icon>{{getTimelineIcon(event.action)}}</mat-icon></span>
+            <span class="timeline-line" *ngIf="!last"></span>
+          </div>
+          <div class="timeline-content">
+            <div class="event-heading">
+              <div><strong>{{event.action_label}}</strong><span>{{event.level_label}}</span></div>
+              <time>{{event.created_at | date:'medium'}}</time>
+            </div>
+            <p>{{event.public_comment}}</p>
+            <small *ngIf="event.officer_name">
+              Updated by {{event.officer_name}}<span *ngIf="event.officer_role"> · {{formatLabel(event.officer_role, '')}}</span>
+            </small>
+          </div>
+        </article>
+      </div>
+    </section>
   </mat-dialog-content>
-  <mat-dialog-actions align="end" class="dialog-actions"><button mat-flat-button type="button" class="done-button" (click)="closeForm()">Done</button></mat-dialog-actions>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-flat-button type="button" class="done-button" (click)="closeForm()">Done</button>
+  </mat-dialog-actions>
 </article>
+
 <div class="media-modal" *ngIf="isMediaModalOpen" (click)="closeMediaModal()" @fadeInOut>
-  <div class="media-container" (click)="$event.stopPropagation()"><button mat-icon-button type="button" class="media-close" (click)="closeMediaModal()"><mat-icon>close</mat-icon></button><ng-container *ngIf="isVideo;else imageView"><video controls class="full-video"><source [src]="selectedMedia" type="video/mp4"></video></ng-container><ng-template #imageView><img [src]="selectedMedia" class="full-image" alt="Full attachment view"></ng-template></div>
+  <div class="media-container" (click)="$event.stopPropagation()">
+    <button mat-icon-button type="button" class="media-close" (click)="closeMediaModal()"><mat-icon>close</mat-icon></button>
+    <ng-container *ngIf="isVideo; else imageView">
+      <video controls class="full-video"><source [src]="selectedMedia" type="video/mp4"></video>
+    </ng-container>
+    <ng-template #imageView><img [src]="selectedMedia" class="full-image" alt="Full attachment view"></ng-template>
+  </div>
 </div>
