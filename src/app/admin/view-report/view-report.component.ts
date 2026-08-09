@@ -75,7 +75,7 @@
 
 
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MapDirectionComponent } from '../map-direction/map-direction.component';
 
@@ -101,7 +101,7 @@ import { MapDirectionComponent } from '../map-direction/map-direction.component'
     ]),
   ],
 })
-export class ViewReportComponent implements OnInit {
+export class ViewReportComponent {
 
   private backendUrl = 'https://kinodonibackend.ubunix.co.tz/media/';
   isMediaModalOpen = false;
@@ -113,11 +113,6 @@ export class ViewReportComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialog: MatDialog,
   ) {}
-
-  ngOnInit() {
-    console.log('Report Data:', this.data);
-    console.log('Computed File URL:', this.getFileUrl());
-  }
 
   closeForm(): void {
     this.dialogRef.close();

@@ -1,86 +1,113 @@
 <div class="report-background" @fadeInOut>
   <div class="report-overlay" (click)="closeForm()">
-    <div class="report-container" (click)="$event.stopPropagation()" @fadeScale>
-      <button class="close-btn" (click)="closeForm()">×</button>
-
-      <h2 class="report-title">Report Data</h2>
+    <article
+      class="report-container"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-title"
+      (click)="$event.stopPropagation()"
+      @fadeScale>
+      <header class="report-header">
+        <div>
+          <span class="eyebrow">Report management</span>
+          <h2 id="report-title">Report details</h2>
+          <p>Review the submitted open-space issue.</p>
+        </div>
+        <button type="button" class="close-btn" aria-label="Close report details" (click)="closeForm()">
+          &times;
+        </button>
+      </header>
 
       <div class="report-content">
-        <!-- Report ID -->
-        <div class="report-detail">
-          <strong>Report ID:</strong>
-          <span>{{ data.report_id }}</span>
-        </div>
+        <section class="summary-grid" aria-label="Report summary">
+          <div class="report-detail">
+            <span class="detail-label">Report ID</span>
+            <strong>{{ data.report_id || 'Not available' }}</strong>
+          </div>
 
-        <!-- Openspace Name -->
-        <div class="report-detail">
-          <strong>Openspace Name:</strong>
-          <span>{{ data.space_name }}</span>
-        </div>
+          <div class="report-detail">
+            <span class="detail-label">Open space</span>
+            <strong>{{ data.space_name || 'Not available' }}</strong>
+          </div>
 
-        <!-- Description -->
-        <div class="report-detail">
-          <strong>Report Description:</strong>
-          <p class="description-box">{{ data.description }}</p>
-        </div>
+          <div class="report-detail">
+            <span class="detail-label">Submitted by</span>
+            <strong>{{ data.from_user || 'Not available' }}</strong>
+          </div>
 
-        <!-- Email -->
-        <div class="report-detail">
-          <strong>Email:</strong>
-          <span>{{ data.email || 'Not provided' }}</span>
-        </div>
+          <div class="report-detail">
+            <span class="detail-label">Email</span>
+            <strong>{{ data.email || 'Not provided' }}</strong>
+          </div>
+        </section>
 
-        <!-- Location -->
-        <div class="report-detail">
-          <strong>Location:</strong>
-          <span>
-            Lat: {{ data.latitude }}, Lng: {{ data.longitude }}
-            <mat-icon
-              style="cursor: pointer; color: #1976d2; margin-left: 5px;"
-              (click)="openMapDirections(data.latitude, data.longitude)">
-              location_on
-            </mat-icon>
-          </span>
-        </div>
+        <section class="content-card description-card">
+          <span class="section-label">Report description</span>
+          <p>{{ data.description || 'No description was provided.' }}</p>
+        </section>
 
-        <!-- Uploaded File -->
-        <div class="report-detail" *ngIf="data.file">
-          <strong>File Uploaded:</strong>
+        <section class="content-card location-card">
+          <div>
+            <span class="section-label">Location</span>
+            <p *ngIf="data.latitude != null && data.longitude != null; else noLocation">
+              Latitude {{ data.latitude }}, Longitude {{ data.longitude }}
+            </p>
+            <ng-template #noLocation>
+              <p>Location coordinates were not provided.</p>
+            </ng-template>
+          </div>
+          <button
+            *ngIf="data.latitude != null && data.longitude != null"
+            type="button"
+            class="map-button"
+            (click)="openMapDirections(data.latitude, data.longitude)">
+            View on map
+          </button>
+        </section>
+
+        <section class="content-card attachment-card" *ngIf="data.file">
+          <span class="section-label">Submitted attachment</span>
+
           <ng-container *ngIf="isVideoFile(getFileUrl()); else imageTemplate">
-            <video width="200" controls (click)="openMediaModal(getFileUrl())">
+            <video controls (click)="openMediaModal(getFileUrl())">
               <source [src]="getFileUrl()" type="video/mp4">
               Your browser does not support this video.
             </video>
           </ng-container>
 
           <ng-template #imageTemplate>
-            <img [src]="getFileUrl()" (click)="openMediaModal(getFileUrl())" class="thumbnail" alt="Uploaded File">
+            <img
+              [src]="getFileUrl()"
+              (click)="openMediaModal(getFileUrl())"
+              class="thumbnail"
+              alt="Report attachment">
           </ng-template>
-        </div>
+          <small>Click the attachment to view it at full size.</small>
+        </section>
       </div>
 
-      <!-- Media Modal -->
-      <div class="media-modal" *ngIf="isMediaModalOpen" (click)="closeMediaModal()" @fadeInOut>
-        <div class="media-container" (click)="$event.stopPropagation()">
-          <button class="close-btn" (click)="closeMediaModal()">×</button>
+      <footer class="actions">
+        <button type="button" class="done-button" (click)="closeForm()">Close</button>
+      </footer>
+    </article>
+  </div>
 
-          <ng-container *ngIf="isVideo; else imageView">
-            <video controls class="full-video">
-              <source [src]="selectedMedia" type="video/mp4">
-              Your browser does not support this video.
-            </video>
-          </ng-container>
+  <div class="media-modal" *ngIf="isMediaModalOpen" (click)="closeMediaModal()" @fadeInOut>
+    <div class="media-container" (click)="$event.stopPropagation()">
+      <button type="button" class="media-close" aria-label="Close attachment" (click)="closeMediaModal()">
+        &times;
+      </button>
 
-          <ng-template #imageView>
-            <img [src]="selectedMedia" class="full-image" alt="Full View">
-          </ng-template>
-        </div>
-      </div>
+      <ng-container *ngIf="isVideo; else imageView">
+        <video controls class="full-video">
+          <source [src]="selectedMedia" type="video/mp4">
+          Your browser does not support this video.
+        </video>
+      </ng-container>
 
-      <!-- Close Button -->
-      <div class="actions">
-        <button mat-raised-button style="background-color: #3F51B5; color: white;" (click)="closeForm()">Close</button>
-      </div>
+      <ng-template #imageView>
+        <img [src]="selectedMedia" class="full-image" alt="Report attachment full view">
+      </ng-template>
     </div>
   </div>
 </div>

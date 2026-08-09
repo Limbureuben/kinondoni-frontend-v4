@@ -272,13 +272,7 @@
 .location-item {
   display: flex;
   align-items: center;
-  gap: 8px;
   font-size: 13px;
-}
-
-.location-icon {
-  font-size: 16px !important;
-  color: #6c757d;
 }
 
 .location-text {
@@ -287,24 +281,7 @@
 
 /* Submitter Cell */
 .submitter-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.submitter-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.submitter-avatar mat-icon {
-  font-size: 24px !important;
+  display: block;
 }
 
 .submitter-info {
@@ -570,18 +547,6 @@
     font-size: 16px;
   }
 
-  .submitter-cell {
-    gap: 8px;
-  }
-
-  .submitter-avatar {
-    width: 32px;
-    height: 32px;
-  }
-
-  .submitter-avatar mat-icon {
-    font-size: 20px !important;
-  }
 }
 
 @media (max-width: 480px) {
@@ -616,10 +581,6 @@
 
   .location-item {
     font-size: 11px;
-  }
-
-  .location-icon {
-    font-size: 14px !important;
   }
 
   .status-badge {
