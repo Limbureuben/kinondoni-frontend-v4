@@ -30,6 +30,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
   currentMapStyle = 'streets';
   emailWarning: boolean = false;
   showConfirmationModal = false;
+  private mapStyleReady = false;
   private openSpaceMarkers = new globalThis.Map<string, Marker>();
   private layerHandlers = new globalThis.Map<string, {
     click: (event: any) => void;
@@ -37,10 +38,10 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     mouseleave: () => void;
   }>();
   private readonly restoreOpenSpacesAfterStyleChange = (): void => {
-    // style.load is the safe point for adding custom sources and layers.
-    // Render immediately instead of checking isStyleLoaded(), which can still
-    // briefly return false while this event is being dispatched.
-    if (this.openSpaces.length) this.addMarkersToMap(true);
+    // isStyleLoaded() can remain false when a basemap sprite is unavailable,
+    // even though style.load has fired and custom layers can safely be added.
+    this.mapStyleReady = true;
+    if (this.openSpaces.length) this.addMarkersToMap();
   };
 
 
@@ -116,8 +117,8 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-addMarkersToMap(styleLoadConfirmed = false): void {
-  if (!this.map) return;
+addMarkersToMap(): void {
+  if (!this.map || !this.mapStyleReady) return;
 
   const renderSpaces = () => {
     this.openSpaces.forEach(space => {
@@ -207,11 +208,7 @@ addMarkersToMap(styleLoadConfirmed = false): void {
         });
   };
 
-  if (styleLoadConfirmed || (this.map as any).isStyleLoaded?.()) {
-    renderSpaces();
-  } else {
-    this.map.once('style.load', () => this.addMarkersToMap(true));
-  }
+  renderSpaces();
 }
 
 private createOpenSpaceMarker(space: any): HTMLElement {
@@ -481,6 +478,7 @@ cancelSubmission(): void {
     if (!this.map || styleName === this.currentMapStyle) return;
 
     this.currentMapStyle = styleName;
+    this.mapStyleReady = false;
     const styleUrl = `https://api.maptiler.com/maps/${styleName}/style.json?key=9rtSKNwbDOYAoeEEeW9B`;
     this.map.setStyle(styleUrl);
   }

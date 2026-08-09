@@ -30,6 +30,7 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     return date;
   })();
   currentMapStyle = 'streets';
+  private mapStyleReady = false;
   private spaceMarkers = new globalThis.Map<string, Marker>();
   private activePopup?: Popup;
   private layerHandlers = new globalThis.Map<string, {
@@ -38,7 +39,8 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     mouseleave: () => void;
   }>();
   private readonly restoreSpacesAfterStyleChange = (): void => {
-    if (this.openSpaces.length) this.addMarkersToMap(true);
+    this.mapStyleReady = true;
+    if (this.openSpaces.length) this.addMarkersToMap();
   };
 
   districts: string[] = [
@@ -143,8 +145,8 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
-  addMarkersToMap(styleLoadConfirmed = false): void {
-    if (!this.map) return;
+  addMarkersToMap(): void {
+    if (!this.map || !this.mapStyleReady) return;
 
     const renderSpaces = () => {
       this.openSpaces.forEach(space => {
@@ -242,11 +244,7 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     };
 
-    if (styleLoadConfirmed || (this.map as any).isStyleLoaded?.()) {
-      renderSpaces();
-    } else {
-      this.map.once('style.load', () => this.addMarkersToMap(true));
-    }
+    renderSpaces();
   }
 
   private getBoundaryCoordinates(rawBoundary: unknown): number[][][] | null {
@@ -483,6 +481,7 @@ export class BookingMapComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.map || styleName === this.currentMapStyle) return;
 
     this.currentMapStyle = styleName;
+    this.mapStyleReady = false;
     const styleUrl = `https://api.maptiler.com/maps/${styleName}/style.json?key=${config.apiKey}`;
     this.map.setStyle(styleUrl);
   }
