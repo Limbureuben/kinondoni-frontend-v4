@@ -58,6 +58,7 @@ export class StreetReportsComponent {
   backendUrl = 'https://kinodonibackend.ubunix.co.tz';
   isLoading: boolean = false;
   confirmingReportId: number | null = null;
+  forwardingReportId: number | null = null;
 
   constructor(
     private bookingService: BookingService,
@@ -130,8 +131,21 @@ export class StreetReportsComponent {
       || !!row?.forwarded_to_admin;
   }
 
+  canManage(row: any): boolean {
+    const report = row?.report || row;
+    return report?.current_level === 'street'
+      && !['resolved', 'closed', 'rejected'].includes(report?.status);
+  }
+
+  canForward(row: any): boolean {
+    const report = row?.report || row;
+    return this.canManage(row)
+      && ['submitted', 'under_review', 'clarification_requested', 'verified'].includes(report?.status)
+      && this.forwardingReportId !== this.getReportId(row);
+  }
+
   confirmReport(row: any): void {
-    if (this.isConfirmed(row)) return;
+    if (!this.canManage(row) || this.isConfirmed(row)) return;
 
     Swal.fire({
       title: 'Confirm this report as solved?',
@@ -150,15 +164,58 @@ export class StreetReportsComponent {
         'resolve',
         'The street office has confirmed that this report was solved.'
       ).subscribe({
-        next: (res) => {
-          Object.assign(row, res.report || { status: 'resolved', current_level: 'completed' });
-          this.dataSource.data = [...this.dataSource.data];
-          this.snackBar.open('Report confirmed as solved', 'Close', { duration: 3000 });
+        next: () => {
+          this.dataSource.data = this.dataSource.data.filter(item => item !== row);
+          this.snackBar.open('Report confirmed as solved and moved to history', 'Close', { duration: 3500 });
           this.confirmingReportId = null;
         },
         error: (err) => {
           this.snackBar.open(err.error?.error || 'Failed to confirm report', 'Close', { duration: 4000 });
           this.confirmingReportId = null;
+        }
+      });
+    });
+  }
+
+  forwardReport(row: any): void {
+    if (!this.canForward(row)) return;
+
+    Swal.fire({
+      title: 'Forward to ward office?',
+      text: 'After forwarding, you can only track this report. The ward office will receive the available actions.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Forward report',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#0b7a5b'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      const reportId = this.getReportId(row);
+      this.forwardingReportId = reportId;
+      this.reportService.forwardReportToWard(reportId).subscribe({
+        next: (res) => {
+          Object.assign(row, {
+            status: 'forwarded_to_ward',
+            status_label: 'Forwarded to ward',
+            current_level: 'ward',
+            level_label: 'Ward office'
+          });
+          this.dataSource.data = [...this.dataSource.data];
+          this.snackBar.open(
+            res.success || res.message || 'Report forwarded to the ward office',
+            'Close',
+            { duration: 3500 }
+          );
+          this.forwardingReportId = null;
+        },
+        error: (err) => {
+          this.snackBar.open(
+            err.error?.error || 'Failed to forward report',
+            'Close',
+            { duration: 4000 }
+          );
+          this.forwardingReportId = null;
         }
       });
     });

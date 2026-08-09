@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">Ward reporting</span>
       <h1>Community Reports</h1>
-      <p>Review issues reported in your ward and forward verified reports to the municipal admin.</p>
+      <p>Resolve reports in the ward or forward them to municipal, then track their progress.</p>
     </div>
     <div class="header-stat">
       <span><mat-icon>assignment</mat-icon></span>
@@ -25,7 +25,7 @@
 
   <section class="reports-card">
     <div class="card-header">
-      <div><span class="section-kicker">Report directory</span><h2>Reports from Your Ward</h2><p>Track pending and forwarded submissions.</p></div>
+      <div><span class="section-kicker">Report directory</span><h2>Reports from Your Ward</h2><p>After forwarding, only status tracking remains available.</p></div>
       <span class="record-count">{{ dataSource.filteredData.length }} records</span>
     </div>
 
@@ -61,23 +61,39 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let row">
-            <span class="status-badge" [class.forwarded]="row.forwarded_to_admin"
-              [class.pending]="!row.forwarded_to_admin">
-              {{ row.forwarded_to_admin ? 'Forwarded' : 'Pending' }}
+            <span class="status-badge" [class.forwarded]="row.current_level !== 'ward'"
+              [class.pending]="row.current_level === 'ward'">
+              {{ row.status_label || row.status || 'Pending' }}
             </span>
+            <small class="level-label">{{ row.level_label || row.current_level }}</small>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef class="actions-heading">Action</th>
           <td mat-cell *matCellDef="let row" class="actions-cell">
-            <button mat-flat-button type="button" class="forward-button"
-              (click)="forwardReport(row)"
-              [disabled]="row.forwarded_to_admin"
-              [title]="row.forwarded_to_admin ? 'Already forwarded to admin' : 'Forward to admin'">
-              <mat-icon>{{ row.forwarded_to_admin ? 'done' : 'forward_to_inbox' }}</mat-icon>
-              {{ row.forwarded_to_admin ? 'Forwarded' : 'Forward' }}
+            <div class="action-buttons">
+            <button *ngIf="canManage(row)" mat-stroked-button type="button" class="confirm-button"
+              (click)="confirmReport(row)"
+              [disabled]="confirmingReportId === getReportPk(row)"
+              title="Confirm report as solved">
+              <mat-icon>task_alt</mat-icon>
+              {{ confirmingReportId === getReportPk(row) ? 'Confirming...' : 'Confirm solved' }}
             </button>
+            <button *ngIf="canManage(row)" mat-flat-button type="button" class="forward-button"
+              (click)="forwardReport(row)"
+              [disabled]="forwardingReportId === row.id"
+              title="Forward to municipal office">
+              <mat-icon>forward_to_inbox</mat-icon>
+              {{ forwardingReportId === row.id ? 'Forwarding...' : 'Forward' }}
+            </button>
+            <button mat-icon-button type="button" class="timeline-button"
+              (click)="trackReport(row)"
+              [title]="canManage(row) ? 'View report timeline' : 'Track report status'"
+              [attr.aria-label]="canManage(row) ? 'View report timeline' : 'Track report status'">
+              <mat-icon>timeline</mat-icon>
+            </button>
+            </div>
           </td>
         </ng-container>
 

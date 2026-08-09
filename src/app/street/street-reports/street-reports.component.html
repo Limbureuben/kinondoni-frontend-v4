@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">Street reporting</span>
       <h1>Community Reports</h1>
-      <p>Confirm reports your street has solved and follow their history.</p>
+      <p>Resolve reports locally or forward them to the ward, then track their progress.</p>
     </div>
     <div class="header-stat">
       <span><mat-icon>assignment</mat-icon></span>
@@ -28,7 +28,7 @@
       <div>
         <span class="section-kicker">Report directory</span>
         <h2>Reports from Your Street</h2>
-        <p>Confirming a report marks it as solved and completes its workflow.</p>
+        <p>Confirm marks a report solved. Forward transfers action to the ward and leaves tracking access.</p>
       </div>
       <span class="record-count">{{ dataSource.filteredData.length }} records</span>
     </div>
@@ -78,6 +78,7 @@
           <td mat-cell *matCellDef="let row" class="actions-cell">
             <div class="action-buttons">
               <button
+                *ngIf="canManage(row)"
                 mat-stroked-button
                 type="button"
                 class="confirm-button"
@@ -89,12 +90,24 @@
               </button>
 
               <button
+                *ngIf="canManage(row)"
+                mat-flat-button
+                type="button"
+                class="forward-button"
+                (click)="forwardReport(row); $event.stopPropagation()"
+                [disabled]="!canForward(row)"
+                title="Forward to ward office">
+                <mat-icon>forward_to_inbox</mat-icon>
+                {{ forwardingReportId === getReportId(row) ? 'Forwarding...' : 'Forward' }}
+              </button>
+
+              <button
                 mat-icon-button
                 type="button"
                 class="timeline-button"
                 (click)="viewReportDetails(row, true); $event.stopPropagation()"
-                title="View report timeline"
-                aria-label="View report timeline">
+                [title]="canManage(row) ? 'View report timeline' : 'Track report status'"
+                [attr.aria-label]="canManage(row) ? 'View report timeline' : 'Track report status'">
                 <mat-icon>timeline</mat-icon>
               </button>
             </div>
