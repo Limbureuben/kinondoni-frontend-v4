@@ -190,7 +190,9 @@ private performForwardReport(forwardId: number, message: string = ''): void {
       console.error('Error forwarding report:', error);
 
       let errorMessage = 'Failed to forward report to admin.';
-      if (error.error && error.error.message) {
+      if (error.error?.error) {
+        errorMessage = error.error.error;
+      } else if (error.error?.message) {
         errorMessage = error.error.message;
       } else if (error.message) {
         errorMessage = error.message;
