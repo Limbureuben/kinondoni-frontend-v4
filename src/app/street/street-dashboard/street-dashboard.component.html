@@ -12,7 +12,7 @@
     </button>
     <button type="button" class="stat-card pending-card dashboard-card" (click)="OpenPendingIssues()">
       <span class="stat-icon"><mat-icon>pending_actions</mat-icon></span>
-      <span class="stat-content"><span class="stat-heading">Pending Reports</span><strong>{{ totalPendingReports || totalReport }}</strong><span class="stat-caption">Reports awaiting attention</span><span class="attention-label">Needs review</span></span>
+      <span class="stat-content"><span class="stat-heading">Pending Reports</span><strong>{{ totalPendingReports }}</strong><span class="stat-caption">Reports awaiting attention</span><span class="attention-label">Needs review</span></span>
       <mat-icon class="card-arrow">arrow_forward</mat-icon>
     </button>
     <button type="button" class="stat-card forwarded-card dashboard-card" (click)="OpenSolvedIssues()">

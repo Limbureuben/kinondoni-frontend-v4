@@ -28,7 +28,6 @@ export class StreetDashboardComponent implements OnInit{
 
   totalOpenspaces: number = 0;
   totalHistorys: number = 0;
-  totalReport: number = 0;
     isLoading: boolean = false;
     availableOpenspaces: number = 0
     unavailableOpenspaces: number = 0;
@@ -65,27 +64,20 @@ export class StreetDashboardComponent implements OnInit{
       }
     });
 
-    this.opespace.getAllReportPending().subscribe({
-      next: (result) => {
-        this.totalReport = result.data.totalReport;
-      },
-      error: (error) => {
-        console.error('Error fetching report pending')
-      }
-    });
     this.loadRecentReports();
 }
 
 loadRecentReports(): void {
-    this.bookingService.getReportsByStreet().subscribe({
+    this.bookingService.getStreetReports().subscribe({
       next: (data) => {
-        // assuming data is an array of reports
-        this.recentReports = data
+        this.totalPendingReports = data.length;
+        this.recentReports = [...data]
           .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) // sort by date desc
           .slice(0, 3); // take only 3 latest
       },
       error: (err) => {
         console.error('Error fetching reports', err);
+        this.totalPendingReports = 0;
         this.recentReports = [];
       }
     });
@@ -103,7 +95,7 @@ OpenSolvedIssues() {
 }
 
 OpenPendingIssues() {
-  this.router.navigate(['/admin/reports']);
+  this.router.navigate(['/street/reports']);
 }
 
 viewReportDetails(report: any) {
