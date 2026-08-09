@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">Street reporting</span>
       <h1>Community Reports</h1>
-      <p>Confirm reports received by your street, forward them to the ward, and follow their progress.</p>
+      <p>Confirm reports your street has solved and follow their history.</p>
     </div>
     <div class="header-stat">
       <span><mat-icon>assignment</mat-icon></span>
@@ -28,7 +28,7 @@
       <div>
         <span class="section-kicker">Report directory</span>
         <h2>Reports from Your Street</h2>
-        <p>Confirm first, forward to the ward, then use Timeline to follow later progress.</p>
+        <p>Confirming a report marks it as solved and completes its workflow.</p>
       </div>
       <span class="record-count">{{ dataSource.filteredData.length }} records</span>
     </div>
@@ -83,20 +83,9 @@
                 class="confirm-button"
                 (click)="confirmReport(row); $event.stopPropagation()"
                 [disabled]="isConfirmed(row) || confirmingReportId === getReportId(row)"
-                [title]="isConfirmed(row) ? 'Report already confirmed' : 'Confirm report'">
+                [title]="isConfirmed(row) ? 'Report already solved' : 'Confirm report as solved'">
                 <mat-icon>{{ isConfirmed(row) ? 'verified' : 'task_alt' }}</mat-icon>
-                {{ confirmingReportId === getReportId(row) ? 'Confirming...' : (isConfirmed(row) ? 'Confirmed' : 'Confirm') }}
-              </button>
-
-              <button
-                mat-flat-button
-                type="button"
-                class="forward-button"
-                (click)="forwardReport(row); $event.stopPropagation()"
-                [disabled]="!canForward(row)"
-                [title]="isForwarded(row) ? 'Already forwarded to the next office' : (!isConfirmed(row) ? 'Confirm the report before forwarding' : 'Forward to ward office')">
-                <mat-icon>{{ isForwarded(row) ? 'done_all' : 'forward_to_inbox' }}</mat-icon>
-                {{ forwardingReportId === getReportId(row) ? 'Forwarding...' : (isForwarded(row) ? 'Forwarded' : 'Forward') }}
+                {{ confirmingReportId === getReportId(row) ? 'Confirming...' : (isConfirmed(row) ? 'Solved' : 'Confirm solved') }}
               </button>
 
               <button
