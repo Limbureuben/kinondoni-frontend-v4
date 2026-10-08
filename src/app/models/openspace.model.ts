@@ -7,6 +7,7 @@ export interface OpenSpaceRegisterData{
   shapeType: string,
   boundary: string,
   area: number,
+  utmPoints: { label: string; easting: number; northing: number; option?: string }[],
 }
 
 export interface ToggleOpenSpaceResponse {

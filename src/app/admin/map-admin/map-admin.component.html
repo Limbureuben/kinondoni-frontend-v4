@@ -26,7 +26,7 @@
 
       <button type="button" class="add-location-btn" (click)="enableAddingMode()">
         <mat-icon>edit</mat-icon>
-        <span>Draw open space</span>
+        <span>Register from UTM points</span>
       </button>
     </div>
   </header>
@@ -51,7 +51,7 @@
     </div>
   </section>
 
-  <section class="drawing-guide" *ngIf="isDrawing">
+  <section class="drawing-guide" *ngIf="false">
     <mat-icon>gesture</mat-icon>
     <div>
       <strong>{{ selectedShape === 'polygon' ? (drawingPoints.length ? 'Choose the next corner' : 'Choose the starting point') : (drawingPoints.length ? 'Choose the outer edge' : 'Choose the centre') }}</strong>
@@ -61,8 +61,8 @@
     <button type="button" (click)="cancelDrawing()">Cancel</button>
   </section>
 
-  <div class="form-backdrop" *ngIf="showShapePicker" (click)="showShapePicker = false"></div>
-  <section class="shape-picker-card" *ngIf="showShapePicker" role="dialog" aria-modal="true" aria-labelledby="shape-picker-title">
+  <div class="form-backdrop" *ngIf="false"></div>
+  <section class="shape-picker-card" *ngIf="false" role="dialog" aria-modal="true" aria-labelledby="shape-picker-title">
     <header>
       <span><mat-icon>category</mat-icon></span>
       <div><small>Boundary drawing</small><h2 id="shape-picker-title">Choose a shape</h2><p>Select the shape that best matches the open space.</p></div>
@@ -94,7 +94,7 @@
     </header>
 
     <form [formGroup]="addOpenspace" (ngSubmit)="onSubmit()" class="location-form">
-      <mat-form-field appearance="outline" floatLabel="always" class="form-field">
+      <mat-form-field appearance="outline" floatLabel="always" class="form-field name-field">
         <mat-label>{{ 'ADMIN.MAP.SPACE_NAME' | translate }}</mat-label>
         <input matInput [placeholder]="'ADMIN.MAP.ENTER_NAME' | translate" formControlName="name">
         <mat-error *ngIf="addOpenspace.get('name')?.touched && addOpenspace.get('name')?.invalid">
@@ -102,7 +102,7 @@
         </mat-error>
       </mat-form-field>
 
-      <div class="coordinates-row">
+      <div class="coordinates-row" style="display:none">
         <mat-form-field appearance="outline" floatLabel="always" class="form-field">
           <mat-label>{{ 'ADMIN.MAP.LATITUDE' | translate }}</mat-label>
           <input matInput formControlName="latitude" readonly>
@@ -120,39 +120,49 @@
         </mat-form-field>
       </div>
 
+      <mat-form-field appearance="outline" floatLabel="always" class="form-field utm-points-field">
+        <mat-label>UTM boundary points</mat-label>
+        <textarea matInput rows="4" formControlName="utmPoints" (input)="onUtmPointsChange()"
+          placeholder="P1-520426,9264039&#10;P2-520538,9264135&#10;P3-520621,9264044 (Op:1)&#10;P4-520515,9263943"></textarea>
+        <mat-hint>One UTM point per line · Zone 37S</mat-hint>
+        <mat-error *ngIf="addOpenspace.get('utmPoints')?.touched && addOpenspace.get('utmPoints')?.invalid">UTM points are required.</mat-error>
+      </mat-form-field>
+
       <div class="boundary-summary">
         <span><mat-icon>pentagon</mat-icon><small>Shape</small><strong>{{ selectedShape | titlecase }}</strong></span>
         <span><mat-icon>straighten</mat-icon><small>Estimated area</small><strong>{{ shapeArea | number:'1.0-1' }} m²</strong></span>
-        <span><mat-icon>scatter_plot</mat-icon><small>Boundary points</small><strong>{{ boundaryCoordinates.length - 1 }}</strong></span>
+        <span><mat-icon>scatter_plot</mat-icon><small>Boundary points</small><strong>{{ boundaryCoordinates.length > 1 ? boundaryCoordinates.length - 1 : 0 }}</strong></span>
       </div>
 
-      <mat-form-field appearance="outline" floatLabel="always" class="form-field boundary-field">
+      <mat-form-field appearance="outline" floatLabel="always" class="form-field boundary-field boundary-preview">
         <mat-label>Boundary coordinates (GeoJSON)</mat-label>
         <textarea matInput formControlName="boundary" rows="5" readonly></textarea>
         <mat-hint>These points were collected from the boundary you drew.</mat-hint>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-        <mat-label>{{ 'ADMIN.MAP.WARD' | translate }}</mat-label>
-        <mat-select formControlName="district" (selectionChange)="onDistrictChange($event)"
-          [placeholder]="'ADMIN.MAP.SELECT_WARD' | translate">
-          <mat-option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</mat-option>
-        </mat-select>
-        <mat-error *ngIf="addOpenspace.get('district')?.touched && addOpenspace.get('district')?.invalid">
-          {{ 'ADMIN.MAP.WARD_REQUIRED' | translate }}
-        </mat-error>
-      </mat-form-field>
+      <div class="form-row">
+        <mat-form-field appearance="outline" floatLabel="always" class="form-field">
+          <mat-label>{{ 'ADMIN.MAP.WARD' | translate }}</mat-label>
+          <mat-select formControlName="district" (selectionChange)="onDistrictChange($event)"
+            [placeholder]="'ADMIN.MAP.SELECT_WARD' | translate">
+            <mat-option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="addOpenspace.get('district')?.touched && addOpenspace.get('district')?.invalid">
+            {{ 'ADMIN.MAP.WARD_REQUIRED' | translate }}
+          </mat-error>
+        </mat-form-field>
 
-      <mat-form-field appearance="outline" floatLabel="always" class="form-field">
-        <mat-label>{{ 'ADMIN.MAP.STREET' | translate }}</mat-label>
-        <mat-select formControlName="street" [placeholder]="'ADMIN.MAP.SELECT_STREET' | translate">
-          <mat-option *ngFor="let s of streets" [value]="s.name">{{ s.name }}</mat-option>
-        </mat-select>
-        <mat-hint *ngIf="!streets.length">{{ 'ADMIN.MAP.SELECT_WARD_FIRST' | translate }}</mat-hint>
-        <mat-error *ngIf="addOpenspace.get('street')?.touched && addOpenspace.get('street')?.invalid">
-          {{ 'ADMIN.MAP.STREET_REQUIRED' | translate }}
-        </mat-error>
-      </mat-form-field>
+        <mat-form-field appearance="outline" floatLabel="always" class="form-field">
+          <mat-label>{{ 'ADMIN.MAP.STREET' | translate }}</mat-label>
+          <mat-select formControlName="street" [placeholder]="'ADMIN.MAP.SELECT_STREET' | translate">
+            <mat-option *ngFor="let s of streets" [value]="s.name">{{ s.name }}</mat-option>
+          </mat-select>
+          <mat-hint *ngIf="!streets.length">{{ 'ADMIN.MAP.SELECT_WARD_FIRST' | translate }}</mat-hint>
+          <mat-error *ngIf="addOpenspace.get('street')?.touched && addOpenspace.get('street')?.invalid">
+            {{ 'ADMIN.MAP.STREET_REQUIRED' | translate }}
+          </mat-error>
+        </mat-form-field>
+      </div>
 
       <div class="selection-note" *ngIf="clickedLat && clickedLng">
         <mat-icon>check_circle</mat-icon>
@@ -160,7 +170,7 @@
       </div>
 
       <div class="form-actions">
-        <button type="button" class="cancel-btn" (click)="redrawBoundary()"><mat-icon>edit</mat-icon> Redraw</button>
+        <button type="button" class="cancel-btn" (click)="closeForm()"><mat-icon>close</mat-icon> Cancel</button>
         <button type="submit" class="submit-btn" [disabled]="!addOpenspace.valid">
           <mat-icon>save</mat-icon>
           {{ 'ADMIN.MAP.SAVE_LOCATION' | translate }}

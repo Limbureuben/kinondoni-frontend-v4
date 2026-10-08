@@ -132,8 +132,8 @@ export const LOGIN_USER = gql`
 `;
 
 export const ADD_OPENSPACE = gql`
-  mutation AddOpenSpace($name: String!, $latitude: Float!, $longitude: Float!, $district: String!, $street: String!, $shapeType: String!, $boundary: JSONString!, $area: Float!) {
-    addSpace(input: { name: $name, latitude: $latitude, longitude: $longitude, district: $district, street: $street, shapeType: $shapeType, boundary: $boundary, area: $area }) {
+  mutation AddOpenSpace($name: String!, $latitude: Float!, $longitude: Float!, $district: String!, $street: String!, $shapeType: String!, $boundary: JSONString!, $area: Float!, $utmPoints: JSONString) {
+    addSpace(input: { name: $name, latitude: $latitude, longitude: $longitude, district: $district, street: $street, shapeType: $shapeType, boundary: $boundary, area: $area, utmPoints: $utmPoints }) {
       openspace {
         name
         latitude
@@ -143,6 +143,7 @@ export const ADD_OPENSPACE = gql`
         shapeType
         boundary
         area
+        utmPoints
       }
       output {
         message

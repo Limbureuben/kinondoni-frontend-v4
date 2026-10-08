@@ -30,6 +30,7 @@ export class MapAdminComponent implements OnInit {
   drawingPoints: [number, number][] = [];
   boundaryCoordinates: [number, number][] = [];
   shapeArea = 0;
+  utmPointText = '';
   registeredOpenSpaces: any[] = [];
   private regularShapeCenter: [number, number] | null = null;
 
@@ -62,7 +63,8 @@ export class MapAdminComponent implements OnInit {
       longitude: ['', Validators.required],
       district: ['', Validators.required],
       street: ['', Validators.required],
-      boundary: ['', Validators.required]
+      boundary: ['']
+      ,utmPoints: ['', Validators.required]
     });
   }
 
@@ -163,15 +165,25 @@ export class MapAdminComponent implements OnInit {
       return;
     }
 
+    const utmPoints = this.parseUtmPoints(this.utmPointText || this.addOpenspace.get('utmPoints')?.value || '');
+    if (utmPoints.length < 3) {
+      this.toastr.error('Enter at least 3 valid UTM points, one per line.', 'Invalid points');
+      return;
+    }
+    const coordinates = utmPoints.map(point => this.utmToLonLat(point.easting, point.northing));
+    coordinates.push(coordinates[0]);
+    const boundary = { type: 'Polygon', coordinates: [coordinates] };
+    const center = this.calculateCenter(coordinates.slice(0, -1));
     const openspaceData: OpenSpaceRegisterData = {
       name: this.addOpenspace.value.name,
-      latitude: parseFloat(this.addOpenspace.value.latitude),
-      longitude: parseFloat(this.addOpenspace.value.longitude),
+      latitude: center[1],
+      longitude: center[0],
       district: this.addOpenspace.value.district,
       street: this.addOpenspace.value.street,
-      shapeType: this.selectedShape!,
-      boundary: this.addOpenspace.value.boundary,
-      area: this.shapeArea
+      shapeType: this.selectedShape || this.shapeTypeForPointCount(utmPoints.length),
+      boundary: JSON.stringify(boundary),
+      area: this.calculateArea(coordinates),
+      utmPoints
     };
 
     this.openService.addSpace(openspaceData).subscribe({
@@ -196,9 +208,64 @@ export class MapAdminComponent implements OnInit {
   }
 
   enableAddingMode() {
-    this.showForm = false;
+    this.showForm = true;
     this.showShapePicker = false;
-    this.startDrawing('polygon');
+    this.selectedShape = 'polygon';
+  }
+
+  onUtmPointsChange() {
+    const points = this.parseUtmPoints(this.utmPointText || this.addOpenspace.get('utmPoints')?.value || '');
+    if (points.length < 3) {
+      this.selectedShape = null;
+      this.clearBoundary();
+      this.addOpenspace.patchValue({ latitude: '', longitude: '', boundary: '' }, { emitEvent: false });
+      return;
+    }
+
+    const coordinates = points.map(point => this.utmToLonLat(point.easting, point.northing));
+    coordinates.push(coordinates[0]);
+    const center = this.calculateCenter(coordinates.slice(0, -1));
+    this.selectedShape = this.shapeTypeForPointCount(points.length);
+    this.boundaryCoordinates = coordinates;
+    this.clickedLng = center[0];
+    this.clickedLat = center[1];
+    this.shapeArea = this.calculateArea(coordinates);
+    this.addOpenspace.patchValue({
+      latitude: center[1],
+      longitude: center[0],
+      boundary: JSON.stringify({ type: 'Polygon', coordinates: [coordinates] }, null, 2)
+    }, { emitEvent: false });
+    this.renderBoundary(coordinates.slice(0, -1), true);
+  }
+
+  private shapeTypeForPointCount(count: number): ShapeType {
+    return count === 3 ? 'triangle' : count === 4 ? 'square' : count === 6 ? 'hexagon' : 'polygon';
+  }
+
+  private parseUtmPoints(text: string): { label: string; easting: number; northing: number; option?: string }[] {
+    type ParsedUtmPoint = { label: string; easting: number; northing: number; option?: string };
+    const points: (ParsedUtmPoint | null)[] = text.split(/\r?\n/).map((line): ParsedUtmPoint | null => {
+      const match = line.trim().match(/^(P\d+)\s*[-:]?\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*\(?\s*(Op:\s*\d+)\s*\)?)?$/i);
+      if (!match) return null;
+      return { label: match[1].toUpperCase(), easting: Number(match[2]), northing: Number(match[3]), option: match[4]?.replace(/\s/g, '') };
+    });
+    return points.filter((point): point is ParsedUtmPoint => point !== null);
+  }
+
+  /** WGS84 UTM Zone 37S (EPSG:32737) to [longitude, latitude]. */
+  private utmToLonLat(easting: number, northing: number): [number, number] {
+    const a = 6378137, eccSquared = 0.00669438, k0 = 0.9996;
+    const x = easting - 500000, y = northing - 10000000;
+    const eccPrimeSquared = eccSquared / (1 - eccSquared);
+    const M = y / k0, mu = M / (a * (1 - eccSquared / 4 - 3 * eccSquared ** 2 / 64 - 5 * eccSquared ** 3 / 256));
+    const e1 = (1 - Math.sqrt(1 - eccSquared)) / (1 + Math.sqrt(1 - eccSquared));
+    const phi1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu) + (151 * e1 ** 3 / 96) * Math.sin(6 * mu);
+    const N1 = a / Math.sqrt(1 - eccSquared * Math.sin(phi1) ** 2), T1 = Math.tan(phi1) ** 2;
+    const C1 = eccPrimeSquared * Math.cos(phi1) ** 2, R1 = a * (1 - eccSquared) / (1 - eccSquared * Math.sin(phi1) ** 2) ** 1.5;
+    const D = x / (N1 * k0);
+    const lat = phi1 - (N1 * Math.tan(phi1) / R1) * (D ** 2 / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 ** 2 - 9 * eccPrimeSquared) * D ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 ** 2 - 252 * eccPrimeSquared - 3 * C1 ** 2) * D ** 6 / 720);
+    const lon = (D - (1 + 2 * T1 + C1) * D ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 ** 2 + 8 * eccPrimeSquared + 24 * T1 ** 2) * D ** 5 / 120) / Math.cos(phi1);
+    return [(37 - 1) * 6 - 180 + 3 + lon * 180 / Math.PI, lat * 180 / Math.PI];
   }
 
   closeForm() {

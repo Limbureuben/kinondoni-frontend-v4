@@ -37,6 +37,7 @@ export class OpenspaceService {
         shapeType: openData.shapeType,
         boundary: openData.boundary,
         area: openData.area,
+        utmPoints: JSON.stringify(openData.utmPoints),
       },
       refetchQueries: [
         { query: GET_ALL_OPENSPACES_ADMIN },
